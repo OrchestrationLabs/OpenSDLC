@@ -14,8 +14,9 @@
 
 ![Board concept. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
 
-**PAY-42** · A payment event arrives twice. A research agent proposes a fix. You approve the plan, the coding agent edits a temporary copy and a test checks that only one notification goes out.
+**Example only** — PAY-42 is a fictional bug. A payment event arrives twice. A research agent proposes a fix. You approve the plan, the coding agent edits a temporary copy and a test checks that only one notification goes out.
 
+- **Start here** — Build the [.NET API](https://github.com/OrchestrationLabs/OpenSDLC/issues/13) and [React app](https://github.com/OrchestrationLabs/OpenSDLC/issues/14) in parallel. See [Phase 0](docs/ROADMAP.md#phase-0).
 - **First demo** — Restore an interrupted review and produce one local patch, even after a repeated approval.
 - **Later** — Coordinate multiple agents, connect assistants over MCP and open draft pull requests.
 - **Provider choice** — Start with OpenCode. Keep the workflow independent of the model provider.

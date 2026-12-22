@@ -4,7 +4,7 @@
 
 - **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
 - **Status** — Design phase. The proposed stack and all six decisions still need testing.
-- **Build first** — One developer, one trusted local repository, one agent per automated stage.
+- **Build first** — [.NET API](https://github.com/OrchestrationLabs/OpenSDLC/issues/13) and [React app](https://github.com/OrchestrationLabs/OpenSDLC/issues/14), then [local startup and CI](ROADMAP.md#phase-0).
 - **Finish line** — A tested local patch. No push, pull request, merge or production access in v0.1.
 
 ## Read only what you need
@@ -25,15 +25,15 @@
 
 ## Proposals
 
-Open a change for its scenarios, design and tasks. All are proposals. No runtime behaviour has shipped.
+Use [Phase 0 issues](ROADMAP.md#phase-0) for setup work. Open a change for its scenarios, design and tasks. All are proposals. No runtime behaviour has shipped.
 
 | Milestone | Change |
 | --- | --- |
-| Phase 0 | [Reproduce PAY-42 offline](../openspec/changes/reproduce-payment-replay/proposal.md) |
-| Phase 0 | [Restore a pending approval](../openspec/changes/resume-approved-run/proposal.md) |
-| Phase 0 | [Isolate workspaces](../openspec/changes/isolate-agent-workspaces/proposal.md) |
-| Phase 0 | [Run OpenCode](../openspec/changes/integrate-opencode-runtime/proposal.md) |
-| Phase 0 | [Recover interrupted execution](../openspec/changes/recover-interrupted-execution/proposal.md) |
+| Phase 0 | [Run a fake agent offline](../openspec/changes/run-offline-agent/proposal.md) |
+| v0.1 | [Restore a pending approval](../openspec/changes/resume-approved-run/proposal.md) |
+| v0.1 | [Isolate workspaces](../openspec/changes/isolate-agent-workspaces/proposal.md) |
+| v0.1 | [Run OpenCode](../openspec/changes/integrate-opencode-runtime/proposal.md) |
+| v0.1 | [Recover interrupted execution](../openspec/changes/recover-interrupted-execution/proposal.md) |
 | v0.1 | [Review a local change](../openspec/changes/review-local-change/proposal.md) |
 
 ## Shared vocabulary

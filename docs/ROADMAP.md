@@ -2,15 +2,29 @@
 
 [Start here](README.md) · [OpenSpec proposals](README.md#proposals) · [GitHub milestones](https://github.com/OrchestrationLabs/OpenSDLC/milestones) · [Issues](https://github.com/OrchestrationLabs/OpenSDLC/issues)
 
-These are goals without target dates. GitHub tracks progress. OpenSpec holds scenarios and tasks.
+These are goals without target dates. Track work in GitHub Issues and behavioural changes in OpenSpec.
 
 ## Phase 0
 
-**Technical validation** — Prove that a review survives restart and interrupted agent work can resume or pause safely without a duplicate edit.
+**Get the application running locally.** Start the API and UI in parallel.
+
+| Start | Outcome |
+| --- | --- |
+| [#13](https://github.com/OrchestrationLabs/OpenSDLC/issues/13) Backend | A buildable .NET solution with an API and tested module boundaries. |
+| [#14](https://github.com/OrchestrationLabs/OpenSDLC/issues/14) Frontend | A React and TypeScript page that shows API connectivity. |
+| [#15](https://github.com/OrchestrationLabs/OpenSDLC/issues/15) Local stack | One Aspire command starts both apps and PostgreSQL. |
+| [#16](https://github.com/OrchestrationLabs/OpenSDLC/issues/16) CI | Pull requests run checks. Main produces build artifacts. |
+| [#4](https://github.com/OrchestrationLabs/OpenSDLC/issues/4) Offline agent | A fake agent returns a predictable result without credentials. |
+
+**Done when** a second developer can start the stack from a clean checkout, see the UI reach the API, verify persistence and run the offline check. CI passes without a paid provider.
 
 ## v0.1
 
-**First local demo** — Take PAY-42 from a Kanban card to a tested local patch with one developer, one repository and human plan review.
+**Deliver one tested local change.** Work on the board and integrations in parallel once the foundation is ready.
+
+- **UI** — Build the Kanban board [#9](https://github.com/OrchestrationLabs/OpenSDLC/issues/9), then add the review inbox and timeline [#10](https://github.com/OrchestrationLabs/OpenSDLC/issues/10).
+- **Execution** — Connect Elsa [#5](https://github.com/OrchestrationLabs/OpenSDLC/issues/5). Isolate workspaces [#6](https://github.com/OrchestrationLabs/OpenSDLC/issues/6) before running OpenCode [#7](https://github.com/OrchestrationLabs/OpenSDLC/issues/7). Check interrupted execution [#8](https://github.com/OrchestrationLabs/OpenSDLC/issues/8).
+- **Demo** — Review a plan, run it against a disposable copy and inspect the tested patch [#11](https://github.com/OrchestrationLabs/OpenSDLC/issues/11). Any small reproducible bug works.
 
 ## Later milestones
 
@@ -27,7 +41,7 @@ These are goals without target dates. GitHub tracks progress. OpenSpec holds sce
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/roadmap.dark.png">
-  <img alt="Elsa and OpenCode experiments converge on a recovery test before the local demo and later extensions." src="assets/diagrams/roadmap.png">
+  <img alt="The API and React app feed the local stack and CI. The board and agent integrations meet in a tested local patch." src="assets/diagrams/roadmap.png">
 </picture>
 
 [Mermaid source](assets/diagrams/roadmap.mmd)

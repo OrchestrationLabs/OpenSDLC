@@ -1,6 +1,6 @@
 # Keep agent edits outside the original checkout
 
-Phase 0 proposal · [Scenarios](specs/workspace-isolation/spec.md) · [Design](design.md) · [Tasks](tasks.md)
+v0.1 proposal · [Scenarios](specs/workspace-isolation/spec.md) · [Design](design.md) · [Tasks](tasks.md)
 
 ## Why
 

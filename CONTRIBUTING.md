@@ -1,12 +1,12 @@
 # Contributing to OpenSDLC
 
-Start with the [first demo](docs/PRODUCT.md) and [active proposals](docs/README.md#proposals). The project is in design. There is no application build or test command yet.
+Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on independently. The project is in design. There is no application build or test command yet.
 
 ## Track work
 
-- Check the [roadmap](docs/ROADMAP.md) for direction and [milestones](https://github.com/OrchestrationLabs/OpenSDLC/milestones) for progress.
+- Check the [roadmap](docs/ROADMAP.md) for direction and the issue list for progress.
 - Pick an [issue](https://github.com/OrchestrationLabs/OpenSDLC/issues). Coordinate ownership and dependencies there. Link its OpenSpec change instead of duplicating tasks.
-- Reference the issue and proposal in the PR. Close the issue when the implementation is verified. Record reproducible evidence in the relevant ADR.
+- Reference the issue and any applicable proposal in the PR. Close the issue when the implementation is verified. Record reproducible evidence in the relevant ADR.
 
 ## Propose a change
 
@@ -16,10 +16,10 @@ Start with the [first demo](docs/PRODUCT.md) and [active proposals](docs/README.
 
 ## OpenSpec
 
-Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for docs, refactors and fixes that restore existing behaviour.
+Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for setup, CI, docs, refactors and fixes that restore existing behaviour.
 
 - **Current behaviour** lives in `openspec/specs/`. It starts empty while OpenSDLC is in design.
-- **Proposals** live in `openspec/changes/`. Start with [approval recovery](openspec/changes/resume-approved-run/proposal.md).
+- **Proposals** live in `openspec/changes/`. Start with [the offline agent](openspec/changes/run-offline-agent/proposal.md).
 - **Architecture** belongs in [ADRs](docs/adr/README.md). Link them from the change design.
 
 Use Node.js 22.20+ and the same CLI for Codex, Claude Code or manual work. The repository is already initialized.
@@ -28,7 +28,7 @@ Use Node.js 22.20+ and the same CLI for Codex, Claude Code or manual work. The r
 npm install -g @fission-ai/openspec@2.4.2
 openspec list --specs
 openspec list
-openspec status --change resume-approved-run
+openspec status --change run-offline-agent
 openspec validate --all --strict
 ```
 

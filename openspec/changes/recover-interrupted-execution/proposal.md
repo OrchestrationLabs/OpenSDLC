@@ -1,6 +1,6 @@
 # Recover interrupted agent work
 
-Phase 0 proposal · [Scenarios](specs/dispatch-recovery/spec.md) · [Design](design.md) · [Tasks](tasks.md)
+v0.1 proposal · [Scenarios](specs/dispatch-recovery/spec.md) · [Design](design.md) · [Tasks](tasks.md)
 
 ## Why
 

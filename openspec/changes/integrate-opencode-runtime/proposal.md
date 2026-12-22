@@ -1,6 +1,6 @@
 # Run a restricted OpenCode session
 
-Phase 0 proposal · [Scenarios](specs/agent-session/spec.md) · [Design](design.md) · [Tasks](tasks.md)
+v0.1 proposal · [Scenarios](specs/agent-session/spec.md) · [Design](design.md) · [Tasks](tasks.md)
 
 ## Why
 

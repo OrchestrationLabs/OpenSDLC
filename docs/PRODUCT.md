@@ -10,6 +10,8 @@
 
 ## Walkthrough
 
+PAY-42 is an optional example. The board works with any repository and task the developer authorizes.
+
 - **Research** — Add PAY-42. Give the research agent read-only access. “Deliver the same event twice. Send one notification.” Select a repository and record the commit.
 - **Plan review** — Read the agent's proposed fix and regression test. Approve, request changes or reject.
 - **Implementation** — Apply the approved plan in a separate workspace.

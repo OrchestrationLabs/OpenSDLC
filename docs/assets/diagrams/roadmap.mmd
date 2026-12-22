@@ -1,7 +1,19 @@
 flowchart TD
-    A[Elsa restart spike] --> C[Recovery test]
-    B[OpenCode session spike] --> C
-    C --> D[Local vertical slice]
-    D --> E[Parallel work and draft PRs]
-    E --> F[Visual editor and history]
-    F --> G[Provider extension tests]
+    A[.NET API] --> C[Aspire and PostgreSQL]
+    B[React UI] --> C
+    A --> D[CI and builds]
+    B --> D
+    A --> E[Offline agent]
+    C --> F[Local foundation]
+    D --> F
+    E --> F
+    F --> G[Kanban board]
+    F --> H[Elsa approval]
+    F --> I[Workspace isolation]
+    I --> J[OpenCode]
+    J --> K[Recovery check]
+    H --> K
+    H --> L[Review inbox]
+    G --> L
+    K --> M[Tested local patch]
+    L --> M
