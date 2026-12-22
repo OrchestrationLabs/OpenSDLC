@@ -4,14 +4,19 @@
 
 Each milestone ends in a demonstration. Check a box only when a reviewer can reproduce the result. Workstream A owns workflow and policy. Workstream B owns agent execution and isolation. Review each other’s changes and rotate ownership after the first demo. These are suggested assignments for two maintainers.
 
-![Elsa and OpenCode experiments converge on a recovery test before the local demo and later extensions.](assets/diagrams/roadmap.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/roadmap.dark.png">
+  <img alt="Elsa and OpenCode experiments converge on a recovery test before the local demo and later extensions." src="assets/diagrams/roadmap.png">
+</picture>
 
 [Mermaid source](assets/diagrams/roadmap.mmd)
 
 ## Phase 0 · Prove the engine boundaries
 
 - [ ] **Joint 01.** Create a synthetic duplicate-notification fixture, a repeatable failing test and a fake agent. Agree on session events, operation IDs, cancellation and artifact schemas.
+- [ ] Record the [fixture baseline](EVALUATION.md) and verify that the [fake profile](AGENT_PROFILES.md) needs no credentials. Deny a required tool and confirm zero dispatches.
 - [ ] **A02.** Run an Elsa sequence backed by PostgreSQL. Pause on a bookmark, restart the host, deliver the decision twice and demonstrate a single continuation.
+- [ ] Review [provider access](PROVIDER_ACCESS.md) for the exact execution mode, record unresolved restrictions and simulate expiry without a paid fallback.
 - [ ] **B03.** Start a restricted OpenCode session in a disposable workspace. Stream progress, collect the diff, interrupt the client and verify what can be recovered by session ID.
 - [ ] **Joint 04.** Connect the adapter to an Elsa activity. Kill the host between provider acceptance and local acknowledgement. Resume the known session or pause for manual reconciliation. Assert no duplicate edit.
 - [ ] Record tested versions, setup commands, limitations and the adopt/replace decision for each engine in ADRs. Add CI for fixture tests and documentation checks.
@@ -45,6 +50,7 @@ Each milestone ends in a demonstration. Check a box only when a reviewer can rep
 
 ## v1.0 direction · Extensibility
 
+- [ ] Evaluate opt-in skill and MCP registration, project-scoped retrieval and repeatable [agent comparisons](EVALUATION.md) separately from the first demo.
 - [ ] Prove adapter portability with a second provider running the same contract tests.
 - [ ] Evaluate supervisor delegation, consensus and restricted custom activities behind explicit opt-in controls.
 - [ ] Measure concurrency and isolation requirements before splitting workers into separate deployments.

@@ -22,7 +22,10 @@ Consensus produces a recommendation. Only an authorized person can satisfy a man
 
 A duplicate notification needs a backend fix. The supervisor selects the backend worker and leaves the frontend worker idle. The join waits for one result. A UI change would require a separate assignment.
 
-![The supervisor proposes work, checks limits, evaluates integrated results and pauses when necessary.](assets/diagrams/delegation.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/delegation.dark.png">
+  <img alt="The supervisor proposes work, checks limits, evaluates integrated results and pauses when necessary." src="assets/diagrams/delegation.png">
+</picture>
 
 [Mermaid source](assets/diagrams/delegation.mmd)
 
@@ -39,6 +42,8 @@ The workflow runtime owns scheduling and recovery. The supervisor proposes a wor
 Persist accepted proposals before dispatch. Delivery retries reuse the same operation key. If a provider accepted work but the acknowledgement was lost, reconcile the session before scheduling more work. A late result from an earlier attempt remains visible in history and cannot satisfy the current join.
 
 ## Shared context and edits
+
+Resolve the [profile and context budget](AGENT_PROFILES.md) before dispatch. The same rules apply to supervisors and workers.
 
 - Pass versioned artifacts by reference. Each worker receives only the inputs it needs. Keep scratch memory private to the attempt. Cross-run reuse requires explicit selection and a fresh permission check.
 - Send worker questions through recorded events. If a required answer is unavailable, pause the assignment. Free text cannot expand permissions.

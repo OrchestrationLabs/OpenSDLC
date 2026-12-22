@@ -16,7 +16,7 @@ A project owns repositories, boards and reusable agent profiles. A work item hol
 |---|---|---|
 | Board | Drag a ready card to the next permitted column | A pending move becomes confirmed only after the server accepts it. Invalid moves snap back with a reason. |
 | Column settings | Edit name, order, agent assignments, gates and exit rules | Save a draft. Publishing creates a new immutable workflow version. |
-| Agent library | Choose provider, model, instructions, tools and output format | The editor shows the effective permissions and unresolved configuration. |
+| [Agent library](AGENT_PROFILES.md) | Choose provider, model, instructions, tools and output format | The editor shows the effective permissions and unresolved configuration. |
 | Run detail | Inspect timeline, logs, artifacts and current diff | Each output identifies its producer, revision and attempt. A refresh restores the view. |
 | Approval inbox | Inspect evidence, approve, reject or request changes | The recorded decision identifies the reviewer and the exact change reviewed. |
 | Workflow designer | Connect stages, conditions, parallel branches and joins | Validation reports unreachable stages, ambiguous routes and unbounded loops before publication. |
@@ -35,7 +35,10 @@ The first five surfaces can be panels on one screen. Graph editing and historica
 
 ## Configuring a workflow
 
-![Feature workflow from research and planning through policy review, parallel implementation, tests and draft PR review.](assets/diagrams/feature.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/feature.dark.png">
+  <img alt="Feature workflow from research and planning through policy review, parallel implementation, tests and draft PR review." src="assets/diagrams/feature.png">
+</picture>
 
 [Mermaid source](assets/diagrams/feature.mmd)
 
@@ -89,4 +92,4 @@ The reviewer sees the requested action, affected files, risk reasons, diff, test
 
 ## What success looks like
 
-For each fixture, record time to reviewed diff, intervention count, first-pass test result and duplicate external effects. Compare equivalent tasks against a manual baseline. A fast run with failing acceptance tests does not count as a success. The initial release gate requires zero duplicate writes in the recovery scenarios in the [roadmap](ROADMAP.md).
+Follow the [evaluation protocol](EVALUATION.md) for comparable runs. For each fixture, record time to reviewed diff, intervention count, first-pass test result and duplicate external effects. Compare equivalent tasks against a manual baseline. A fast run with failing acceptance tests does not count as a success. The initial release gate requires zero duplicate writes in the recovery scenarios in the [roadmap](ROADMAP.md).

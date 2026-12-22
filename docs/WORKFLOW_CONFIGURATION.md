@@ -12,7 +12,7 @@ Open **Implementation → Settings**. The first screen shows the stage name, ass
 | --- | --- |
 | General | Rename, recolour or reorder a column without changing its stable ID. A change to execution order requires a route edit. |
 | Stages | Start with one stage. When grouped, choose an entry stage and connect internal steps. Show the current step on the card. |
-| Agents | Pick reusable profiles, inspect allowed tools and choose an execution strategy. Supervisor mode reveals a separate supervisor selector and worker pool. |
+| Agents | Pick reusable [agent profiles](AGENT_PROFILES.md), inspect allowed tools and choose an execution strategy. Supervisor mode reveals a separate supervisor selector and worker pool. |
 | Inputs and outputs | Bind each required input to a named output and schema. Preview what each assignment can read. |
 | Review | Show inherited project rules, local conditions and a preview of the effective decision. |
 | Limits | Display the effective deadline, concurrency, attempt count and optional spend cap. |

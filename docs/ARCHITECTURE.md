@@ -6,11 +6,18 @@
 
 ## Runtime boundaries
 
-![The React board communicates with the modular monolith, which coordinates Elsa, persistence and isolated OpenCode sessions.](assets/diagrams/runtime.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/runtime.dark.png">
+  <img alt="The React board communicates with the modular monolith, which coordinates Elsa, persistence and isolated OpenCode sessions." src="assets/diagrams/runtime.png">
+</picture>
 
 [Mermaid source](assets/diagrams/runtime.mmd)
 
 Use one ASP.NET Core deployment with a hosted dispatcher and separate, disposable execution environments. The API owns operator identity and authorization. The agent has no database credentials. A Git worktree separates files and branches. Enforce isolation separately with restricted processes or containers, mounts, network and credentials.
+
+### Agent integration boundaries
+
+The Agents module resolves [profiles and context](AGENT_PROFILES.md). Governance checks tool permissions. Integrations resolve [provider access](PROVIDER_ACCESS.md) outside the worker. Execution records operation IDs, session references and [evaluation evidence](EVALUATION.md). Keep provider SDK types and credentials out of workflow definitions.
 
 ### Candidate stack and exit criteria
 
@@ -40,7 +47,10 @@ Each module writes only its own records. Use in-process interfaces for queries a
 
 ## Domain model
 
-![Relationships between projects, boards, workflow versions, stages, assignments and run evidence.](assets/diagrams/domain.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/domain.dark.png">
+  <img alt="Relationships between projects, boards, workflow versions, stages, assignments and run evidence." src="assets/diagrams/domain.png">
+</picture>
 
 [Mermaid source](assets/diagrams/domain.mmd)
 
@@ -64,7 +74,10 @@ Events include event ID, run ID, sequence, timestamp, actor, correlation ID and 
 
 ## Approval and recovery
 
-![Review sequence showing a durable wait, one approval and a local diff.](assets/diagrams/approval.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/approval.dark.png">
+  <img alt="Review sequence showing a durable wait, one approval and a local diff." src="assets/diagrams/approval.png">
+</picture>
 
 [Mermaid source](assets/diagrams/approval.mmd)
 

@@ -20,4 +20,4 @@ Recovery depends on the capabilities of a tested OpenCode version. A timeout alo
 
 ## How to validate
 
-Interrupt the client after provider acceptance, both before and after storing the session ID. Resume a known session or surface an unresolved attempt. Verify one edit, cancellation behaviour and the collected diff.
+Record the [connection scope and authentication evidence](../PROVIDER_ACCESS.md) before enabling a live provider. Interrupt the client after provider acceptance, both before and after storing the session ID. Resume a known session or surface an unresolved attempt. Verify one edit, cancellation behaviour and the collected diff.
