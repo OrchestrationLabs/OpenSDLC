@@ -1,23 +1,23 @@
-# ADR 0004 · Separate workflow intent from provider capabilities
+# Can a team switch agent runtimes without rebuilding its board?
 
-**Proposed** · [All decisions](README.md) · [Architecture](../ARCHITECTURE.md) · [Roadmap](../ROADMAP.md)
+**ADR 0004 · Proposed** · [All decisions](README.md) · [Architecture](../ARCHITECTURE.md) · [Roadmap](../ROADMAP.md)
 
-## Context
+**Save what a stage requires and check what the chosen runtime can do.**
 
-Each runtime can expose different tools, events and cancellation semantics. Board definitions should survive a change of runtime.
+## The problem
 
-## Proposal
+The implementation stage needs a writer that can return a patch and stop on cancellation. A second runtime may generate code but lack a reliable cancellation mechanism. The operator needs to learn that before any edits start.
 
-Store a logical agent profile and required capabilities on the stage. Resolve them before dispatch, pin the selected configuration for the run and translate events inside the adapter. Reject unsupported requirements visibly.
+## How it would work
 
-## Alternatives
+A stage references an [agent profile](../AGENT_PROFILES.md) and required capabilities. Resolve that profile to a concrete runtime, model, tools and settings. Save the selected versions for the run. The adapter translates provider events into OpenSDLC events and records redacted diagnostics separately.
 
-Embedding provider payloads in cards is quick but ties saved workflows to one API. A universal interface promising every feature would conceal unsupported operations.
+If a required capability is missing, block dispatch and identify the gap. If an optional tool is missing, show the limitation and continue only when the remaining configuration is valid. Switching the profile for a new run does not change an active one.
 
-## Consequences
+## What we give up
 
-Adapters need contract tests and a capability matrix. Preserve provider-specific diagnostics separately and redact them before display.
+Putting provider requests directly in a card is easy for one integration but makes saved workflows dependent on that API. A single interface that assumes identical support would hide differences. Explicit capabilities require a support matrix and tests for each adapter.
 
-## How to validate
+## How to decide
 
-Run the same definition against a fake and the OpenCode adapter. Compare terminal states and artifacts. Remove a required capability from the fake and verify that dispatch never starts.
+Run the same definition with a fake and a restricted OpenCode session. Compare final states and artifact contracts. Remove required cancellation support from the fake. Verify zero dispatches and a clear reason. Test a second real provider before claiming portability.

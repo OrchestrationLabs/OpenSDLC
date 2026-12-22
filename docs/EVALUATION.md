@@ -1,6 +1,6 @@
 # Evaluating an agent workflow
 
-[Product outcome](PRODUCT.md) · [Roadmap](ROADMAP.md) · [Review policy](HUMAN_IN_THE_LOOP.md)
+[Documentation guide](README.md) · [Product outcome](PRODUCT.md) · [Roadmap](ROADMAP.md) · [Review policy](HUMAN_IN_THE_LOOP.md)
 
 **Phase 0 measures recovery.** The first release measures whether a developer can obtain a correct, reviewable diff. Model comparisons come later.
 

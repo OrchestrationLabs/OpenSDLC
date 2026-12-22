@@ -1,6 +1,6 @@
 # OpenSDLC product requirements
 
-**Decision draft · v0.1 through v1.0** · [Overview](../README.md) · [Delivery plan](ROADMAP.md)
+[Documentation guide](README.md) · **Decision draft · v0.1 through v1.0** · [Overview](../README.md) · [Delivery plan](ROADMAP.md)
 
 ## Who is this for?
 
@@ -24,7 +24,18 @@ A project owns repositories, boards and reusable agent profiles. A work item hol
 
 The first five surfaces can be panels on one screen. Graph editing and historical comparisons come later. Reordering columns changes presentation only. The linear editor provides an explicit execution order and previews the resulting route before publishing.
 
-## Walkthrough · duplicate notifications
+## Walkthrough
+
+PAY-42 is the card waiting for a decision on the [example board](../README.md). Here is the full path for that one card.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/overview.dark.png">
+  <img alt="Reproduce the duplicate notification, review the plan, implement the fix and check the replay test." src="assets/diagrams/overview.png">
+</picture>
+
+[Mermaid source](assets/diagrams/overview.mmd)
+
+If the developer closes the app during review, the same plan should be waiting after restart. Approving it twice should still produce one implementation attempt.
 
 1. Add a card with the criterion “Deliver the same event twice and observe one notification.” Choose a fixture repository and capture its base commit.
 2. Start research. An agent with read-only access produces a plan identifying the handler and the proposed regression test.
@@ -45,6 +56,7 @@ The first five surfaces can be panels on one screen. Graph editing and historica
 This is the full feature template. An issue fix can omit research and competitor analysis. A documentation task may use a single writer followed by a link check. Every template is editable. Security checks operate only on authorized code and test fixtures.
 
 ### Stage settings
+
 See [column configuration](WORKFLOW_CONFIGURATION.md), [agent coordination](AGENT_ORCHESTRATION.md) and [review rules](HUMAN_IN_THE_LOOP.md) for the proposed behaviour.
 
 - **Inputs and outputs.** Bind named artifacts from earlier stages. A missing required input blocks execution. A revised plan marks dependent results stale.

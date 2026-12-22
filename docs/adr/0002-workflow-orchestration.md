@@ -1,23 +1,24 @@
-# ADR 0002 · Evaluate Elsa for durable workflows
+# How does a workflow wait through a restart?
 
-**Proposed** · [All decisions](README.md) · [Architecture](../ARCHITECTURE.md) · [Roadmap](../ROADMAP.md)
+**ADR 0002 · Proposed** · [All decisions](README.md) · [Architecture](../ARCHITECTURE.md) · [Roadmap](../ROADMAP.md)
 
-## Context
+**Try Elsa with PostgreSQL to remember where work paused.**
 
-A reviewer can take hours to approve a plan. The API may restart during that interval, and clients may repeat a decision after losing the response.
+## The problem
 
-## Proposal
+PAY-42 is waiting for someone to review plan v2. The developer closes OpenSDLC for the night. A teammate also changes the board template. On reopening the app, the original run must still show v2 and follow its original route.
 
-Map a pinned workflow version to Elsa activities behind an adapter. Persist the wait in PostgreSQL. Record the review against its revision and deduplicate the resume command.
+## How it would work
 
-## Alternatives
+1. Save the workflow version chosen when the run starts. Translate its stages into Elsa activities through an adapter.
+2. At review time, persist an Elsa bookmark in PostgreSQL. A bookmark identifies the point where execution can continue. Link it to the OpenSDLC run and review request. Show the approval button only when the wait is saved.
+3. When the [matching decision](0005-human-in-the-loop.md) arrives, store the decision and a pending instruction to resume in one transaction. A background worker delivers that instruction.
+4. If delivery repeats, check whether the wait was already consumed before doing any more work. Keep Elsa's internal IDs inside the adapter.
 
-A custom state machine gives precise control but requires building durable waits and recovery. A separate orchestration service introduces another runtime for local development.
+## What we give up
 
-## Consequences
+A custom state machine would give us direct control, but we would have to implement and maintain saved waits, recovery and upgrades. A separate workflow service adds another process to local setup. Elsa introduces its own database and version compatibility requirements.
 
-Elsa persistence and version compatibility become upgrade concerns. Keep engine identifiers private to the adapter and correlate each wait to an application run.
+## How to decide
 
-## How to validate
-
-Persist a wait, restart, submit the same approval concurrently twice and count implementation starts. Require exactly one. If the engine cannot restore the pinned version, revisit the adapter before committing to Elsa.
+Pause on v2, publish a different workflow version, restart and submit the same approval twice concurrently. Require one continuation on the original workflow and one implementation start. If the adapter cannot restore the original version, revisit the engine choice. An interrupted outbound agent call requires a [separate recovery check](0003-opencode-integration.md).

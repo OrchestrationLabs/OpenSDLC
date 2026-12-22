@@ -1,6 +1,6 @@
 # OpenCode connections and provider access
 
-[Runtime decision](adr/0003-opencode-integration.md) · [Profiles](AGENT_PROFILES.md) · [Roadmap](ROADMAP.md)
+[Documentation guide](README.md) · [Runtime decision](adr/0003-opencode-integration.md) · [Profiles](AGENT_PROFILES.md) · [Roadmap](ROADMAP.md)
 
 **Phase 0 investigation.** OpenCode runs the coding session. The selected model provider controls account access and billing. A successful interactive login alone leaves permission for unattended or shared use unresolved.
 

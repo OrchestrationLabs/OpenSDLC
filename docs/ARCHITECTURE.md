@@ -1,6 +1,6 @@
 # OpenSDLC architecture
 
-[Product behaviour](PRODUCT.md) · [Validation plan](ROADMAP.md) · [Contributor rules](../AGENTS.md) · [Decision records](adr/README.md)
+[Documentation guide](README.md) · [Product behaviour](PRODUCT.md) · [Validation plan](ROADMAP.md) · [Contributor rules](../AGENTS.md) · [Decision records](adr/README.md)
 
 **Proposed design.** Validate the two engine integrations before committing to their persistence models. The diagrams describe target responsibilities. Only the local, single-operator path is in v0.1.
 
@@ -29,6 +29,10 @@ The Agents module resolves [profiles and context](AGENT_PROFILES.md). Governance
 | Board | React, TypeScript, Vite, shadcn/ui, [Dice UI Kanban](https://diceui.com/docs/components/base/kanban) | Keep drag logic behind a board component. Test keyboard operation and rejected moves. Track copied component provenance. |
 | Later interfaces | React Flow, Monaco, TanStack Query, SignalR | Both board and graph edit the same definition. Query the server after missed updates. |
 | Local tooling | Aspire, OpenTelemetry, Docker, xUnit, Testcontainers | Use a fake agent for CI. Keep integration tests reproducible without paid accounts. |
+
+### Access from an assistant
+
+The proposed [MCP server](MCP.md) exposes the same authorized board and run queries as the UI. It has no direct access to module tables, execution credentials or the workflow engine. Outbound MCP tools available to a worker are a separate [profile setting](AGENT_PROFILES.md#skills-and-mcp-extensions).
 
 ## Ownership
 

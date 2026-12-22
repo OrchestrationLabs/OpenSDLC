@@ -1,6 +1,6 @@
 # Coordinating agents within a stage
 
-[Column settings](WORKFLOW_CONFIGURATION.md) · [Architecture](ARCHITECTURE.md) · [Review policy](HUMAN_IN_THE_LOOP.md)
+[Documentation guide](README.md) · [Column settings](WORKFLOW_CONFIGURATION.md) · [Architecture](ARCHITECTURE.md) · [Review policy](HUMAN_IN_THE_LOOP.md)
 
 **Design proposal.** A solo agent is enough for the first release. Add a supervisor when the set of workers depends on what the task requires. Use fixed assignments when the work is predictable.
 

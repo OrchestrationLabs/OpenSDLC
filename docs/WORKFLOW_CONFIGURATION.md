@@ -1,6 +1,6 @@
 # Configuring a Kanban column
 
-[Product](PRODUCT.md) · [Agent execution](AGENT_ORCHESTRATION.md) · [Human review](HUMAN_IN_THE_LOOP.md)
+[Documentation guide](README.md) · [Product](PRODUCT.md) · [Agent execution](AGENT_ORCHESTRATION.md) · [Human review](HUMAN_IN_THE_LOOP.md)
 
 **Design proposal.** Start with one visible column per stage. A column can later group several stages into a subworkflow. The board and graph editor share one versioned workflow definition.
 

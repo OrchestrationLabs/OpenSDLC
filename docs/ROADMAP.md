@@ -1,6 +1,6 @@
 # OpenSDLC delivery roadmap
 
-[Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Agent instructions](../AGENTS.md) · [Decision records](adr/README.md)
+[Documentation guide](README.md) · [Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Agent instructions](../AGENTS.md) · [Decision records](adr/README.md)
 
 Each milestone ends in a demonstration. Check a box only when a reviewer can reproduce the result. Workstream A owns workflow and policy. Workstream B owns agent execution and isolation. Review each other’s changes and rotate ownership after the first demo. These are suggested assignments for two maintainers.
 
@@ -57,6 +57,10 @@ Each milestone ends in a demonstration. Check a box only when a reviewer can rep
 - [ ] Document upgrade, migration, recovery and retention procedures. Rehearse restoring a suspended run.
 
 **Exit gate.** A second developer can install the tool, run the fixture, swap providers and explain an approval decision from recorded evidence.
+
+## Optional integration after the local demo
+
+- [ ] Prototype the [read-only MCP server](MCP.md). Demonstrate that an assistant can explain why PAY-42 is waiting without consuming the approval or disclosing data from another project. Keep this experiment outside the v0.1 release gate.
 
 ## Regression checklist
 

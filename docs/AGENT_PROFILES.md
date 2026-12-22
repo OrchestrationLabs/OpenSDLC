@@ -1,6 +1,6 @@
 # Agent profiles, tools and context
 
-[Column settings](WORKFLOW_CONFIGURATION.md) · [Orchestration](AGENT_ORCHESTRATION.md) · [Provider access](PROVIDER_ACCESS.md)
+[Documentation guide](README.md) · [Column settings](WORKFLOW_CONFIGURATION.md) · [Orchestration](AGENT_ORCHESTRATION.md) · [Provider access](PROVIDER_ACCESS.md)
 
 **Proposed for v0.1.** A profile defines who can perform an assignment. A stage defines what it needs and when it can advance. The same reviewer can serve several stages without copying its instructions or credentials.
 
@@ -56,6 +56,8 @@ Reserve space for required instructions and evidence first. Remove optional hist
 **Later experiment.** Allow opt-in retrieval within a project. Record source path, revision, owner, expiry and access scope for each entry. Recheck access at retrieval, exclude deleted or expired sources, and invalidate stale summaries when the source changes. Present retrieved material as untrusted context. Keep project indexing and cross-run memory disabled by default.
 
 ## Skills and MCP extensions
+
+This section covers tools an agent can call. For the reverse direction, see [OpenSDLC as an MCP server](MCP.md).
 
 **After the first demo.** A skill supplies versioned instructions. An MCP server exposes tools. Neither can grant permissions.
 

@@ -1,23 +1,30 @@
-# ADR 0005 · Bind human approval to the reviewed evidence
+# What exactly does a person approve?
 
-**Proposed** · [All decisions](README.md) · [Architecture](../ARCHITECTURE.md) · [Roadmap](../ROADMAP.md)
+**ADR 0005 · Proposed** · [All decisions](README.md) · [Architecture](../ARCHITECTURE.md) · [Roadmap](../ROADMAP.md)
 
-## Context
+**An approval covers one action on the evidence the reviewer saw.**
 
-A safe plan can produce a sensitive change. Approval of a plan cannot establish that the resulting diff is safe to publish.
+## The problem
 
-## Proposal
+A developer approves plan v2 for PAY-42. The agent later edits an authentication file. The original decision allowed work to begin on v2. It grants no permission to publish the new patch.
 
-Evaluate policy before each consequential action. Bind a decision to the action, reviewer, revision and evidence. Allow low-risk work after required checks, pause on uncertainty and keep prohibited actions blocked. Require plan review in the first demo.
+## How it would work
 
-## Alternatives
+Show the proposed action and relevant evidence. Record the reviewer, run, stage attempt, action, base commit, plan or diff revision, evidence hashes and policy revision. Check the reviewer’s permissions and current restrictions before continuing.
 
-Reviewing every transition interrupts routine work. Letting the agent decide its own permissions makes the result depend on untrusted input.
+When evidence changes, invalidate dependent approvals and show what changed. A repeated click on an already resolved request cannot start another attempt. The first demo always pauses for plan review and disables publishing.
 
-## Consequences
+| Situation | Outcome |
+| --- | --- |
+| Routine documentation change with required checks passing | Advance if the configured policy allows it. |
+| Missing evidence or unknown risk | Pause and explain what is missing. |
+| Sensitive change | Ask an authorized person to review the current revision. |
+| Forbidden action | Block it even when a reviewer wants to proceed. |
 
-Reviewers may need to approve again after a revision. Show what changed and why the previous decision no longer applies.
+## What we give up
 
-## How to validate
+Reviewing every move would interrupt routine tasks. Letting a model grant itself permission would make a security decision depend on untrusted input. Binding approvals to evidence sometimes means reviewing a revision twice. Highlighting the difference makes that request understandable.
 
-Approve revision A, replace it with B and replay the old decision. Expect no continuation for B. Check a routine documentation change, an unknown risk and a forbidden publish request separately.
+## How to decide
+
+Approve revision A, replace it with B and replay the old decision. Verify B stays paused. Exercise each row above and the [review scenarios](../HUMAN_IN_THE_LOOP.md) separately.

@@ -1,6 +1,6 @@
 # Human review and escalation
 
-[Column settings](WORKFLOW_CONFIGURATION.md) · [Agent execution](AGENT_ORCHESTRATION.md) · [Approval design](adr/0005-human-in-the-loop.md)
+[Documentation guide](README.md) · [Column settings](WORKFLOW_CONFIGURATION.md) · [Agent execution](AGENT_ORCHESTRATION.md) · [Approval design](adr/0005-human-in-the-loop.md)
 
 **Design proposal.** Let routine changes advance when the evidence supports them. Ask a person for a specific decision when the action is sensitive. Show why a card stopped and what can unblock it.
 
