@@ -6,7 +6,8 @@ These instructions apply to coding assistants working in this repository. Runtim
 
 1. Start with the [project brief](docs/README.md) and the [current milestone](docs/ROADMAP.md#phase-0).
 2. Follow the relevant links for [board controls](docs/PRODUCT.md#configure-a-column), [runtime contracts](docs/ARCHITECTURE.md#approval-and-recovery), [internal examples](docs/ARCHITECTURE.md#developer-examples) or [provider and MCP access](docs/INTEGRATIONS.md). Treat proposals as unimplemented until verified.
-3. Inspect the working tree, nearby tests, manifests and any more specific instructions. Preserve other contributors’ changes. Implement the smallest complete change for the requested outcome.
+3. Read the relevant [architecture decision records (ADRs)](docs/adr/README.md) before changing the design. Check their status.
+4. Inspect the working tree, nearby tests, manifests and any more specific instructions. Preserve other contributors’ changes. Implement the smallest complete change for the requested outcome.
 
 ## Engineering rules
 
@@ -36,5 +37,5 @@ Run the narrow tests first and then the available suite. Report what passed, wha
 
 - Explain the outcome, affected contracts, checks, failure behaviour and remaining risks.
 - Keep the [five guides](docs/README.md) linked from the [project overview](README.md). Update the roadmap only after its gate is met.
-- Keep [ADRs](docs/ARCHITECTURE.md#decisions) short. Record alternatives, consequences, status, evidence, authors and reviewers in the same section.
+- For a new architectural choice or a change to an accepted decision, [add a short ADR](docs/adr/README.md#when-to-add-an-adr). Update the index and affected guides. Cite the ADR in the PR. Refine existing proposals in place.
 - Preserve license notices. Credit co-authors only for shared work.

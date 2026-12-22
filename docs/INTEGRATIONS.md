@@ -1,6 +1,6 @@
 # Integrations
 
-[Start here](README.md) · [Architecture](ARCHITECTURE.md)
+[Start here](README.md) · [Architecture](ARCHITECTURE.md) · [Session recovery](adr/0003-opencode-integration.md) · [Runtime adapters](adr/0004-provider-agnostic-agent-runtime.md) · [Isolation](adr/0006-workspace-isolation.md)
 
 - **First demo** — Test offline with a fake agent. Try OpenCode in one restricted workspace.
 - **Later** — Let assistants inspect OpenSDLC. Separately, let workers use approved external tools.

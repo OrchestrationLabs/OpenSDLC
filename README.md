@@ -25,7 +25,7 @@
 [Start here](docs/README.md) · [Product](docs/PRODUCT.md) · [Architecture](docs/ARCHITECTURE.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](docs/ROADMAP.md)
 
 - **Configure the board** — [Create an agent](docs/PRODUCT.md#create-an-agent) → [Set up a column](docs/PRODUCT.md#configure-a-column) → [Choose review rules](docs/PRODUCT.md#human-review).
-- **Check the design** — [Six decisions](docs/ARCHITECTURE.md#decisions) · [Supervisor mode](docs/PRODUCT.md#more-than-one-agent) · [MCP server](docs/INTEGRATIONS.md#mcp-server).
+- **Check the design** — [Architecture decisions (ADRs)](docs/adr/README.md) · [Supervisor mode](docs/PRODUCT.md#more-than-one-agent) · [MCP server](docs/INTEGRATIONS.md#mcp-server).
 - **Contribute** — [First tasks](docs/ROADMAP.md#phase-0) · [Contributor guide](CONTRIBUTING.md) · [Coding agents](AGENTS.md) · [Claude Code](CLAUDE.md).
 
 ## Authors

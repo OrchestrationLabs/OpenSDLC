@@ -9,28 +9,14 @@
 
 ## Decisions
 
-All six architecture decision records (ADRs) are **proposed**. Record the author, reviewer, versions, trade-offs, reproduction steps and result before accepting or rejecting one. Link any replacement to its predecessor.
+Check the [ADR index](adr/README.md) before changing the design. [Add an ADR](adr/README.md#when-to-add-an-adr) for a new architectural choice.
 
-| ADR | Choice | Reason |
-| --- | --- | --- |
-| 0001 | One .NET host with separate modules | Keep deployment simple. Split workers only if measurements or isolation require it. |
-| 0002 | Try Elsa with PostgreSQL | Restore the original workflow after restart. A repeated approval must start work once. |
-| 0003 | Record the operation before calling OpenCode | A lost reply can hide a successful edit. Check the original session before retrying. |
-| 0004 | Keep runtime details behind adapters | Switch runtimes without editing the board. Block work if the new runtime lacks a required ability. |
-| 0005 | Approve one action on one revision | Show changed evidence and ask again when needed. A forbidden action stays blocked. |
-| 0006 | Delegate worktrees to OpenCode when supported | Worktrees separate edits. Require a sandbox for machine isolation. Block work if required limits cannot be enforced. |
-
-<details>
-<summary>Alternatives and checks for each decision</summary>
-
-- **0001** — Separate services add network failures. Shared tables invite policy bypass. Check module boundaries, restart recovery and queue delays.
-- **0002** — A custom state machine needs recovery logic. A separate service adds setup. Test saved waits across upgrades and workflow edits.
-- **0003** — CLI subprocesses can be hard to reconnect to. Direct model calls require tool and session management. Test cancellation and dropped replies.
-- **0004** — Provider payloads tie cards to one API. A universal interface can hide missing features. Maintain a capability matrix and run adapter contract tests.
-- **0005** — Reviewing every move interrupts routine work. Agent confidence cannot authorize a change. Replay approval A against revision B and reject it.
-- **0006** — Editing the original risks unfinished work. OpenSDLC checks the base commit and collects results before requesting cleanup. A worktree shares Git metadata. Restrict it or export a snapshot. Compare restricted containers with stronger, slower VMs. Block execution if isolation fails.
-
-</details>
+- [0001 · Why start with one .NET application?](adr/0001-modular-monolith.md)
+- [0002 · How does a workflow wait through a restart?](adr/0002-workflow-orchestration.md)
+- [0003 · What if OpenCode starts work and the connection drops?](adr/0003-opencode-integration.md)
+- [0004 · Can a team switch agent runtimes without rebuilding its board?](adr/0004-provider-agnostic-agent-runtime.md)
+- [0005 · What exactly does a person approve?](adr/0005-human-in-the-loop.md)
+- [0006 · Where can an agent edit files and run tests?](adr/0006-workspace-isolation.md)
 
 ## Components
 
