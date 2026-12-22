@@ -7,7 +7,8 @@ These instructions apply to coding assistants working in this repository. Runtim
 1. Start with the [project brief](docs/README.md) and the [current milestone](docs/ROADMAP.md#phase-0).
 2. Follow the relevant links for [board controls](docs/PRODUCT.md#configure-a-column), [runtime contracts](docs/ARCHITECTURE.md#approval-and-recovery), [internal examples](docs/ARCHITECTURE.md#developer-examples) or [provider and MCP access](docs/INTEGRATIONS.md). Treat proposals as unimplemented until verified.
 3. Read the relevant [architecture decision records (ADRs)](docs/adr/README.md) before changing the design. Check their status.
-4. Inspect the working tree, nearby tests, manifests and any more specific instructions. Preserve other contributors’ changes. Implement the smallest complete change for the requested outcome.
+4. For behaviour changes, follow the [OpenSpec workflow](CONTRIBUTING.md#openspec). Read the current spec and active proposals first. Reuse an existing change when it covers the request. Skip proposals for routine fixes and documentation edits.
+5. Inspect the working tree, nearby tests, manifests and any more specific instructions. Preserve other contributors’ changes. Implement the smallest complete change for the requested outcome.
 
 ## Engineering rules
 
@@ -25,6 +26,7 @@ This repository starts with documentation. No application build or test commands
 
 | Change | Required evidence |
 |---|---|
+| OpenSpec | Run `openspec validate --all --strict`. Test the scenarios separately. Keep proposals out of current specs until verified and merged. |
 | Documentation | Check links, anchors, reachability, diagrams, examples and milestone claims |
 | Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery or cancellation as applicable |

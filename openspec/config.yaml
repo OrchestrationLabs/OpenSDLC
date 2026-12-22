@@ -1,0 +1,12 @@
+schema: spec-driven
+context: |
+  OpenSDLC is in design. Read AGENTS.md, docs/README.md and relevant docs/adr/ records.
+  Write short English proposals. Keep product behaviour separate from architectural choices.
+  Use synthetic examples and fake agents by default.
+rules:
+  proposal:
+    - State scope and exclusions. Link the affected guides and decisions.
+  specs:
+    - Describe observable outcomes, including relevant failure cases.
+  tasks:
+    - Include reproducible checks and update affected links.

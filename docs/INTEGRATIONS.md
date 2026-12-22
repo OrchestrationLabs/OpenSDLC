@@ -6,6 +6,14 @@
 - **Later** — Let assistants inspect OpenSDLC. Separately, let workers use approved external tools.
 - **Always** — Keep credentials outside profiles, workflows, prompts, logs and worker-readable files.
 
+## OpenSpec
+
+**Future idea.** Today contributors use [OpenSpec](../CONTRIBUTING.md#openspec) to plan changes to this repository. OpenSDLC itself would remain usable without it.
+
+- Start read-only. Link a card to a change in the connected repository. Show its proposal, scenarios and tasks on the card.
+- Let a reviewer approve a specific revision. Pass that revision to agents and show test evidence against each scenario. Recheck approval when the proposal changes.
+- Later, offer to draft a proposal from a card or update tasks. Require explicit permission before writing files or archiving a change.
+
 ## Provider access
 
 - Pin the [OpenCode API](https://opencode.ai/docs/build/api) version. Check [provider support](https://opencode.ai/docs/providers/) and current account terms before live use.

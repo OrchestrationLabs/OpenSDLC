@@ -9,7 +9,7 @@
 ## Phase 0
 
 - [ ] **Together** — Create PAY-42, a failing replay test and a fake agent. Agree on events, operation IDs, cancellation and outputs.
-- [ ] **Workflow** — Save an Elsa wait in PostgreSQL. Restart, submit the same decision twice and count one continuation.
+- [ ] **Workflow** — [Approval recovery proposal](../openspec/changes/resume-approved-run/proposal.md) · Save an Elsa wait in PostgreSQL. Restart, submit the same decision twice and count one continuation.
 - [ ] **Execution** — Confirm [provider access](INTEGRATIONS.md#provider-access). Run a restricted OpenCode session, stream events, cancel and collect a patch.
 - [ ] **Together** — Call OpenCode from an Elsa activity. Stop the host after acceptance, once before saving the session ID and once after. Recover the known session or pause for manual inspection. Never create a duplicate edit.
 - [ ] Record tested versions, setup, limits and outcomes in the [relevant ADR](adr/README.md). Automate fixture and doc checks in CI. Review each other's work and rotate after the demo.
@@ -28,6 +28,7 @@
 - **v0.3** — Graph editor, history, version comparison and templates for bugs, docs, features and regulated review. Publish a new version while an older run waits. Both must keep their own routes.
 - **After the demo** — Test the optional [read-only MCP server](INTEGRATIONS.md#mcp-server) independently of v0.1.
 - **v1.0 direction** — Test conditional assignments, supervisor delegation, voting, custom activities, skills, external tools and project memory. Have another developer install, switch providers and explain an approval from saved evidence.
+- **Follow-up idea** — Explore [native OpenSpec support](INTEGRATIONS.md#openspec) after the local demo. No release commitment.
 - **Operations** — Measure concurrency before splitting services. Document upgrades, migration and retention. Rehearse restoring a suspended run.
 
 <details>
