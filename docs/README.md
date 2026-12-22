@@ -1,36 +1,39 @@
-# OpenSDLC documentation
+# OpenSDLC in one minute
 
-[Project overview](../README.md) · [Roadmap](ROADMAP.md) · [Contributing](../CONTRIBUTING.md)
+[Project overview](../README.md) · [Coding instructions](../AGENTS.md)
 
-**New here?** Start with [one card moving through the board](PRODUCT.md#walkthrough). It explains what happens when a developer approves a plan, asks for changes or sees a failed test. The project is in design. The examples describe intended behaviour.
+- **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
+- **Status** — Design phase. The proposed stack and all six decisions still need testing.
+- **Build first** — One developer, one trusted local repository, one agent per automated stage.
+- **Finish line** — A tested local patch. No push, pull request, merge or production access in v0.1.
 
-## Choose a path
+## Read only what you need
 
-| I want to… | Start here | Read next if needed |
-| --- | --- | --- |
-| Understand the product | [Board and walkthrough](PRODUCT.md) | [Column settings](WORKFLOW_CONFIGURATION.md) |
-| Build the first demo | [Phase 0 tasks](ROADMAP.md) | [Architecture](ARCHITECTURE.md) and [fixture checks](EVALUATION.md) |
-| Review a design choice | [Six questions behind the architecture](adr/README.md) | [Why a Git worktree alone is insufficient](adr/0006-workspace-isolation.md) |
-| Connect an assistant | [OpenSDLC as an MCP server](MCP.md) | [Tools available to workers](AGENT_PROFILES.md#skills-and-mcp-extensions) |
-
-## Designing a workflow
-
-A **card** describes the requested change. A **column** shows where it is. A **stage** defines the work to do there. A **run** records one execution of the workflow for that card. An **attempt** records one try at an assignment.
-
-For PAY-42, the *Plan review* column contains a human decision. The *Implementation* column assigns a coding agent. A future version could hide several steps behind that same column.
-
-| Question | Reference |
+| Question | Open |
 | --- | --- |
-| Which steps run, and where does a failed check go? | [Workflow configuration](WORKFLOW_CONFIGURATION.md) |
-| Which instructions, model, tools and context does an agent receive? | [Agent profiles](AGENT_PROFILES.md) |
-| How do several agents divide work and combine patches? | [Agent orchestration](AGENT_ORCHESTRATION.md) |
-| When must a person approve a change? | [Human review](HUMAN_IN_THE_LOOP.md) |
-| Which accounts and subscriptions can a run use? | [Provider access and unresolved checks](PROVIDER_ACCESS.md) |
+| What does the developer click? | [Product](PRODUCT.md) |
+| How do we implement it and why? | [Architecture and decisions](ARCHITECTURE.md) |
+| How do OpenCode, model accounts and MCP connect? | [Integrations](INTEGRATIONS.md) |
+| What do we build next and how do we test it? | [Roadmap and evaluation](ROADMAP.md) |
 
-## What to build first
+## Quick links
 
-Prove that a pending approval survives a restart and that a lost connection cannot cause duplicate edits. Then demonstrate one local card with a single agent per automated stage. Parallel work, supervisors, external integrations and long-term memory can follow independently.
+- **Board** — [PAY-42 walkthrough](PRODUCT.md#walkthrough) · [Agent library](PRODUCT.md#create-an-agent) · [Columns](PRODUCT.md#configure-a-column) · [Multiple agents](PRODUCT.md#more-than-one-agent) · [Approvals](PRODUCT.md#human-review)
+- **Backend** — [Six ADRs](ARCHITECTURE.md#decisions) · [Workflow rules](ARCHITECTURE.md#workflow-rules) · [Recovery](ARCHITECTURE.md#approval-and-recovery) · [Internal examples](ARCHITECTURE.md#developer-examples)
+- **Connections** — [Accounts](INTEGRATIONS.md#provider-access) · [Memory](INTEGRATIONS.md#agent-access-and-memory) · [MCP server](INTEGRATIONS.md#mcp-server) · [Worker tools](INTEGRATIONS.md#external-tools-for-workers)
+- **Verification** — [First tasks](ROADMAP.md#phase-0) · [Acceptance checks](ROADMAP.md#acceptance-checks) · [Evaluation](ROADMAP.md#evaluation)
 
-The [roadmap](ROADMAP.md) defines delivery milestones. The [evaluation guide](EVALUATION.md) defines the evidence needed to claim success. The [architecture](ARCHITECTURE.md) describes the proposed implementation. The [decision records](adr/README.md) explain why each choice is still open.
+## Shared vocabulary
 
-For repository changes, read [CONTRIBUTING.md](../CONTRIBUTING.md). Coding assistants should follow [AGENTS.md](../AGENTS.md). [CLAUDE.md](../CLAUDE.md) imports the same rules.
+- **Card** — The requested change and how to verify it.
+- **Column** — Where the card appears on the board.
+- **Stage** — An agent task, a check or a human decision.
+- **Run** — One execution of the card's saved workflow.
+- **Attempt** — One try at an assignment within that run.
+
+## Before changing code
+
+- Read [the current milestone](ROADMAP.md#phase-0) and the relevant section above.
+- Keep existing runs on their saved versions. Recheck stricter permissions.
+- If an edit might already have happened, inspect it before trying again.
+- Use fake agents first. Follow [contribution guidance](../CONTRIBUTING.md) and [repository instructions](../AGENTS.md). [Claude](../CLAUDE.md) imports the same instructions.
