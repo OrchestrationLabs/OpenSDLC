@@ -1,0 +1,12 @@
+flowchart TD
+    A["Supervisor proposes assignments"] --> B{"Allowed and within limits?"}
+    B -->|No| P["Pause or block with reason"]
+    B -->|Yes| C["Persist assignments and dispatch"]
+    C --> D["Collect isolated patches"]
+    D --> E{"Clean integration?"}
+    E -->|No| P
+    E -->|Yes| F["Run checks and assess evidence"]
+    F --> G{"Outcome"}
+    G -->|Revision allowed| A
+    G -->|Missing evidence or exhausted limit| P
+    G -->|Ready| H["Apply exit policy"]

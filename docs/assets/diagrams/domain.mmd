@@ -1,0 +1,19 @@
+erDiagram
+    PROJECT ||--o{ REPOSITORY : binds
+    PROJECT ||--o{ BOARD : owns
+    BOARD ||--o{ BOARD_COLUMN : contains
+    BOARD ||--o{ WORK_ITEM : tracks
+    BOARD }o--|| WORKFLOW_DEFINITION : selects
+    WORKFLOW_DEFINITION ||--o{ WORKFLOW_VERSION : publishes
+    WORKFLOW_VERSION ||--|{ STAGE : includes
+    STAGE ||--o{ TRANSITION : routes
+    STAGE ||--o{ ASSIGNMENT : schedules
+    AGENT_VERSION ||--o{ ASSIGNMENT : configures
+    WORK_ITEM ||--o{ WORKFLOW_RUN : starts
+    WORKFLOW_VERSION ||--o{ WORKFLOW_RUN : pins
+    WORKFLOW_RUN ||--o{ STAGE_RUN : records
+    STAGE ||--o{ STAGE_RUN : instantiates
+    STAGE_RUN ||--o{ AGENT_RUN : dispatches
+    STAGE_RUN ||--o{ APPROVAL_REQUEST : requires
+    STAGE_RUN ||--o{ ARTIFACT : produces
+    WORKFLOW_RUN ||--o{ EXECUTION_EVENT : emits

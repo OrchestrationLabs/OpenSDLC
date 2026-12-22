@@ -1,0 +1,8 @@
+flowchart TD
+    A["Reproduce the duplicate notification"] --> B["Propose a fix"]
+    B -->|Review| C{"Approve the plan?"}
+    C -->|Revise| B
+    C -->|Approve| D["Edit an isolated working copy"]
+    D --> E{"Replay test passes?"}
+    E -->|No| F["Pause with the failure log"]
+    E -->|Yes| G["Review the diff and test results"]

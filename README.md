@@ -17,18 +17,13 @@ OpenSDLC is an open-source, provider-agnostic platform in development. Its Kanba
 
 A payment event arrives twice. The customer should receive one notification. A developer puts that acceptance criterion on a card and asks an agent to reproduce the bug.
 
-```mermaid
-flowchart TD
-    A["Reproduce the duplicate notification"] --> B["Propose a fix"]
-    B --> C{"Approve the plan?"}
-    C -->|Revise| B
-    C -->|Approve| D["Edit an isolated working copy"]
-    D --> E{"Replay test passes?"}
-    E -->|No| F["Pause with the failure log"]
-    E -->|Yes| G["Review the diff and test results"]
-```
+![Reproduce the duplicate notification, review the plan, implement the fix and check the replay test.](docs/assets/diagrams/overview.png)
+
+[Mermaid source](docs/assets/diagrams/overview.mmd)
 
 If the developer closes the app during review, the same plan should be waiting after restart. Approving it twice should still produce one implementation attempt.
+
+[Configure a column](docs/WORKFLOW_CONFIGURATION.md) · [Coordinate agents](docs/AGENT_ORCHESTRATION.md) · [Set review rules](docs/HUMAN_IN_THE_LOOP.md)
 
 ## What teams will control
 

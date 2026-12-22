@@ -6,28 +6,9 @@
 
 ## Runtime boundaries
 
-```mermaid
-flowchart TB
-    UI[React board and review panels] -->|REST commands and queries| API[ASP.NET Core API]
-    API -->|SignalR notifications| UI
-    subgraph App[Modular monolith]
-      API --> B[Projects and Boards]
-      API --> E[Execution]
-      B --> W[Workflow definitions]
-      W --> X[Elsa adapter]
-      E --> X
-      X --> G[Governance]
-      X --> A[Agent activity]
-      A --> R[Agent profiles and artifacts]
-      A --> O[OpenCode adapter]
-    end
-    E --> P[(PostgreSQL)]
-    X --> P
-    R --> F[Local artifact store]
-    O --> S[OpenCode in isolated workspace]
-    S --> M[Selected model provider]
-    E -. approved publication .-> H[GitHub adapter]
-```
+![The React board communicates with the modular monolith, which coordinates Elsa, persistence and isolated OpenCode sessions.](assets/diagrams/runtime.png)
+
+[Mermaid source](assets/diagrams/runtime.mmd)
 
 Use one ASP.NET Core deployment with a hosted dispatcher and separate, disposable execution environments. The API owns operator identity and authorization. The agent has no database credentials. A Git worktree separates files and branches. Enforce isolation separately with restricted processes or containers, mounts, network and credentials.
 
@@ -59,27 +40,9 @@ Each module writes only its own records. Use in-process interfaces for queries a
 
 ## Domain model
 
-```mermaid
-erDiagram
-    PROJECT ||--o{ REPOSITORY : binds
-    PROJECT ||--o{ BOARD : owns
-    BOARD ||--o{ BOARD_COLUMN : contains
-    BOARD ||--o{ WORK_ITEM : tracks
-    BOARD }o--|| WORKFLOW_DEFINITION : selects
-    WORKFLOW_DEFINITION ||--o{ WORKFLOW_VERSION : publishes
-    WORKFLOW_VERSION ||--|{ STAGE : includes
-    STAGE ||--o{ TRANSITION : routes
-    STAGE ||--o{ ASSIGNMENT : schedules
-    AGENT_VERSION ||--o{ ASSIGNMENT : configures
-    WORK_ITEM ||--o{ WORKFLOW_RUN : starts
-    WORKFLOW_VERSION ||--o{ WORKFLOW_RUN : pins
-    WORKFLOW_RUN ||--o{ STAGE_RUN : records
-    STAGE ||--o{ STAGE_RUN : instantiates
-    STAGE_RUN ||--o{ AGENT_RUN : dispatches
-    STAGE_RUN ||--o{ APPROVAL_REQUEST : requires
-    STAGE_RUN ||--o{ ARTIFACT : produces
-    WORKFLOW_RUN ||--o{ EXECUTION_EVENT : emits
-```
+![Relationships between projects, boards, workflow versions, stages, assignments and run evidence.](assets/diagrams/domain.png)
+
+[Mermaid source](assets/diagrams/domain.mmd)
 
 A published version captures stage IDs, edges, stage-to-column map, agent versions, approval settings and bounded retries. Keep referenced columns available to active runs even after a board redesign. New runs take the latest published version. Resuming a run keeps its snapshot and reapplies current restrictive policies. Editing a draft has no runtime effect.
 
@@ -101,27 +64,9 @@ Events include event ID, run ID, sequence, timestamp, actor, correlation ID and 
 
 ## Approval and recovery
 
-```mermaid
-sequenceDiagram
-    actor User
-    participant App as OpenSDLC
-    participant Engine as Elsa
-    participant Agent as OpenCode
-    User->>App: Start card with command ID
-    App->>Engine: Dispatch pinned workflow
-    Engine->>Agent: Run research through adapter
-    Agent-->>Engine: Plan and session ID
-    Engine->>App: Record plan and review request
-    Engine->>Engine: Persist waiting bookmark
-    App-->>User: Show evidence when ready
-    User->>App: Approve exact plan revision
-    App->>App: Validate actor and store decision
-    App->>Engine: Resume once via outbox
-    Engine->>Agent: Implement approved plan
-    Agent-->>Engine: Diff and execution result
-    Engine->>App: Record test result and diff
-    App-->>User: Display local review
-```
+![Review sequence showing a durable wait, one approval and a local diff.](assets/diagrams/approval.png)
+
+[Mermaid source](assets/diagrams/approval.mmd)
 
 Bind a decision to run, stage attempt, action, base SHA, artifact hashes and policy revision. Advertise the request as actionable only once the wait is durable. Commit the decision and resume command together using a conditional write. On delivery, reconcile an already-consumed bookmark with workflow state. A new diff invalidates prior consent to publish.
 

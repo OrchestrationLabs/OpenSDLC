@@ -1,0 +1,20 @@
+flowchart TD
+    I[Idea] --> R[Research]
+    R --> C[Competitor analysis]
+    C --> K[Risk assessment]
+    K --> P[Planning]
+    P --> H{Policy decision}
+    H -->|Review| U[Human review]
+    H -->|Allowed| W[Implementation]
+    H -->|Denied| X[Blocked]
+    U -->|Approve| W
+    U -->|Reject| Z[Stopped]
+    W --> A[Backend agent]
+    W --> B[Frontend agent]
+    A --> J[Integrate changes]
+    B --> J
+    J --> T[Testing]
+    T -->|Passed| S[Defensive security checks]
+    T -->|Failed| F[Inspect and revise]
+    S -->|Passed| D[Review draft PR]
+    S -->|Findings| F

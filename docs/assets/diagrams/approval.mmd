@@ -1,0 +1,19 @@
+sequenceDiagram
+    actor User
+    participant App as OpenSDLC
+    participant Engine as Elsa
+    participant Agent as OpenCode
+    User->>App: Start card with command ID
+    App->>Engine: Dispatch pinned workflow
+    Engine->>Agent: Run research through adapter
+    Agent-->>Engine: Plan and session ID
+    Engine->>App: Record plan and review request
+    Engine->>Engine: Persist waiting bookmark
+    App-->>User: Show evidence when ready
+    User->>App: Approve exact plan revision
+    App->>App: Validate actor and store decision
+    App->>Engine: Resume once via outbox
+    Engine->>Agent: Implement approved plan
+    Agent-->>Engine: Diff and execution result
+    Engine->>App: Record test result and diff
+    App-->>User: Display local review

@@ -4,15 +4,9 @@
 
 Each milestone ends in a demonstration. Check a box only when a reviewer can reproduce the result. Workstream A owns workflow and policy. Workstream B owns agent execution and isolation. Review each other’s changes and rotate ownership after the first demo. These are suggested assignments for two maintainers.
 
-```mermaid
-flowchart TD
-    A[Elsa restart spike] --> C[Recovery test]
-    B[OpenCode session spike] --> C
-    C --> D[Local vertical slice]
-    D --> E[Parallel work and draft PRs]
-    E --> F[Visual editor and history]
-    F --> G[Provider extension tests]
-```
+![Elsa and OpenCode experiments converge on a recovery test before the local demo and later extensions.](assets/diagrams/roadmap.png)
+
+[Mermaid source](assets/diagrams/roadmap.mmd)
 
 ## Phase 0 · Prove the engine boundaries
 

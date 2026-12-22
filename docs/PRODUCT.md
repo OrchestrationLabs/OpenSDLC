@@ -35,32 +35,14 @@ The first five surfaces can be panels on one screen. Graph editing and historica
 
 ## Configuring a workflow
 
-```mermaid
-flowchart TD
-    I[Idea] --> R[Research]
-    R --> C[Competitor analysis]
-    C --> K[Risk assessment]
-    K --> P[Planning]
-    P --> H{Policy decision}
-    H -->|Review| U[Human review]
-    H -->|Allowed| W[Implementation]
-    H -->|Denied| X[Blocked]
-    U -->|Approve| W
-    U -->|Reject| Z[Stopped]
-    W --> A[Backend agent]
-    W --> B[Frontend agent]
-    A --> J[Integrate changes]
-    B --> J
-    J --> T[Testing]
-    T -->|Passed| S[Defensive security checks]
-    T -->|Failed| F[Inspect and revise]
-    S -->|Passed| D[Review draft PR]
-    S -->|Findings| F
-```
+![Feature workflow from research and planning through policy review, parallel implementation, tests and draft PR review.](assets/diagrams/feature.png)
+
+[Mermaid source](assets/diagrams/feature.mmd)
 
 This is the full feature template. An issue fix can omit research and competitor analysis. A documentation task may use a single writer followed by a link check. Every template is editable. Security checks operate only on authorized code and test fixtures.
 
 ### Stage settings
+See [column configuration](WORKFLOW_CONFIGURATION.md), [agent coordination](AGENT_ORCHESTRATION.md) and [review rules](HUMAN_IN_THE_LOOP.md) for the proposed behaviour.
 
 - **Inputs and outputs.** Bind named artifacts from earlier stages. A missing required input blocks execution. A revised plan marks dependent results stale.
 - **Assignments.** Choose zero agents for a deterministic check or manual review. v0.1 permits one agent per agent stage. Later stages support ordered lists, isolated parallel runs, conditional selection, supervisor delegation and consensus with explicit disagreement handling.
