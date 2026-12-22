@@ -33,6 +33,7 @@
 
 ## Before changing code
 
+- Follow the [OpenSpec workflow](../CONTRIBUTING.md#openspec) for behaviour changes. See the [approval recovery proposal](../openspec/changes/resume-approved-run/proposal.md).
 - Check [existing ADRs](adr/README.md) and [when to add one](adr/README.md#when-to-add-an-adr).
 - Read [the current milestone](ROADMAP.md#phase-0) and the relevant section above.
 - Keep existing runs on their saved versions. Recheck stricter permissions.
