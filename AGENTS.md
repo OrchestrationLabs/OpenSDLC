@@ -4,14 +4,14 @@ These instructions apply to coding assistants working in this repository. Runtim
 
 ## Start here
 
-1. Read [README.md](README.md) and the relevant acceptance gate in [ROADMAP.md](docs/ROADMAP.md).
-2. Check [PRODUCT.md](docs/PRODUCT.md) for user-visible behaviour and [ARCHITECTURE.md](docs/ARCHITECTURE.md) for contracts. Distinguish planned capabilities from implemented code.
+1. Start with the [project brief](docs/README.md) and the [current milestone](docs/ROADMAP.md#phase-0).
+2. Follow the relevant links for [board controls](docs/PRODUCT.md#configure-a-column), [runtime contracts](docs/ARCHITECTURE.md#approval-and-recovery), [internal examples](docs/ARCHITECTURE.md#developer-examples) or [provider and MCP access](docs/INTEGRATIONS.md). Treat proposals as unimplemented until verified.
 3. Inspect the working tree, nearby tests, manifests and any more specific instructions. Preserve other contributors’ changes. Implement the smallest complete change for the requested outcome.
 
 ## Engineering rules
 
 - Keep application logic inside its owning module. Use typed contracts across module boundaries. Do not query another module’s tables or leak provider DTOs into the domain.
-- While evaluating the [proposed architecture](docs/adr/README.md), keep Elsa behind the workflow adapter and OpenCode behind the agent adapter. Avoid adding another orchestrator or message broker without an ADR.
+- While evaluating the [proposed architecture](docs/ARCHITECTURE.md#decisions), keep Elsa behind the workflow adapter and OpenCode behind the agent adapter. Avoid adding another orchestrator or message broker without an ADR.
 - Use asynchronous .NET I/O, propagate cancellation, and make remote side effects explicit. Idempotency keys survive delivery retries. Ambiguous writes require reconciliation.
 - Keep TypeScript types aligned with API contracts. Treat board movement as a server command. Support keyboard navigation and a visible error path for denied moves.
 - Pin workflow and agent versions per run. Invalidate dependent evidence when inputs change. Reject stale approvals. Apply policy outside the model.
@@ -24,7 +24,7 @@ This repository starts with documentation. No application build or test commands
 
 | Change | Required evidence |
 |---|---|
-| Documentation | Check relative links, Mermaid syntax, examples and consistency of milestone claims |
+| Documentation | Check links, anchors, reachability, diagrams, examples and milestone claims |
 | Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
@@ -34,4 +34,7 @@ Run the narrow tests first and then the available suite. Report what passed, wha
 
 ## Collaboration
 
-Keep PRs focused. Explain the outcome, affected contracts, test evidence, failure behaviour and remaining risk. Update the roadmap only after its gate is met. Document significant decisions under `docs/adr/` with context, alternatives, consequences, review status and validation evidence. Record authors and reviewers when known. Preserve attribution and license notices for imported code. Credit co-authors only for work done together.
+- Explain the outcome, affected contracts, checks, failure behaviour and remaining risks.
+- Keep the [five guides](docs/README.md) linked from the [project overview](README.md). Update the roadmap only after its gate is met.
+- Keep [ADRs](docs/ARCHITECTURE.md#decisions) short. Record alternatives, consequences, status, evidence, authors and reviewers in the same section.
+- Preserve license notices. Credit co-authors only for shared work.

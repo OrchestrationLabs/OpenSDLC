@@ -1,8 +1,37 @@
-# OpenSDLC delivery roadmap
+# Delivery and testing
 
-[Documentation guide](README.md) · [Product](PRODUCT.md) · [Architecture](ARCHITECTURE.md) · [Agent instructions](../AGENTS.md) · [Decision records](adr/README.md)
+[Start here](README.md) · [Architecture decisions](ARCHITECTURE.md#decisions)
 
-Each milestone ends in a demonstration. Check a box only when a reviewer can reproduce the result. Workstream A owns workflow and policy. Workstream B owns agent execution and isolation. Review each other’s changes and rotate ownership after the first demo. These are suggested assignments for two maintainers.
+- **Now** — Prove recovery before building the full UI.
+- **Next** — Deliver one reviewed local change through the board.
+- **Evidence** — Mark work complete only when another contributor can reproduce it.
+
+## Phase 0
+
+- [ ] **Together** — Create PAY-42, a failing replay test and a fake agent. Agree on events, operation IDs, cancellation and outputs.
+- [ ] **Workflow** — Save an Elsa wait in PostgreSQL. Restart, submit the same decision twice and count one continuation.
+- [ ] **Execution** — Confirm [provider access](INTEGRATIONS.md#provider-access). Run a restricted OpenCode session, stream events, cancel and collect a patch.
+- [ ] **Together** — Call OpenCode from an Elsa activity. Stop the host after acceptance, once before saving the session ID and once after. Recover the known session or pause for manual inspection. Never create a duplicate edit.
+- [ ] Record tested versions, setup, limits and adoption decisions. Automate fixture and doc checks in CI. Review each other's work and rotate after the demo.
+- [ ] Verify manual recovery if reconnection is unavailable. Record limitations and how to inspect the original session.
+
+## v0.1
+
+- [ ] Build the linear board, column and agent editors, review inbox, timeline and local diff view.
+- [ ] Bind one repository. Save workflow and profile versions. Support manual, always-review and conditional steps, cancellation, bounded retries and refresh.
+- [ ] Revise the plan, restart while waiting, approve and verify the fix.
+- [ ] Document setup commands from a clean checkout. Keep the original checkout untouched. No remote branch, PR or merge.
+
+## Later milestones
+
+- **v0.2** — Sequential and parallel agents, typed handoffs, bounded corrections, issue import and separately approved draft PRs. Resolve a conflict, rerun tests and retry publication without duplicating the PR.
+- **v0.3** — Graph editor, history, version comparison and templates for bugs, docs, features and regulated review. Publish a new version while an older run waits. Both must keep their own routes.
+- **After the demo** — Test the optional [read-only MCP server](INTEGRATIONS.md#mcp-server) independently of v0.1.
+- **v1.0 direction** — Test conditional assignments, supervisor delegation, voting, custom activities, skills, external tools and project memory. Have another developer install, switch providers and explain an approval from saved evidence.
+- **Operations** — Measure concurrency before splitting services. Document upgrades, migration and retention. Rehearse restoring a suspended run.
+
+<details>
+<summary>Milestone diagram</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/roadmap.dark.png">
@@ -11,58 +40,16 @@ Each milestone ends in a demonstration. Check a box only when a reviewer can rep
 
 [Mermaid source](assets/diagrams/roadmap.mmd)
 
-## Phase 0 · Prove the engine boundaries
+</details>
 
-- [ ] **Joint 01.** Create a synthetic duplicate-notification fixture, a repeatable failing test and a fake agent. Agree on session events, operation IDs, cancellation and artifact schemas.
-- [ ] Record the [fixture baseline](EVALUATION.md) and verify that the [fake profile](AGENT_PROFILES.md) needs no credentials. Deny a required tool and confirm zero dispatches.
-- [ ] **A02.** Run an Elsa sequence backed by PostgreSQL. Pause on a bookmark, restart the host, deliver the decision twice and demonstrate a single continuation.
-- [ ] Review [provider access](PROVIDER_ACCESS.md) for the exact execution mode, record unresolved restrictions and simulate expiry without a paid fallback.
-- [ ] **B03.** Start a restricted OpenCode session in a disposable workspace. Stream progress, collect the diff, interrupt the client and verify what can be recovered by session ID.
-- [ ] **Joint 04.** Connect the adapter to an Elsa activity. Kill the host between provider acceptance and local acknowledgement. Resume the known session or pause for manual reconciliation. Assert no duplicate edit.
-- [ ] Record tested versions, setup commands, limitations and the adopt/replace decision for each engine in ADRs. Add CI for fixture tests and documentation checks.
+## Acceptance checks
 
-**Exit gate.** Demonstrate both clean recovery and ambiguous recovery before building the full UI. If reattachment is unavailable, ship explicit manual reconciliation and document the limitation.
+- **PAY-42** — Repeat an event twice and get one notification. A different event must still produce its own notification. Verify the patch independently on a clean copy.
+- **Recovery** — A safe pause passes a recovery test but never counts as a completed fix. Separate fake and live results.
+- **Regression** — Use the following checks before accepting changes to execution, policy or adapters.
 
-## v0.1 · One card to a reviewed local diff
-
-- [ ] **A.** Create and publish a linear board, map configurable columns and snapshot agent assignments. Implement conditional review, always-review and manual steps.
-- [ ] **B.** Bind one local repository, prepare isolated workspaces, connect one agent per agent stage, stream redacted events and collect immutable artifacts.
-- [ ] **Joint.** Deliver the React board, profile editor, run timeline, approvals panel and local diff review. Support cancel, bounded retry and refresh.
-- [ ] Verify first-run setup from a clean checkout and document the exact commands.
-
-**Exit gate.** Run the fixture from [the walkthrough](PRODUCT.md). Request a revised plan, restart while waiting, approve it and see the regression test pass. The original checkout stays clean. No remote branch, PR or merge is created.
-
-## v0.2 · Multi-agent workflows
-
-- [ ] Add parallel and sequential assignments, typed inputs, output dependencies and explicit joins.
-- [ ] Route failures through bounded correction loops. Handle conflicting patches and invalidated downstream artifacts.
-- [ ] Import a GitHub issue. Allow an authorized operator to approve creation of a draft PR for the tested commit.
-
-**Exit gate.** Two agents edit independent workspaces. A conflict pauses the join. After resolution, tests rerun. Retrying publication cannot create a second PR.
-
-## v0.3 · Visual authoring and observability
-
-- [ ] Edit the same workflow through the board and React Flow. Publish versions with validation and compare changes.
-- [ ] Ship templates for bugs, documentation, feature development and regulated review.
-- [ ] Add revision comparisons, execution history, intervention metrics and model usage with unknown costs labelled.
-
-**Exit gate.** Publish a new graph while a run is waiting. The waiting run resumes on its original graph. The next card uses the new graph.
-
-## v1.0 direction · Extensibility
-
-- [ ] Evaluate opt-in skill and MCP registration, project-scoped retrieval and repeatable [agent comparisons](EVALUATION.md) separately from the first demo.
-- [ ] Prove adapter portability with a second provider running the same contract tests.
-- [ ] Evaluate supervisor delegation, consensus and restricted custom activities behind explicit opt-in controls.
-- [ ] Measure concurrency and isolation requirements before splitting workers into separate deployments.
-- [ ] Document upgrade, migration, recovery and retention procedures. Rehearse restoring a suspended run.
-
-**Exit gate.** A second developer can install the tool, run the fixture, swap providers and explain an approval decision from recorded evidence.
-
-## Optional integration after the local demo
-
-- [ ] Prototype the [read-only MCP server](MCP.md). Demonstrate that an assistant can explain why PAY-42 is waiting without consuming the approval or disclosing data from another project. Keep this experiment outside the v0.1 release gate.
-
-## Regression checklist
+<details>
+<summary>Regression checklist</summary>
 
 | Scenario | Expected result |
 |---|---|
@@ -73,3 +60,36 @@ Each milestone ends in a demonstration. Check a box only when a reviewer can rep
 | Model quota or retry limit reached | Pause without silent fallback or further attempts |
 | Client reconnects after cancellation | Reconstruct terminal status and suppress late success |
 | Agent output contains credentials | Redact from logs and block unsafe artifact publication |
+
+
+- Deny a required tool and verify zero dispatches. Compare fake and real adapter results. Check cancellation, expiry, revoked access, missing costs and no paid fallback.
+- Verify unchanged files and uncommitted edits. A harmless marker outside the worktree must be inaccessible to workers and test children.
+- Disable isolation and confirm no process starts. Cancel during tests and verify no children survive. Check the patch and report after cleanup. Record setup and cleanup times.
+- Test skipped workers, duplicate completion, patch conflicts, cancellation while waiting and restart after dispatch. Check assignments, remaining limits and edit count.
+- Confirm live credentials stay outside the workspace. Test worktree creation and cleanup against a pinned OpenCode version.
+- Test MCP with another project's ID, a missing card, a misleading title and revoked access. Reading twice must leave the approval pending. Compare results with the UI at the same revision.
+
+</details>
+
+## Evaluation
+
+- Compare manual work, one agent and a supervised team on fresh workspaces. Keep the fixture, policy, environment and budget fixed.
+- Change one factor per trial. Review quality first. Report trial counts, failures, median and range.
+- Separate incompatible usage units. Unknown spend stays unknown.
+
+<details>
+<summary>Run record and metric definitions</summary>
+
+- Save fixture, commit, workflow and profile versions, runtime, model, permissions and limits.
+- Record start, end, terminal state, evidence, retries, interventions, writes, tests and usage. Retain redacted failures and cancellations.
+
+| Metric | Definition |
+| --- | --- |
+| Accepted fixes | Reviewed diffs passing every required check divided by all started runs |
+| First-pass success | Runs passing all checks before a revision divided by all started runs |
+| Time to review | Start to first reviewable diff. Report human waiting time separately and count runs without a diff. |
+| Interventions | Count mandatory approvals separately from corrections and recovery actions |
+| Duplicate effects | Count unintended repeated writes or publications by operation ID. Any duplicate fails the recovery gate. |
+| Cost per accepted fix | Sum reported spend across all attempts, including failures, divided by accepted fixes. Report unavailable if any cost is unknown or no fix was accepted. |
+
+</details>
