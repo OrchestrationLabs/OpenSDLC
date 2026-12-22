@@ -1,6 +1,6 @@
 # Architecture
 
-[Start here](README.md) · [Integrations](INTEGRATIONS.md) · [Recovery tests](ROADMAP.md)
+[Start here](README.md) · [Integrations](INTEGRATIONS.md) · [Recovery scenarios](../openspec/changes/recover-interrupted-execution/specs/dispatch-recovery/spec.md)
 
 - **React** shows the board. The server validates every move.
 - **ASP.NET Core** owns permissions, workflow versions and execution records.
@@ -154,6 +154,7 @@ infrastructure/
 - Wait only for assigned workers. Late results remain in history and cannot complete a new attempt.
 - Record questions as events. Pause when a required answer is unavailable.
 - Use separate copies of the same commit. Apply patches in stable order in a fresh copy. On conflict, keep both for inspection.
+- Future parallel checks should cover skipped workers, duplicate completions, conflicting patches and cancellation during waits. Verify assignments, remaining limits and edit count.
 - Test the combined tree. Conflict resolution invalidates affected checks and approvals.
 - Count the first round and first attempt. Retries never reset limits. One deadline covers all rounds.
 - Reserve shared spending before dispatch, including supervisor usage. Apply the tightest project, stage and profile limits. With $10 left, admit at most one $6 request at a time.
@@ -170,6 +171,31 @@ infrastructure/
 - Keep the original plan, base commit and test evidence available for pending decisions.
 - Track producer, parent hashes, base commit, run, stage and attempt. Redact before storage or streaming.
 - Measure latency, failures, interventions and usage. Expire logs and workspaces while preserving pending review evidence.
+
+## Evaluation
+
+<details>
+<summary>How to compare runs</summary>
+
+- Compare manual work, one agent and a supervised team on fresh workspaces. Keep the fixture, policy, environment and budget fixed.
+- Change one factor per trial. Review quality first. Report trial counts, failures, median and range.
+- Separate incompatible usage units. Unknown spend stays unknown.
+
+### Run records
+
+- Save fixture, commit, workflow and profile versions, runtime, model, permissions and limits.
+- Record start, end, terminal state, evidence, retries, interventions, writes, tests and usage. Retain redacted failures and cancellations.
+
+| Metric | Definition |
+| --- | --- |
+| Accepted fixes | Reviewed diffs passing every required check divided by all started runs |
+| First-pass success | Runs passing all checks before a revision divided by all started runs |
+| Time to review | Start to first reviewable diff. Report human waiting time separately and count runs without a diff. |
+| Interventions | Count mandatory approvals separately from corrections and recovery actions |
+| Duplicate effects | Count unintended repeated writes or publications by operation ID. Any duplicate fails the recovery gate. |
+| Cost per accepted fix | Sum reported spend across all attempts, including failures, divided by accepted fixes. Report unavailable if any cost is unknown or no fix was accepted. |
+
+</details>
 
 ## Developer examples
 

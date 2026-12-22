@@ -6,6 +6,8 @@
 - **First release** — One agent per automated stage. Checks and manual steps need none.
 - **Later** — Multiple agents, grouped stages, shared reviewers and a visual editor.
 
+[Local demo scenarios](../openspec/changes/review-local-change/specs/local-review/spec.md) · [Approval recovery](../openspec/changes/resume-approved-run/proposal.md)
+
 ## Walkthrough
 
 - **Research** — Add PAY-42. Give the research agent read-only access. “Deliver the same event twice. Send one notification.” Select a repository and record the commit.
@@ -62,17 +64,7 @@
 - **Approve** covers this action and revision only. **Request changes** records a reason and consumes a revision. **Reject** ends the run.
 - A timeout grants nothing. Restart restores pending reviews. Cancellation closes them.
 
-<details>
-<summary>Review order and failure cases</summary>
-
-- Apply the first matching rule. A blocked route sends work for inspection without bypassing the original check. Project restrictions win over column settings.
-- Block forbidden actions. Pause uncertain execution, exhausted budgets and missing evidence.
-- Route failed checks to inspection. Pause unknown risk. Wait for manual work or required review.
-- Otherwise continue and record why. Low model confidence may add review but never remove it.
-- A rejection ends the run. Keep the reason and history. If revisions run out, pause.
-- Recheck privileges at approval. Show the recorded result on duplicate submission.
-
-</details>
+[Review policy and failure scenarios](../openspec/changes/review-local-change/specs/local-review/spec.md#requirement-review-policy)
 
 ## More than one agent
 

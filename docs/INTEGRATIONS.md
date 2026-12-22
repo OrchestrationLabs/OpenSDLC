@@ -6,6 +6,10 @@
 - **Later** — Let assistants inspect OpenSDLC. Separately, let workers use approved external tools.
 - **Always** — Keep credentials outside profiles, workflows, prompts, logs and worker-readable files.
 
+## GitHub
+
+Later, import issues and open draft PRs only after separate approval. Recheck the integrated patch after resolving conflicts. Reconcile a lost publication response before retrying to avoid duplicate PRs.
+
 ## OpenSpec
 
 **Future idea.** Today contributors use [OpenSpec](../CONTRIBUTING.md#openspec) to plan changes to this repository. OpenSDLC itself would remain usable without it.
@@ -86,6 +90,7 @@
 }
 ```
 
+- Check another project’s ID, a missing card, a misleading title and revoked access. Reading twice must leave approval pending. Compare the UI at the same revision.
 - Fetch the card, then its run. Report that plan v2 needs a person before coding begins.
 - Validate schemas and limit response sizes. Exclude raw prompts, patches, paths, logs and secrets.
 - Treat titles as data. Limit page size and validate both inputs and results. Return the same result for unknown and hidden IDs. Audit caller, scope, tool and outcome.

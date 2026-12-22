@@ -1,6 +1,12 @@
 # Contributing to OpenSDLC
 
-Start with the [first demo](docs/PRODUCT.md) and [Phase 0 tasks](docs/ROADMAP.md). The project is in design. There is no application build or test command yet.
+Start with the [first demo](docs/PRODUCT.md) and [active proposals](docs/README.md#proposals). The project is in design. There is no application build or test command yet.
+
+## Track work
+
+- Check the [roadmap](docs/ROADMAP.md) for direction and [milestones](https://github.com/OrchestrationLabs/OpenSDLC/milestones) for progress.
+- Pick an [issue](https://github.com/OrchestrationLabs/OpenSDLC/issues). Coordinate ownership and dependencies there. Link its OpenSpec change instead of duplicating tasks.
+- Reference the issue and proposal in the PR. Close the issue when the implementation is verified. Record reproducible evidence in the relevant ADR.
 
 ## Propose a change
 
@@ -27,7 +33,7 @@ openspec validate --all --strict
 ```
 
 1. Reuse a matching change or run `openspec new change <name>`. Follow `openspec status --change <name>` and `openspec instructions <artifact> --change <name>`.
-2. Write the proposal, changed requirements and scenarios, design and tasks. Link the proposal from the docs index. Review scope before coding.
+2. Write the proposal, changed requirements and scenarios, design and tasks. Link the proposal from the [docs index](docs/README.md#proposals). Review scope before coding.
 3. Test each scenario, check off completed tasks and run strict validation. Link the change and evidence in the PR. Validation checks structure only.
 4. After the implementation merges, run `openspec archive <name>` in a follow-up PR. Review the updated specs, repair moved links and examples, then rerun strict validation.
 

@@ -1,6 +1,6 @@
 # Architecture decision records
 
-[Documentation](../README.md) · [Architecture](../ARCHITECTURE.md#decisions) · [Validation plan](../ROADMAP.md)
+[Documentation](../README.md) · [Architecture](../ARCHITECTURE.md#decisions) · [Proposals](../README.md#proposals)
 
 Read the relevant record before changing a design. A proposed decision still needs testing.
 
