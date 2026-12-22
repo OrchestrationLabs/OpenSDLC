@@ -1,6 +1,6 @@
 # How the board works
 
-[Start here](README.md) · [Delivery plan](ROADMAP.md)
+[Start here](README.md) · [Delivery plan](ROADMAP.md) · [Approval rules](adr/0005-human-in-the-loop.md) · [Runtime requirements](adr/0004-provider-agnostic-agent-runtime.md)
 
 - **Proposed UI** — Use buttons, menus and forms. OpenSDLC saves the settings.
 - **First release** — One agent per automated stage. Checks and manual steps need none.

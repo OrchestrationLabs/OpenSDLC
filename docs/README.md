@@ -19,7 +19,7 @@
 ## Quick links
 
 - **Board** — [PAY-42 walkthrough](PRODUCT.md#walkthrough) · [Agent library](PRODUCT.md#create-an-agent) · [Columns](PRODUCT.md#configure-a-column) · [Multiple agents](PRODUCT.md#more-than-one-agent) · [Approvals](PRODUCT.md#human-review)
-- **Backend** — [Six ADRs](ARCHITECTURE.md#decisions) · [Workflow rules](ARCHITECTURE.md#workflow-rules) · [Recovery](ARCHITECTURE.md#approval-and-recovery) · [Internal examples](ARCHITECTURE.md#developer-examples)
+- **Backend** — [ADR index](adr/README.md) · [Workflow rules](ARCHITECTURE.md#workflow-rules) · [Recovery](ARCHITECTURE.md#approval-and-recovery) · [Internal examples](ARCHITECTURE.md#developer-examples)
 - **Connections** — [Accounts](INTEGRATIONS.md#provider-access) · [Memory](INTEGRATIONS.md#agent-access-and-memory) · [MCP server](INTEGRATIONS.md#mcp-server) · [Worker tools](INTEGRATIONS.md#external-tools-for-workers)
 - **Verification** — [First tasks](ROADMAP.md#phase-0) · [Acceptance checks](ROADMAP.md#acceptance-checks) · [Evaluation](ROADMAP.md#evaluation)
 
@@ -33,6 +33,7 @@
 
 ## Before changing code
 
+- Check [existing ADRs](adr/README.md) and [when to add one](adr/README.md#when-to-add-an-adr).
 - Read [the current milestone](ROADMAP.md#phase-0) and the relevant section above.
 - Keep existing runs on their saved versions. Recheck stricter permissions.
 - If an edit might already have happened, inspect it before trying again.

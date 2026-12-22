@@ -1,6 +1,6 @@
 # Delivery and testing
 
-[Start here](README.md) · [Architecture decisions](ARCHITECTURE.md#decisions)
+[Start here](README.md) · [Architecture decisions](adr/README.md)
 
 - **Now** — Prove recovery before building the full UI.
 - **Next** — Deliver one reviewed local change through the board.
@@ -12,7 +12,7 @@
 - [ ] **Workflow** — Save an Elsa wait in PostgreSQL. Restart, submit the same decision twice and count one continuation.
 - [ ] **Execution** — Confirm [provider access](INTEGRATIONS.md#provider-access). Run a restricted OpenCode session, stream events, cancel and collect a patch.
 - [ ] **Together** — Call OpenCode from an Elsa activity. Stop the host after acceptance, once before saving the session ID and once after. Recover the known session or pause for manual inspection. Never create a duplicate edit.
-- [ ] Record tested versions, setup, limits and adoption decisions. Automate fixture and doc checks in CI. Review each other's work and rotate after the demo.
+- [ ] Record tested versions, setup, limits and outcomes in the [relevant ADR](adr/README.md). Automate fixture and doc checks in CI. Review each other's work and rotate after the demo.
 - [ ] Verify manual recovery if reconnection is unavailable. Record limitations and how to inspect the original session.
 
 ## v0.1
