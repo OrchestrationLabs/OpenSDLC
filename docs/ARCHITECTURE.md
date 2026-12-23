@@ -2,7 +2,7 @@
 
 [Start here](README.md) · [Board walkthrough](PRODUCT.md#walkthrough) · [Roadmap](ROADMAP.md)
 
-**Proposed design.** React shows the board. One .NET application decides what can happen next. PostgreSQL remembers where each card stopped.
+**Proposed design.** React shows the board. The workflow engine runs the route. The .NET app enforces policy and records approvals.
 
 ## Components
 
@@ -14,12 +14,12 @@
 
 ## Workflow rules
 
-**Decided** — OpenSDLC’s Execution tables in PostgreSQL are the single source of truth. The board projects one current stage and status. [Dragging](adr/0007-card-movement.md) only previews a command.
+**Proposed · v0.1** — [Try Elsa first](adr/0002-workflow-orchestration.md). Evaluate Temporal only if Elsa fails a gate. Discard the hard-coded Phase 0 script.
 
-1. Execution validates the command and asks [Governance](adr/0011-risk-classification.md) to check policy.
-2. Save the transition and events together. Stream the [stage thread over SSE](../openspec/changes/review-local-change/design.md#api-and-events).
-3. **Proposed** — [Elsa](adr/0002-workflow-orchestration.md) handles waits and timers only if it passes the two-day trial. Execution always owns routing.
-4. After approval, an isolated worker returns a patch. Recheck the actual diff before showing it for final review.
+1. OpenSDLC validates commands, checks [policy](adr/0011-risk-classification.md) and stores approvals.
+2. The engine executes the pinned route and owns progress, waits and cancellation.
+3. Engine events feed a read-only [board projection](adr/0007-board-projection.md). [SSE](../openspec/changes/review-local-change/design.md#api-and-events) delivers board summaries and the open stage thread.
+4. Reassess the actual patch against [checks and evidence](adr/0013-checks-and-artifacts.md) before handoff.
 
 ## Approval and recovery
 
@@ -30,15 +30,15 @@
 | The plan changed | Ask again for the new revision. |
 | OpenCode stopped responding | Check the original session. If the result is unclear, pause before another edit. |
 
-The proposed v0.2 [Supervisor](adr/0010-supervisor-authority.md) observes events across runs.
+The proposed v0.2 [Supervisor](adr/0010-supervisor-authority.md) is a deterministic watchdog. It can propose a pause.
 
-OpenSDLC stores [stage conversations](../openspec/changes/human-agent-collaboration/design.md) and queues authorized commands in a [PostgreSQL outbox](adr/0008-background-dispatch.md). A .NET BackgroundService delivers them. [Actor frameworks](adr/0009-defer-actors.md) can wait.
+OpenSDLC stores [stage conversations](../openspec/changes/human-agent-collaboration/design.md). With Elsa a .NET worker drains the [PostgreSQL outbox](adr/0008-background-dispatch.md). Temporal handles most delivery itself. [Actor frameworks](adr/0009-defer-actors.md) can wait.
 
 [Approval tests](../openspec/changes/resume-approved-run/specs/approval-recovery/spec.md) · [Interrupted edits](../openspec/changes/recover-interrupted-execution/specs/dispatch-recovery/spec.md)
 
 ## Safety and evidence
 
-Authenticate the [local operator](adr/0012-local-operator.md). Run live agents and tests in a [restricted container](adr/0006-workspace-isolation.md). Save the patch and redacted results before cleanup. Block work if the restrictions fail.
+Authenticate the [local operator](adr/0012-local-operator.md). Run OpenCode, tools and tests in a [sandbox](adr/0006-workspace-isolation.md). Try OpenShell first. Save the patch and redacted results before cleanup. Block work if the restrictions fail.
 
 ## Decisions
 
@@ -55,7 +55,7 @@ Read the [architecture proposals](adr/README.md) or [record a new decision](adr/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/runtime.dark.png">
-  <img alt="The API streams events to React. Execution stores state in PostgreSQL, consults Governance and dispatches isolated work." src="assets/diagrams/runtime.png">
+  <img alt="The API streams events to React. Engine events feed the board. OpenCode runs in a sandbox with gateway-only model access." src="assets/diagrams/runtime.png">
 </picture>
 
 [Mermaid source](assets/diagrams/runtime.mmd)
@@ -69,7 +69,7 @@ src/
     OpenSDLC.AppHost/
     OpenSDLC.ServiceDefaults/
     Modules/{Projects,Boards,Workflows,Agents,Execution,Governance,Artifacts}/
-    Integrations/{Elsa,OpenCode,Git,GitHub}/
+    Integrations/{WorkflowEngine,Sandbox,OpenCode,Git,GitHub}/
     SharedKernel/
   frontend/src/{components,features,api,hooks,routes}/
 tests/{Unit,Integration,Architecture,EndToEnd}/
@@ -90,7 +90,7 @@ infrastructure/
 | Boards | Project the pinned stage and status. Store idle ordering only. |
 | Workflows | Validate drafts and publish versioned routes. |
 | Agents | Resolve profiles, tools and model settings for an assignment. |
-| Execution | Schedule attempts, record events, cancel and recover work. |
+| Execution | Send authorized commands to the engine, record events and reconcile external work. |
 | Governance | Check risk, permissions and approvals. |
 | Artifacts | Track outputs and which earlier results they depend on. |
 | Integrations | Translate OpenCode, Git, GitHub and storage calls. |
@@ -109,7 +109,7 @@ Each module writes its own database schema. Other modules use its public .NET in
 <details>
 <summary>Parked ideas · Parallel work and budget reservation</summary>
 
-- A Lead proposes allowed workers in one stage. Only OpenSDLC schedules them. Workers cannot delegate. Save the reviewed result IDs, decision, reason and requested revisions.
+- A Lead proposes allowed workers in one stage. The engine schedules only authorized assignments. Workers cannot delegate. Save the reviewed result IDs, decision, reason and requested revisions.
 - Before starting, record the run, stage, iteration, assignment, attempt, worker, objective, scope, profile version, base revision, input hashes, expected outputs, budget and deadline.
 - Tie each result to its assignment and attempt. Save final status, immutable output references, checks, usage and any failure reason. Wait only for assigned workers. Keep late results in history. Record questions and pause for required answers.
 - Use separate copies of the same commit. Apply valid patches in stable order to a fresh copy. Keep both sides of conflicts. Resolving conflicts invalidates affected checks and approvals. Test the combined tree.
@@ -123,7 +123,7 @@ Each module writes its own database schema. Other modules use its public .NET in
 <details>
 <summary>How do we compare runs?</summary>
 
-- Compare manual work, one agent and a supervised team on fresh workspaces. Keep the fixture, policy, environment and budget fixed.
+- Compare manual work, one agent and a team with a Lead on fresh workspaces. Keep the fixture, policy, environment and budget fixed.
 - Change one factor per trial. Review quality first. Report trial counts, failures, median and range.
 - Separate incompatible usage units. Unknown spend stays unknown.
 

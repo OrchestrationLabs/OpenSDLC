@@ -1,12 +1,10 @@
 flowchart TB
-    UI[React stage thread] -->|POST commands| API[ASP.NET Core]
-    API -->|SSE| UI
-    API --> E[Execution]
-    E --> G[Governance]
-    E --> P[(PostgreSQL)]
-    E -. timer only .-> X[Optional Elsa adapter]
-    P -->|Outbox| D[BackgroundService]
-    D --> F[Fake agent]
-    D --> O[OpenCode adapter]
-    O --> M[Authorized model]
-    O --> S[Restricted container]
+    UI[React board] -->|Command| API[ASP.NET Core]
+    API --> G[Policy and approvals]
+    G -->|Authorized| E[Workflow engine]
+    E -->|Events| P[(Board projection)]
+    P -->|SSE via API| UI
+    E --> D[Agent adapter]
+    D -->|Sandbox control| S[OpenCode and tools inside sandbox]
+    S -->|Model request| O[OpenShell gateway]
+    O -->|Inject credential| M[Approved provider]

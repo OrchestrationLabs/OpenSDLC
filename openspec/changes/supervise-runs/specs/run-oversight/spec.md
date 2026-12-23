@@ -2,7 +2,7 @@
 
 ### Requirement: Observe stalled runs and propose a pause
 
-The Supervisor SHALL observe only authorized events and propose only policy-checked commands.
+The deterministic v0.2 watchdog SHALL use no model and SHALL observe only authorized events and propose only policy-checked commands.
 
 #### Scenario: Stalled run
 
@@ -16,7 +16,7 @@ The Supervisor SHALL observe only authorized events and propose only policy-chec
 
 #### Scenario: Excess authority
 
-- **WHEN** a model proposes approval, risk reduction, a budget increase, route change or worker assignment
+- **WHEN** the Supervisor proposes approval, risk reduction, a budget increase, route change or worker assignment
 - **THEN** the host rejects it without side effects and records the reason
 
 #### Scenario: Revoked board access

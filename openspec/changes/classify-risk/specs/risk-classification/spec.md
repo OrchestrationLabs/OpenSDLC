@@ -38,8 +38,3 @@ Governance SHALL evaluate both revisions outside the model and apply the stronge
 
 - **WHEN** a required check fails on an otherwise low-risk change
 - **THEN** there is no advance or approval override
-
-#### Scenario: Revocation
-
-- **WHEN** the current operator session is revoked before a decision
-- **THEN** the server refuses the decision and the pending review remains unchanged

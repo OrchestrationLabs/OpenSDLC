@@ -32,16 +32,26 @@ The system SHALL resume the saved workflow exactly once for an authorized approv
 - **WHEN** the reviewer approves the saved plan after restart
 - **THEN** the system denies the request and leaves the review pending
 
-### Requirement: Independent recovery
+### Requirement: Execute the published route
 
-Execution SHALL reconstruct run state without reading adapter storage.
+The engine SHALL execute runtime-defined routes and retain the pinned version through recovery.
 
-#### Scenario: Upgrade and republish
+#### Scenario: Publish without rebuilding
 
-- **WHEN** the package version changes while a v2 wait is pending and v3 is published
-- **THEN** the original wait remains visible from PostgreSQL alone and resumes v2
+- **WHEN** an operator connects new stages and publishes v3
+- **THEN** new runs follow v3 while active runs retain v2
 
-#### Scenario: Atomic decision
+#### Scenario: Recover both waits
 
-- **WHEN** two valid approvals race after restart
-- **THEN** one transaction consumes the wait and stores one decision and one resume command or none on rollback
+- **WHEN** a restart and package upgrade occur at a question or approval
+- **THEN** the same wait resumes once with matching input and no other gate is skipped
+
+#### Scenario: Cancel a run
+
+- **WHEN** a reply or completion arrives after cancellation
+- **THEN** no stage starts and the board shows Cancelled
+
+#### Scenario: Replay progress
+
+- **WHEN** the board rebuilds from duplicate engine events
+- **THEN** the final stage and status match engine history without a second dispatch

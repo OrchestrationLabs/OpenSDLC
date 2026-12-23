@@ -9,4 +9,6 @@
 - Check scope, access and the pinned run before reading cached evidence. Reject missing artifacts or mismatched hashes. Preserve provenance for each stage run and attempt.
 - Walk consumed artifact links transitively. Stop at unaffected branches. Rerun a stale stage only on an authorized workflow transition or explicit command.
 
-[Approval scope](../../../docs/adr/0005-human-in-the-loop.md) · [Execution commands](../separate-card-movement/design.md)
+[Approval scope](../../../docs/adr/0005-human-in-the-loop.md) · [Execution commands](../project-board-from-runs/design.md)
+
+Use the pinned [check and artifact contract](../define-checks-and-artifacts/design.md) for all evidence.

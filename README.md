@@ -14,7 +14,7 @@
 
 ![Board concept. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
 
-**Proposed v0.1 example** — PAY-42 is a fictional bug. A payment event arrives twice. A research agent proposes a fix. You approve the plan, the coding agent edits a temporary copy and a test checks that only one notification goes out.
+**Proposed v0.1 example** — PAY-42 is a fictional bug. A payment event arrives twice. Research reproduces the bug. In Planning you approve the proposed fix, the coding agent edits a temporary copy and a test checks that only one notification goes out.
 
 - **Start here** — Build the [.NET API](openspec/changes/bootstrap-local-stack/tasks.md#api) and [React app](openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. See [Phase 0](docs/ROADMAP.md#phase-0).
 - **First demo** — Answer a fake agent’s question, approve its plan and see a simulated patch. No external runtime required.

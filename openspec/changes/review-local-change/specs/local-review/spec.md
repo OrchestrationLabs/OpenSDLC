@@ -95,3 +95,22 @@ The local UI SHALL complete one simulated card without Elsa, OpenCode, a sandbox
 
 - **WHEN** the operator answers the question and types approved in chat
 - **THEN** the card stays in Planning with no patch until the separate approval control is used
+
+### Requirement: Review inside a stage
+
+The board SHALL distinguish exit gates from human-only stages and provide the reviewed local patch.
+
+#### Scenario: Plan gate
+
+- **WHEN** the plan needs approval
+- **THEN** Planning shows Needs approval and only the separate decision can advance to Implementation
+
+#### Scenario: Manual stage
+
+- **WHEN** the route reaches a human-only column
+- **THEN** show Needs input in its thread and dispatch no agent
+
+#### Scenario: Download
+
+- **WHEN** the authorized operator downloads the reviewed revision
+- **THEN** return the screened .patch and exact base commit without modifying a checkout or publishing

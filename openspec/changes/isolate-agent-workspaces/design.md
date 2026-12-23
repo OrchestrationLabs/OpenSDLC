@@ -6,7 +6,7 @@
 
 ## Decisions
 
-- Export a snapshot of the verified base into a disposable restricted Linux container. No host checkout or shared Git metadata. Run edits and tests as non-root with network denied by default. Enforce CPU, memory and process limits. Keep provider access in the trusted adapter.
+- Export a snapshot of the verified base into a disposable [OpenShell sandbox](../../../docs/adr/0006-workspace-isolation.md). No host checkout or shared Git metadata. Run edits and tests as non-root with network denied by default. Enforce CPU, memory and process limits. Run OpenCode and its tools inside. Allow model requests only via the [gateway](../../../docs/INTEGRATIONS.md#provider-access). Run checks without provider access. Apply the same restrictions to the fallback container.
 - Keep credentials outside worker access. Collect a screened patch and report before cleanup. Quarantine uncertain workspaces.
 
 ## Access and cleanup

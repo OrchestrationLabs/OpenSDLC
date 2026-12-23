@@ -1,20 +1,19 @@
 sequenceDiagram
     actor User
     participant API as OpenSDLC
-    participant Engine as Execution
+    participant Engine as Engine
     participant Agent as Adapter
     User->>API: Start card
-    API->>Engine: Validate command
+    API->>Engine: Start pinned route
     Engine->>Agent: Request plan
     Agent-->>Engine: Plan and evidence
-    Engine->>Engine: Record risk and wait
-    Engine-->>API: Pending review
+    Engine-->>API: Saved gate wait
     API-->>User: Show plan via SSE
     User->>API: Approve revision
-    API->>Engine: Check identity and evidence
-    Engine->>Engine: Consume wait and queue once
-    Engine->>Agent: Dispatch via outbox
+    API->>API: Check policy and evidence
+    API->>Engine: Resume by wait ID
+    Engine->>Agent: Dispatch once
     Agent-->>Engine: Diff and checks
-    Engine->>Engine: Reassess risk
-    Engine-->>API: Save review outcome
+    Engine-->>API: Report results
+    API->>API: Reassess risk
     API-->>User: Show results via SSE

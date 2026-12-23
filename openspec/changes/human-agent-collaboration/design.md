@@ -1,12 +1,13 @@
 # Give feedback from the card
 
-## Decided · One thread per stage
+## Proposed · One thread per stage
 
 Open the current stage by default. Display one ordered timeline per run and stage, with attempt and revision markers. Switch stages to inspect history without moving the card. Show requirements and status in the header. Plan, Changes, Artifacts and Activity are filters on this stream. Open evidence inline.
 
 | Message type | Inline content |
 | --- | --- |
-| Agent output | Redacted progress or response |
+| Working | Fixed activity code only (`writing` or `running_tool`). No agent text, tool names or arguments. Clear on completion, failure or cancellation. |
+| Agent output | Complete, redacted response |
 | Question | Question ID, prompt, blocking flag, answer and resolution state |
 | Note | Human context, with no execution effect |
 | Instruction | Target attempt, requested change and delivery status |
@@ -31,7 +32,7 @@ A planning agent asks whether it may add Redis. The developer replies “Use Pos
 
 - OpenSDLC stores redacted history and controls who can read and reply. Record message ID, author, time, card, run, stage, attempt, recipient, type, scope and related question or artifact revision. OpenCode handles the runtime session where supported.
 - Default to the active stage and show its name before sending. Selecting history never retargets a message. Show older attempts read-only. Keep prior attempts readable. A note is context only. A revision request explicitly changes inputs.
-- For a required question, persist the question and Execution wait before notifying the card and review inbox. Verify the responder, pending question and expected revision. Save the answer and resume request atomically. For v0.1 use the [outbox](../recover-interrupted-execution/design.md#dispatch) and preserve any independent pause or approval.
+- For a required question, persist the question and engine wait before notifying the card and review inbox. Verify the responder, pending question and expected revision. Save the answer and resume request atomically. For v0.1 use [durable delivery](../recover-interrupted-execution/design.md#dispatch) and preserve any independent pause or approval.
 - **Give instructions** sends to a supported live session or queues for the next safe point in the same attempt. Show queued, delivered, failed or uncertain status. Check acknowledgement before retrying. Offer a new revision if the target has ended.
 - **Pause** stops new scheduling. Show “Pausing” until the worker confirms a safe stop. If unsupported, explain the limit and wait for a boundary. **Resume** rechecks blockers. **Cancel** closes questions, stops scheduling and requests worker shutdown. **Retry** requires a safe, reconciled failure and remaining budget.
 - Use [review actions](../../../docs/PRODUCT.md#human-review) for approval, rejection and revision. Never interpret chat text as permission to publish, spend, change tools or approve work.

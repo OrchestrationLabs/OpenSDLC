@@ -15,4 +15,6 @@
 
 ## Phase 0 thread
 
+Hard-code Planning and Implementation for Phase 0. Discard this script before v0.1. Never extend it into an engine.
+
 Emit a simulated plan and a required question in Planning. Accept a matching reply once and emit the revised plan. The host checks approval separately and starts Implementation. Return a simulated patch inline, entirely in memory. Persist thread events in the local app. Use no external services or agent tools.

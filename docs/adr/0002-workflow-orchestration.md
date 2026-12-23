@@ -1,7 +1,7 @@
-# Should Elsa handle waits and timers?
+# Choose the workflow engine
 
 **ADR 0002 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Evidence plan](../../openspec/changes/resume-approved-run/tasks.md)
 
-- **Decision** — Give Elsa two developer-days for waits and timers only. Execution owns routing and persisted state.
-- **Why** — If any gate fails or time expires, use PostgreSQL run, stage run and wait rows for v0.1. Revisit at parallel joins in v0.2.
-- **Check** — Survive upgrade and republish. Concurrent approvals must consume the wait and enqueue one continuation in one transaction. Read state without Elsa and keep its types inside the adapter.
+- **Decision** — Try [Elsa](https://github.com/elsa-workflows/elsa-core) first. The engine executes published routes and owns durable waits. OpenSDLC enforces policy, records approvals and projects engine events onto a read-only board.
+- **Why** — Elsa runs in process without another service. [Temporal](https://github.com/temporalio/temporal) has broader adoption but needs a server. Both use MIT licenses. Exclude a custom engine.
+- **Check** — Test runtime columns, version pinning, restart and upgrade of both waits, competing approvals and cancellation. Give Elsa two developer-days. If any gate fails or time runs out before all pass, count the trial as failed and move to Temporal. Record results here before deciding.

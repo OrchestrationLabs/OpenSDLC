@@ -8,7 +8,7 @@
 - **Phase 0 exit** — Answer a question, approve a plan and see a fake patch.
 - **v0.1 goal** — A tested local patch. No push, pull request, merge or production access in v0.1.
 
-**Decided** means a product rule. **Proposed** means a design awaiting evidence. **Idea** means parked for later. None implies shipped code.
+**Proposed** means a design awaiting evidence. **Idea** means parked for later. None implies shipped code.
 
 ## Why OpenSDLC?
 
@@ -42,11 +42,13 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 | Phase 0 | [Run a fake agent offline](../openspec/changes/run-offline-agent/proposal.md) |
 | Phase 0 → v0.1 | [Review a local change](../openspec/changes/review-local-change/proposal.md) |
 | Phase 0 → v0.1 | [Give feedback from the card](../openspec/changes/human-agent-collaboration/proposal.md) |
+| v0.1 | [Authenticate the local operator](../openspec/changes/authenticate-local-operator/proposal.md) |
+| v0.1 | [Define checks and artifacts](../openspec/changes/define-checks-and-artifacts/proposal.md) |
 | v0.1 | [Restore a pending approval](../openspec/changes/resume-approved-run/proposal.md) |
 | v0.1 | [Isolate workspaces](../openspec/changes/isolate-agent-workspaces/proposal.md) |
 | v0.1 | [Run OpenCode](../openspec/changes/integrate-opencode-runtime/proposal.md) |
 | v0.1 | [Recover interrupted execution](../openspec/changes/recover-interrupted-execution/proposal.md) |
-| v0.1 | [Move cards without running agents](../openspec/changes/separate-card-movement/proposal.md) |
+| v0.1 | [Project run state onto the board](../openspec/changes/project-board-from-runs/proposal.md) |
 | v0.1 | [Reuse valid stage results](../openspec/changes/reuse-stage-results/proposal.md) |
 | v0.1 | [Classify risk and route reviews](../openspec/changes/classify-risk/proposal.md) |
 | v0.2 | [Supervise runs](../openspec/changes/supervise-runs/proposal.md) |
@@ -55,11 +57,12 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 
 - **Card** — The requested change and how to verify it.
 - **Column** — The board view of one stage in the published workflow.
-- **Stage** — An agent task, a check or a human decision.
+- **Stage** — An agent task, a check or a human-only Manual step.
+- **Gate** — A condition for leaving the stage, shown in its thread.
 - **Run** — One execution of the card's saved workflow.
 - **Stage run** — One visit to a stage within a workflow run.
 - **Attempt** — One try at an assignment in that stage run.
-- **Lead** — Proposes workers inside a stage. **Supervisor** — Observes runs across stages.
+- **Lead** — Proposes workers inside a stage. **Supervisor** — A deterministic watchdog across stages in v0.2.
 
 ## Before changing code
 
