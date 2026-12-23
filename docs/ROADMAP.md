@@ -10,6 +10,8 @@
 
 **Deliver one tested local change.** Build the [board and review flow](../openspec/changes/review-local-change/tasks.md) alongside the [execution work](README.md#proposals). Finish when a second developer can review a plan and inspect a tested patch without touching the original checkout.
 
+The demo includes [stage conversations and clarification](../openspec/changes/human-agent-collaboration/proposal.md) and [safe card movement](../openspec/changes/separate-card-movement/proposal.md).
+
 ## Later milestones
 
 | Milestone | Direction |
@@ -19,6 +21,8 @@
 | v0.4 · Integrations | Import GitHub issues and extend PR handling. Explore [read-only MCP](INTEGRATIONS.md#mcp-server) and optional [native OpenSpec](INTEGRATIONS.md#openspec). |
 | v0.5 · Advanced orchestration | Supervisors, voting, custom activities, skills, external tools and project memory. |
 | v1.0 · Stable release | Reproducible self-hosting, provider switching, explainable approvals, upgrades, migration, retention and restore drills. |
+
+Later options include [inline comments, forms, mentions and feedback routing](../openspec/changes/human-agent-collaboration/design.md#later-options), plus [configurable re-entry, selective reruns and branching](../openspec/changes/separate-card-movement/design.md#later-column-settings).
 
 <details>
 <summary>Early technical dependencies</summary>

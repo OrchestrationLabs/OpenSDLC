@@ -7,7 +7,7 @@ The board SHALL preserve the route and versions chosen at run start.
 #### Scenario: Repeated move
 
 - **WHEN** the same card movement is submitted twice
-- **THEN** one command is accepted and only one run is active
+- **THEN** the position changes once without starting, rewinding or resuming a run
 
 #### Scenario: Workflow edited
 
@@ -16,7 +16,7 @@ The board SHALL preserve the route and versions chosen at run start.
 
 #### Scenario: Invalid move
 
-- **WHEN** a keyboard or drag move violates the route
+- **WHEN** a keyboard or drag move violates board permissions or would disrupt active execution
 - **THEN** the card returns to its previous position with the reason
 
 ### Requirement: Review policy

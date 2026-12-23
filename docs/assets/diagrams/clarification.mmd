@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant Agent as Agent
+    participant App as OpenSDLC
+    participant Engine as Elsa
+    actor User
+    Agent->>App: Ask a required question
+    App->>Engine: Save wait for this attempt
+    Engine-->>App: Wait ready
+    App-->>User: Show question on card
+    User->>App: Answer question
+    App->>App: Validate and save reply
+    App->>Engine: Resume once via outbox
+    Engine->>Agent: Continue via adapter
+    Agent-->>App: Return revised plan
+    App-->>User: Request plan approval

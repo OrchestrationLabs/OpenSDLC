@@ -61,6 +61,18 @@ Choose **Add column** or **⋯ → Column settings**.
 
 </details>
 
+## Move a card
+
+Dragging a card changes its position only. Move from paused Testing back to Planning and return. Testing stays paused, and no agent runs. Use **Resume**, **Rerun stage** or **Revise** when you want work to continue.
+
+[Move rules and later settings](../openspec/changes/separate-card-movement/design.md)
+
+## Give feedback
+
+Open **Conversation** on the card. Choose the stage, answer a question or give instructions. The card shows whether the agent received them. A reply never approves a plan.
+
+[Card tabs, controls and future options](../openspec/changes/human-agent-collaboration/design.md)
+
 ## Human review
 
 Before coding, the demo always asks you to review the plan.

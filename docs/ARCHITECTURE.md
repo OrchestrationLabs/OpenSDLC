@@ -14,7 +14,7 @@
 
 ## Workflow rules
 
-**v0.1** adds the board. Here’s what happens when you move a card to Implementation.
+**v0.1** separates [card position](adr/0007-card-movement.md) from execution. Here’s what happens when you explicitly start work.
 
 1. The API checks your permissions and the card’s current revision.
 2. [Elsa](adr/0002-workflow-orchestration.md) remembers the workflow step. If the plan needs approval, the card waits.
@@ -30,6 +30,8 @@
 | The plan changed | Ask again for the new revision. |
 | OpenCode stopped responding | Check the original session. If the result is unclear, pause before another edit. |
 
+OpenSDLC stores [stage conversations](../openspec/changes/human-agent-collaboration/design.md) and queues authorized commands in a [PostgreSQL outbox](adr/0008-background-dispatch.md). A .NET BackgroundService delivers them. [Actor frameworks](adr/0009-defer-actors.md) can wait.
+
 [Approval tests](../openspec/changes/resume-approved-run/specs/approval-recovery/spec.md) · [Interrupted edits](../openspec/changes/recover-interrupted-execution/specs/dispatch-recovery/spec.md)
 
 ## Safety and evidence
@@ -38,7 +40,7 @@ Run agents and tests in a [restricted workspace](adr/0006-workspace-isolation.md
 
 ## Decisions
 
-Read the [six proposals](adr/README.md) or [record a new decision](adr/README.md#when-to-add-an-adr).
+Read the [architecture proposals](adr/README.md) or [record a new decision](adr/README.md#when-to-add-an-adr).
 
 <details>
 <summary>Stack, system diagram and proposed folders</summary>
@@ -83,7 +85,7 @@ infrastructure/
 | Module | Responsibility |
 | --- | --- |
 | Projects | Resolve the repository, environment and starting commit. |
-| Boards | Show cards, order and columns from run status. |
+| Boards | Store card positions and display run status separately. |
 | Workflows | Validate drafts and publish versioned routes. |
 | Agents | Resolve profiles, tools and model settings for an assignment. |
 | Execution | Schedule attempts, record events, cancel and recover work. |

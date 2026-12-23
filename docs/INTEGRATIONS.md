@@ -42,6 +42,11 @@ Later, import issues and open draft PRs only after separate approval. Recheck th
 
 </details>
 
+## Agent feedback
+
+- Check the pinned OpenCode version for question events, replies, live instructions, pause and cancellation. Test each before enabling controls.
+- Route by session and attempt. Persist the [conversation](../openspec/changes/human-agent-collaboration/design.md) in OpenSDLC. If live input is unavailable, show queued delivery or offer a revision. Never claim an unsupported pause succeeded.
+
 ## Agent access and memory
 
 - Pin the profile, model, tools and connection per run. Profile edits create a new revision for future runs. Keep provider details inside the adapter. Translate events and redact diagnostics.

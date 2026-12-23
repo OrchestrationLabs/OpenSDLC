@@ -13,6 +13,7 @@
 
 | Request | Behaviour |
 |---|---|
+| POST /work-items/{id}/moves | Validate and update position only. Return column and position revision. |
 | POST /work-items/{id}/runs | Freeze base SHA and workflow version. Return run ID and initial status. |
 | GET /runs/{id} | Return stage, projection revision, artifact references, permitted actions and last event sequence. |
 | POST /approvals/{id}/decisions | Accept a decision, reason and evidence hash. Reject stale or previously resolved requests. |
@@ -25,3 +26,5 @@
 - Save the session ID promptly. If a worker disappears, expire its lease, block further writes and inspect the original work before retrying.
 - On cancellation, stop scheduling, request a stop and ignore late success. Quarantine uncertain workspaces.
 - Pause at quota limits until explicit resumption. Never switch silently to paid usage. If protected files change, keep the patch and reassess risk before integration.
+
+See [card movement](../separate-card-movement/design.md), [card conversations](../human-agent-collaboration/design.md) and [outbox delivery](../recover-interrupted-execution/design.md#dispatch).
