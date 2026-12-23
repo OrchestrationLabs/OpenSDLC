@@ -12,10 +12,10 @@ These instructions apply to coding assistants working in this repository. Runtim
 
 ## Where to make changes
 
-- Keep goals and sequence in the [roadmap](docs/ROADMAP.md). Use GitHub issues for setup work, dependencies and ownership. Group issues by release when milestones are available.
+- Keep goals and sequence in the [roadmap](docs/ROADMAP.md). Use [OpenSpec](docs/README.md#proposals) for the internal backlog. Record dependencies in the change and coordinate ownership through PRs.
 - Put proposed requirements, acceptance scenarios and tasks in [OpenSpec changes](docs/README.md#proposals). After verified implementation merges, archive the change into `openspec/specs/`.
 - Use the product guide for UX, architecture for boundaries, integrations for external contracts and ADRs for decisions. Link to the authoritative record instead of copying checklists.
-- For scaffolding and CI, use the issue and a tested PR. Add OpenSpec only for a behaviour change. Link the proposal when one exists. A planning PR does not close an implementation issue.
+- Link the relevant tasks and evidence in the PR. Small setup fixes can go straight to a PR. Do not mirror planned work into GitHub Issues. Reserve issues for external reports, suggestions and discussion.
 
 ## Engineering rules
 

@@ -8,9 +8,9 @@
 
 **Phase 0** starts with a local app.
 
-- Build the [.NET API](https://github.com/OrchestrationLabs/OpenSDLC/issues/13) and [React UI](https://github.com/OrchestrationLabs/OpenSDLC/issues/14) in parallel. Show whether the API is reachable.
-- Use [Aspire](https://github.com/OrchestrationLabs/OpenSDLC/issues/15) to start both with PostgreSQL. Verify saved data survives a restart.
-- Run a [fake agent](../openspec/changes/run-offline-agent/proposal.md) in [CI](https://github.com/OrchestrationLabs/OpenSDLC/issues/16). No model account is needed.
+- Build the [.NET API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [React UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Show whether the API is reachable.
+- Use [Aspire](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup) to start both with PostgreSQL. Verify saved data survives a restart.
+- Run a [fake agent](../openspec/changes/run-offline-agent/proposal.md) in [CI](../openspec/changes/bootstrap-local-stack/tasks.md#ci). No model account is needed.
 
 ## Workflow rules
 

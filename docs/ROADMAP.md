@@ -1,30 +1,14 @@
 # Roadmap
 
-[Start here](README.md) · [OpenSpec proposals](README.md#proposals) · [GitHub milestones](https://github.com/OrchestrationLabs/OpenSDLC/milestones) · [Issues](https://github.com/OrchestrationLabs/OpenSDLC/issues)
-
-These are goals without target dates. Track work in GitHub Issues and behavioural changes in OpenSpec.
+[Start here](README.md) · [OpenSpec backlog](README.md#proposals)
 
 ## Phase 0
 
-**Get the application running locally.** Start the API and UI in parallel.
-
-| Start | Outcome |
-| --- | --- |
-| [#13](https://github.com/OrchestrationLabs/OpenSDLC/issues/13) Backend | A buildable .NET solution with an API and tested module boundaries. |
-| [#14](https://github.com/OrchestrationLabs/OpenSDLC/issues/14) Frontend | A React and TypeScript page that shows API connectivity. |
-| [#15](https://github.com/OrchestrationLabs/OpenSDLC/issues/15) Local stack | One Aspire command starts both apps and PostgreSQL. |
-| [#16](https://github.com/OrchestrationLabs/OpenSDLC/issues/16) CI | Pull requests run checks. Main produces build artifacts. |
-| [#4](https://github.com/OrchestrationLabs/OpenSDLC/issues/4) Offline agent | A fake agent returns a predictable result without credentials. |
-
-**Done when** a second developer can start the stack from a clean checkout, see the UI reach the API, verify persistence and run the offline check. CI passes without a paid provider.
+**Get the application running locally.** Start the [API and UI](../openspec/changes/bootstrap-local-stack/tasks.md) in parallel. Connect them with Aspire and PostgreSQL. Verify the build and [offline agent](../openspec/changes/run-offline-agent/tasks.md) in CI.
 
 ## v0.1
 
-**Deliver one tested local change.** Work on the board and integrations in parallel once the foundation is ready.
-
-- **UI** — Build the Kanban board [#9](https://github.com/OrchestrationLabs/OpenSDLC/issues/9), then add the review inbox and timeline [#10](https://github.com/OrchestrationLabs/OpenSDLC/issues/10).
-- **Execution** — Connect Elsa [#5](https://github.com/OrchestrationLabs/OpenSDLC/issues/5). Isolate workspaces [#6](https://github.com/OrchestrationLabs/OpenSDLC/issues/6) before running OpenCode [#7](https://github.com/OrchestrationLabs/OpenSDLC/issues/7). Check interrupted execution [#8](https://github.com/OrchestrationLabs/OpenSDLC/issues/8).
-- **Demo** — Review a plan, run it against a disposable copy and inspect the tested patch [#11](https://github.com/OrchestrationLabs/OpenSDLC/issues/11). Any small reproducible bug works.
+**Deliver one tested local change.** Build the [board and review flow](../openspec/changes/review-local-change/tasks.md) alongside the [execution work](README.md#proposals). Finish when a second developer can review a plan and inspect a tested patch without touching the original checkout.
 
 ## Later milestones
 

@@ -4,7 +4,7 @@
 
 - **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
 - **Status** — Design phase. The proposed stack and all six decisions still need testing.
-- **Build first** — [.NET API](https://github.com/OrchestrationLabs/OpenSDLC/issues/13) and [React app](https://github.com/OrchestrationLabs/OpenSDLC/issues/14), then [local startup and CI](ROADMAP.md#phase-0).
+- **Build first** — [.NET API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [React app](../openspec/changes/bootstrap-local-stack/tasks.md#ui), then [local startup and CI](ROADMAP.md#phase-0).
 - **Finish line** — A tested local patch. No push, pull request, merge or production access in v0.1.
 
 ## Read only what you need
@@ -25,10 +25,11 @@
 
 ## Proposals
 
-Use [Phase 0 issues](ROADMAP.md#phase-0) for setup work. Open a change for its scenarios, design and tasks. All are proposals. No runtime behaviour has shipped.
+Use OpenSpec as the internal backlog. Each proposal links to its design, scenarios and tasks. All work below is planned.
 
 | Milestone | Change |
 | --- | --- |
+| Phase 0 | [Start the local stack](../openspec/changes/bootstrap-local-stack/proposal.md) · [API, UI, Aspire and CI tasks](../openspec/changes/bootstrap-local-stack/tasks.md) |
 | Phase 0 | [Run a fake agent offline](../openspec/changes/run-offline-agent/proposal.md) |
 | v0.1 | [Restore a pending approval](../openspec/changes/resume-approved-run/proposal.md) |
 | v0.1 | [Isolate workspaces](../openspec/changes/isolate-agent-workspaces/proposal.md) |

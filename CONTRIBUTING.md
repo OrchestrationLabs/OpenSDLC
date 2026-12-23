@@ -4,9 +4,10 @@ Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on ind
 
 ## Track work
 
-- Check the [roadmap](docs/ROADMAP.md) for direction and the issue list for progress.
-- Pick an [issue](https://github.com/OrchestrationLabs/OpenSDLC/issues). Coordinate ownership and dependencies there. Link its OpenSpec change instead of duplicating tasks.
-- Reference the issue and any applicable proposal in the PR. Close the issue when the implementation is verified. Record reproducible evidence in the relevant ADR.
+- Pick a change from the [OpenSpec backlog](docs/README.md#proposals). Start with [API or UI](openspec/changes/bootstrap-local-stack/tasks.md).
+- Check open PRs before starting. Coordinate with your teammate or open a draft PR linking the tasks you own. Record dependencies alongside the tasks.
+- Keep one checklist per change. Mark tasks complete after verification and include evidence in the PR. Small setup fixes can go straight to a PR.
+- Use [GitHub Issues](https://github.com/OrchestrationLabs/OpenSDLC/issues) for external bug reports, requests and discussion. Link existing reports when relevant. No issue is required.
 
 ## Propose a change
 
@@ -16,10 +17,10 @@ Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on ind
 
 ## OpenSpec
 
-Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for setup, CI, docs, refactors and fixes that restore existing behaviour.
+Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for routine setup, CI fixes, docs, refactors and fixes that restore existing behaviour.
 
 - **Current behaviour** lives in `openspec/specs/`. It starts empty while OpenSDLC is in design.
-- **Proposals** live in `openspec/changes/`. Start with [the offline agent](openspec/changes/run-offline-agent/proposal.md).
+- **Proposals** live in `openspec/changes/`. Start with [local startup](openspec/changes/bootstrap-local-stack/proposal.md).
 - **Architecture** belongs in [ADRs](docs/adr/README.md). Link them from the change design.
 
 Use Node.js 22.20+ and the same CLI for Codex, Claude Code or manual work. The repository is already initialized.
@@ -28,7 +29,7 @@ Use Node.js 22.20+ and the same CLI for Codex, Claude Code or manual work. The r
 npm install -g @fission-ai/openspec@2.4.2
 openspec list --specs
 openspec list
-openspec status --change run-offline-agent
+openspec status --change bootstrap-local-stack
 openspec validate --all --strict
 ```
 
