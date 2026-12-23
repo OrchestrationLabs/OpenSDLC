@@ -5,4 +5,5 @@
 
 - [ ] 1.1 Connect the OpenCode adapter. Run contract and failure tests with a fake. Verify zero dispatch for rejected requests.
 - [ ] 1.2 With explicit authorization, verify OpenCode inside OpenShell with gateway injection using a dummy credential first. Then compare live streaming, cancellation and patch collection against the fake.
-- [ ] 1.3 Record commands, versions, limits and results for the [scenarios](specs/agent-session/spec.md). Have another contributor reproduce them.
+- [ ] 1.3 From the .NET host, reach the OpenCode API inside OpenShell. Disconnect, then rejoin the original session by ID. Verify no second edit starts. If the session cannot be confirmed, pause for manual inspection.
+- [ ] 1.4 Record commands, versions, limits and results for the [scenarios](specs/agent-session/spec.md). Have another contributor reproduce them.

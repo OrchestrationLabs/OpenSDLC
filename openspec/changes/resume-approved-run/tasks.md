@@ -1,6 +1,6 @@
 # Verify approval recovery
 
-- [ ] 1.1 After Phase 0, build a route in Elsa at runtime from operator-defined columns. Change the order and destinations without recompiling. Keep engine types behind the adapter.
+- [ ] 1.1 After Phase 0, allow two developer-days for the entire Elsa trial. If time expires before all gates pass, record a failed gate and move to Temporal. Build a route in Elsa at runtime from operator-defined columns. Change the order and destinations without recompiling. Keep engine types behind the adapter.
 - [ ] 1.2 Start v2, publish v3 and confirm only new runs use v3. At both the question and approval waits restart the host and upgrade pinned packages. Resume each original wait on v2.
 - [ ] 1.3 Race two approvals. Crash before and after commit. Verify one decision, one continuation and one fake assignment. Reject stale evidence and revoked access.
 - [ ] 1.4 Cancel at each wait and during work. Verify late replies cannot restart it. Rebuild the board from events.

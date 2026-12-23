@@ -69,7 +69,7 @@ The card SHALL report delivery and execution state accurately across runtime cap
 
 ### Requirement: Stream safe updates
 
-The UI SHALL use independent board and selected-run sequences and receive only screened whole messages.
+The UI SHALL use independent board and selected-run sequences and show content-free working events while buffering agent text. The UI SHALL receive agent text only as screened whole messages.
 
 #### Scenario: Many cards
 
@@ -85,3 +85,9 @@ The UI SHALL use independent board and selected-run sequences and receive only s
 
 - **WHEN** the stream ends mid-message or exceeds its size limit
 - **THEN** discard raw content and deliver only a safe placeholder
+
+#### Scenario: Working while a message is buffered
+
+- **WHEN** an agent is still writing a long response
+- **THEN** the thread shows a working indicator from a fixed activity code without exposing any partial text
+- **AND** the indicator clears when the screened response arrives or the attempt stops

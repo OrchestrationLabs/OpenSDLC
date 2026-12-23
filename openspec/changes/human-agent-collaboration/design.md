@@ -6,7 +6,8 @@ Open the current stage by default. Display one ordered timeline per run and stag
 
 | Message type | Inline content |
 | --- | --- |
-| Agent output | Redacted progress or response |
+| Working | Fixed activity code only (`writing` or `running_tool`). No agent text, tool names or arguments. Clear on completion, failure or cancellation. |
+| Agent output | Complete, redacted response |
 | Question | Question ID, prompt, blocking flag, answer and resolution state |
 | Note | Human context, with no execution effect |
 | Instruction | Target attempt, requested change and delivery status |
