@@ -1,6 +1,6 @@
 # Review one tested local change on the board
 
-v0.1 proposal · [Scenarios](specs/local-review/spec.md) · [Design](design.md) · [Tasks](tasks.md)
+Phase 0 demo · v0.1 extension · [Scenarios](specs/local-review/spec.md) · [Design](design.md) · [Tasks](tasks.md)
 
 ## Why
 
@@ -8,7 +8,7 @@ A developer needs to follow one card from report to evidence without publishing 
 
 ## What Changes
 
-Connect the [board](../../../docs/PRODUCT.md) to a single repository and one agent per automated stage. Exclude remote branches, PRs and merges.
+First demonstrate two columns and a simulated patch with the [offline agent](../run-offline-agent/proposal.md). In v0.1 connect the [board](../../../docs/PRODUCT.md) to a single repository and one agent per automated stage. Exclude remote branches, PRs and merges.
 
 ## Capabilities
 

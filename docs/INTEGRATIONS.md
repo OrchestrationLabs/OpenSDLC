@@ -2,7 +2,7 @@
 
 [Start here](README.md) · [Architecture](ARCHITECTURE.md) · [Session recovery](adr/0003-opencode-integration.md) · [Runtime adapters](adr/0004-provider-agnostic-agent-runtime.md) · [Isolation](adr/0006-workspace-isolation.md)
 
-- **First demo** — Test offline with a fake agent. Try OpenCode in one restricted workspace.
+- **First demo** — Run only the fake. In v0.1 start with the [OpenCode capability matrix](adr/0004-provider-agnostic-agent-runtime.md#opencode-capability-matrix).
 - **Later** — Let assistants inspect OpenSDLC. Separately, let workers use approved external tools.
 - **Always** — Keep credentials outside profiles, workflows, prompts, logs and worker-readable files.
 
@@ -74,12 +74,19 @@ Later, import issues and open draft PRs only after separate approval. Recheck th
 - Start with local stdio and a read-only identity bound to one project. Check the same permissions as the UI on every request. Revocation takes effect on the next call.
 - Never grant access based on a supplied ID. No direct database, engine or credential access. Workers cannot approve their own assignments.
 
+**Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) reads scoped events. Its read-only tool surface is limited to `get_run` and `list_pending_reviews`. Use the same internal queries before public MCP ships. All proposals go to the server policy check outside MCP.
+
+<details>
+<summary>Parked ideas · Public MCP tool list</summary>
+
 | Proposed tool | Required input | Result |
 | --- | --- | --- |
 | `list_cards` | `boardId` | Page of visible card IDs, titles, columns and run states. Accept optional column and cursor filters. |
 | `get_card` | `cardId` | Current column, active run ID if present and card revision |
 | `get_run` | `runId` | Stage, status, reason, revision and references to permitted evidence |
 | `list_pending_reviews` | `boardId` | Page of review IDs, card IDs, actions and evidence revisions visible to the caller |
+
+</details>
 
 <details>
 <summary>Example response and MCP safeguards</summary>

@@ -1,28 +1,33 @@
 ## ADDED Requirements
 
-### Requirement: Position and execution
+### Requirement: One authoritative stage
 
-The board SHALL handle movement separately from execution for keyboard and drag actions.
+The board SHALL show one column and one status derived from the run, with identical drag and keyboard behaviour.
 
-#### Scenario: Round trip
+#### Scenario: Inspect history
 
-- **WHEN** a user moves from paused Testing to completed Planning and back without editing inputs
-- **THEN** both statuses, attempts, results, approvals and budget remain unchanged, with zero agent calls
+- **WHEN** the operator selects Planning while Testing is paused
+- **THEN** the Planning thread opens and the card remains paused in Testing with no writes or cost
 
-#### Scenario: No run yet
+#### Scenario: Default cancellation
 
-- **WHEN** a card with no run moves into Implementation twice using one command ID
-- **THEN** one position change is recorded and no run starts
+- **WHEN** the operator drags a running card to a prior stage
+- **THEN** the preview defaults to Cancel and no position, approval, budget or dispatch changes
 
-#### Scenario: Unsafe move
+#### Scenario: Stale preview
 
-- **WHEN** a worker is actively editing or the move conflicts with a newer revision
-- **THEN** the server refuses the move, restores the authoritative position and explains why without stopping the worker
+- **WHEN** the workflow advances before confirmation
+- **THEN** the server rejects the stale command and the card shows the committed stage
 
-#### Scenario: Approval pending
+#### Scenario: Free sorting
 
-- **WHEN** a permitted move places a waiting card beyond the review column
-- **THEN** the pending review stays visible and downstream execution remains blocked
+- **WHEN** the operator sorts cards with no active run
+- **THEN** only list order changes and no stage starts
+
+#### Scenario: Unsafe target
+
+- **WHEN** the target skips a gate or conflicts with an active edit
+- **THEN** the UI explains the refusal and the run stays authoritative
 
 ### Requirement: Explicit execution
 
@@ -47,22 +52,3 @@ The system SHALL validate the targeted run, stage, revision, permissions and rem
 
 - **WHEN** a required input, approval, permission or budget is missing
 - **THEN** the action stays blocked and the user sees why
-
-### Requirement: Result validity
-
-The system SHALL reuse valid results and invalidate only work dependent on changed inputs.
-
-#### Scenario: Cosmetic edit
-
-- **WHEN** the title changes without being used as input or a user adds an unrelated comment
-- **THEN** the same valid results remain available without new work
-
-#### Scenario: New patch
-
-- **WHEN** a revised implementation changes the patch hash
-- **THEN** dependent tests, security checks and review become outdated while unrelated work stays valid
-
-#### Scenario: Uncertain evidence
-
-- **WHEN** an input hash is missing or a stale result arrives after a revision
-- **THEN** the result cannot satisfy a gate and no automatic rerun starts

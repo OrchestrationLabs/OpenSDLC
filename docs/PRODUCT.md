@@ -2,9 +2,13 @@
 
 [Start here](README.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 
-**v0.1 proposal.** You choose the columns, assign agents and decide when a card needs your approval.
+**Decided** — Each column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see that stage’s thread.
+
+**Phase 0** — In Planning, a fake agent posts a plan and a question. Answer, then approve the revision separately. The card advances to Implementation and shows a simulated patch.
 
 ## Walkthrough
+
+**Proposed · v0.1**
 
 A customer gets two notifications for one payment. You pick a repository and create a card asking for one notification per event.
 
@@ -56,26 +60,26 @@ Choose **Add column** or **⋯ → Column settings**.
 
 - Set time and attempt limits. Check remaining budget and project limits. Pick a destination for blocked work.
 - **Save draft** keeps the live route unchanged. Rename, recolour or reorder freely. A duplicate gets a new ID. Check links before deleting a column.
-- Drag cards or use the keyboard. A refused move snaps back with a reason.
+- Drag or use the keyboard to preview a command. A refused command shows the reason.
 - Open a card for its starting commit, timeline, logs, patch, checks and revisions. Refresh restores the view. Retry within limits, revise or cancel.
 
 </details>
 
 ## Move a card
 
-Dragging a card changes its position only. Move from paused Testing back to Planning and return. Testing stays paused, and no agent runs. Use **Resume**, **Rerun stage** or **Revise** when you want work to continue.
+**Decided** — To reread Planning, select it in the card panel. The card stays in Testing. Dragging to a prior stage previews **Rerun** or **Revise from here** with **Cancel** selected. A drag alone never runs an agent. Only idle cards can be freely reordered.
 
-[Move rules and later settings](../openspec/changes/separate-card-movement/design.md)
+[Command rules](../openspec/changes/separate-card-movement/design.md) · [When results expire](../openspec/changes/reuse-stage-results/design.md)
 
 ## Give feedback
 
-Open **Conversation** on the card. Choose the stage, answer a question or give instructions. The card shows whether the agent received them. A reply never approves a plan.
+Open the card to read agent messages, answer questions and inspect plans, diffs and tests inline. Other views filter the same timeline. Chat never approves work.
 
-[Card tabs, controls and future options](../openspec/changes/human-agent-collaboration/design.md)
+**Proposed · v0.1** — If the agent cannot take [live instructions](../openspec/changes/human-agent-collaboration/design.md), queue them for the next safe point in this attempt. If it ends, offer a revision.
 
 ## Human review
 
-Before coding, the demo always asks you to review the plan.
+The demo always asks you to approve the plan before Implementation.
 
 - **Approve** this action on this revision only.
 - **Request changes** with a reason. This uses one revision.
@@ -86,7 +90,7 @@ Before coding, the demo always asks you to review the plan.
 
 - **Automatic** skips optional prompts. **Always review** asks on every entry. **Manual** waits for you to supply the result.
 - **When needed** defaults to high risk. Routine docs and medium-risk logic can proceed after required checks. Authentication, schema changes and critical actions need review.
-- Missing evidence or unknown risk pauses work. Inspect the base commit, plan revision, files, risk reasons, limits and checks before deciding.
+- [Risk rules](../openspec/changes/classify-risk/design.md) send high risk or missing evidence to the local operator’s review inbox. Inspect the base commit, plan revision, files, risk reasons, limits and checks before deciding.
 - Restart restores a pending review. A timeout grants nothing. Cancellation closes it.
 
 [Review scenarios](../openspec/changes/review-local-change/specs/local-review/spec.md#requirement-review-policy) · [Approval recovery](../openspec/changes/resume-approved-run/proposal.md) · [Approval scope](adr/0005-human-in-the-loop.md)
@@ -95,20 +99,20 @@ Before coding, the demo always asks you to review the plan.
 
 ## More than one agent
 
-The first demo uses one agent per automated step. Checks and manual steps need none. Later, a column could run several agents or let a supervisor choose.
+**Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) watches for stalled runs, loops and spending across the board. It can propose a pause. The server decides.
 
 <details>
-<summary>How teams could share a column</summary>
+<summary>Parked ideas · Lead delegation and voting in v0.5</summary>
 
 - **In order** — Pass results along. Stop on failure.
 - **In parallel** — Wait for required results. Test the combined patch.
 - **By condition** — Use the first match. Pause on missing data or no match without a fallback.
-- **Supervisor** — Under **Agents → Supervisor**, pick a lead and allowed workers. Limit rounds and concurrency. Wait only for selected workers. The lead cannot raise permissions or budgets.
+- **Lead** — Under **Agents → Lead**, pick a lead and allowed workers. Limit rounds and concurrency. Wait only for selected workers. The lead cannot raise permissions or budgets.
 - **Vote** — Set a threshold for independent reviews of the same revision. Escalate ties, incomplete votes and blocking concerns. Human approval still applies when required.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/delegation.dark.png">
-  <img alt="The supervisor proposes work, checks limits, evaluates integrated results and pauses when necessary." src="assets/diagrams/delegation.png">
+  <img alt="A Lead proposes workers inside one stage. OpenSDLC checks limits and results." src="assets/diagrams/delegation.png">
 </picture>
 
 [Mermaid source](assets/diagrams/delegation.mmd)
@@ -116,9 +120,9 @@ The first demo uses one agent per automated step. Checks and manual steps need n
 </details>
 
 <details>
-<summary>Templates, grouped steps and visual editing</summary>
+<summary>Parked ideas · Templates, grouped steps and visual editing</summary>
 
-- Keep a card in Implementation while coding and testing run. Show the active step.
+- **Idea** — Group multiple visible steps only after revisiting the one-stage rule in ADR 0007.
 - Edit the same workflow on the board or in a graph. Compare versions, history, retries, interventions and usage. Allow shared reviewers.
 - Customize a feature template with research, competitor analysis or risk assessment. A docs fix may need just a writer and a link check. Run security checks only on authorized code and fixtures.
 

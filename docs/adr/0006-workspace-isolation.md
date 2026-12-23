@@ -1,7 +1,7 @@
-# Where can an agent edit files and run tests?
+# Where do edits and tests run?
 
-**ADR 0006 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Scenarios](../../openspec/changes/isolate-agent-workspaces/specs/workspace-isolation/spec.md)
+**ADR 0006 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Evidence plan](../../openspec/changes/isolate-agent-workspaces/tasks.md)
 
-- **Decision** — Ask OpenCode for a disposable worktree per writer when supported. OpenSDLC verifies the base commit and saves the patch and test results before cleanup.
-- **Why** — A worktree protects unfinished edits but shares Git metadata. Restrict that metadata or export a snapshot. Sandbox agents and tests. Block execution if isolation fails.
-- **Check** — Compare restricted containers with stronger, slower VMs. Verify the original checkout stays intact, a marker outside is unreadable and cancellation stops child processes.
+- **Decision** — For v0.1 use a restricted, non-root Linux container with a disposable copy of the exact commit. No host checkout, shared Git metadata or Docker socket.
+- **Why** — A worktree alone cannot isolate processes. A VM offers a stronger boundary at higher cost. Block execution if container restrictions fail.
+- **Check** — Verify host markers and credentials stay inaccessible, cancellation stops children and screened results survive cleanup.

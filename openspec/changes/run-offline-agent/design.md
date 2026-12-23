@@ -12,3 +12,7 @@
 ## Optional example
 
 [PAY-42](../../../docs/PRODUCT.md#walkthrough) illustrates an independent patch check. The faulty fixture sends two notifications for two deliveries of event A. Apply the patch to a clean copy and replay A, A, B. Expect one notification for A and one for B. Any comparable synthetic bug works.
+
+## Phase 0 thread
+
+Emit a simulated plan and a required question in Planning. Accept a matching reply once and emit the revised plan. The host checks approval separately and starts Implementation. Return a simulated patch inline, entirely in memory. Persist thread events in the local app. Use no external services or agent tools.

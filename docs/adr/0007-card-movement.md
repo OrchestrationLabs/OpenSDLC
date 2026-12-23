@@ -1,7 +1,7 @@
-# Separate card movement from execution
+# Project run state onto the board
 
-**ADR 0007 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [OpenSpec](../../openspec/changes/separate-card-movement/proposal.md)
+**ADR 0007 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Evidence plan](../../openspec/changes/separate-card-movement/design.md)
 
-- **Decision** — Save board position separately. Only an execution command or authorized workflow transition can schedule work.
-- **Why** — Dragging a card to inspect a plan must not spend tokens, reset reviews or rerun agents. Show both positions.
-- **Check** — Move a paused card back and forward. Verify zero dispatches and unchanged evidence. Refuse unsafe moves.
+- **Decision** — Use one column per stage and one status per card. Inspect history in the panel. Dragging only previews a command with Cancel selected.
+- **Why** — A second position can disagree with the run. Only confirmed commands or authorized transitions may schedule work.
+- **Check** — Cancel a drag and race confirmation against progress. Verify zero extra dispatches, token use or lost reviews.

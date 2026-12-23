@@ -1,6 +1,7 @@
 # Run a restricted OpenCode session
 
-Requires [workspace isolation](../isolate-agent-workspaces/tasks.md).
+- [ ] 0.1 **First v0.1 spike** — Pin OpenCode. Probe streaming, question events and replies, mid-session input, pause and abort with synthetic data. Start with protocol fixtures. Require explicit access for live probes and [verified isolation](../isolate-agent-workspaces/tasks.md) before any live edit or test execution. Never treat a fake as proof.
+- [ ] 0.2 Record version, commands, results and fallback per capability in [ADR 0004](../../../docs/adr/0004-provider-agnostic-agent-runtime.md). Have a peer reproduce the evidence and mark the proposal Accepted or Rejected. Keep unverified controls disabled.
 
 - [ ] 1.1 Connect the OpenCode adapter. Run contract and failure tests with a fake. Verify zero dispatch for rejected requests.
 - [ ] 1.2 With explicit authorization, compare live streaming, cancellation and patch collection against the fake.

@@ -1,15 +1,16 @@
 sequenceDiagram
-    participant Agent as Agent
-    participant App as OpenSDLC
-    participant Engine as Elsa
+    participant Agent as Fake agent
+    participant App as Execution
+    participant UI as Stage thread
     actor User
-    Agent->>App: Ask a required question
-    App->>Engine: Save wait for this attempt
-    Engine-->>App: Wait ready
-    App-->>User: Show question on card
-    User->>App: Answer question
-    App->>App: Validate and save reply
-    App->>Engine: Resume once via outbox
-    Engine->>Agent: Continue via adapter
-    Agent-->>App: Return revised plan
-    App-->>User: Request plan approval
+    Agent->>App: Plan and question
+    App->>UI: Stream saved events
+    UI->>User: Show inline question
+    User->>App: Submit answer
+    App->>Agent: Deliver once
+    Agent->>App: Revised plan
+    App->>UI: Show review controls
+    User->>App: Approve exact revision
+    App->>Agent: Start Implementation
+    Agent->>App: Simulated patch
+    App->>UI: Show patch inline

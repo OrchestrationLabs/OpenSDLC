@@ -4,15 +4,20 @@
 
 OpenSDLC SHALL preserve authorized conversation history with the stage and attempt that produced each message.
 
-#### Scenario: Stage filter
+#### Scenario: Thread first
 
-- **WHEN** a user filters the card by Planning after moving it to Testing and refreshing
-- **THEN** the original plan discussion and revisions remain visible without mixing in test messages
+- **WHEN** the operator opens a running card
+- **THEN** its current stage thread shows output, questions and inline artifacts in sequence, with review buttons outside chat
 
-#### Scenario: No implicit routing
+#### Scenario: Read older work
 
-- **WHEN** the displayed column differs from the active stage
-- **THEN** the composer shows the actual recipient and does not send to the displayed column automatically
+- **WHEN** the operator selects an earlier stage and filters for diffs
+- **THEN** the view shows matching references from that thread without moving the card or redirecting messages
+
+#### Scenario: Reconnect
+
+- **WHEN** the SSE connection drops after event 7 and event 8 is delivered twice on replay
+- **THEN** the client displays event 8 once, retrieves any gaps and never repeats a command
 
 #### Scenario: Chat versus approval
 

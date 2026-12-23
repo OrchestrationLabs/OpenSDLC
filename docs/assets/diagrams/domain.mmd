@@ -2,6 +2,7 @@ erDiagram
     PROJECT ||--o{ REPOSITORY : binds
     PROJECT ||--o{ BOARD : owns
     BOARD ||--o{ BOARD_COLUMN : contains
+    BOARD_COLUMN ||--|| STAGE : represents
     BOARD ||--o{ WORK_ITEM : tracks
     BOARD }o--|| WORKFLOW_DEFINITION : selects
     WORKFLOW_DEFINITION ||--o{ WORKFLOW_VERSION : publishes
@@ -13,7 +14,14 @@ erDiagram
     WORKFLOW_VERSION ||--o{ WORKFLOW_RUN : pins
     WORKFLOW_RUN ||--o{ STAGE_RUN : records
     STAGE ||--o{ STAGE_RUN : instantiates
-    STAGE_RUN ||--o{ AGENT_RUN : dispatches
+    STAGE_RUN ||--o{ ATTEMPT : records
+    ASSIGNMENT ||--o{ ATTEMPT : tries
     STAGE_RUN ||--o{ APPROVAL_REQUEST : requires
     STAGE_RUN ||--o{ ARTIFACT : produces
     WORKFLOW_RUN ||--o{ EXECUTION_EVENT : emits
+    STAGE_RUN ||--o{ STAGE_MESSAGE : contains
+    USER }o--|| ROLE : holds
+    USER ||--o{ APPROVAL_REQUEST : receives
+    POLICY_VERSION ||--o{ WORKFLOW_RUN : governs
+    POLICY_VERSION ||--o{ RISK_ASSESSMENT : evaluates
+    STAGE_RUN ||--o{ RISK_ASSESSMENT : records

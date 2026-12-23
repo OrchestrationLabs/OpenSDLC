@@ -1,19 +1,11 @@
 flowchart TD
-    A[.NET API] --> C[Aspire and PostgreSQL]
-    B[React UI] --> C
-    A --> D[CI and builds]
+    A[API and UI] --> B[Local stack and CI]
+    C[Fake agent] --> D[Two-column demo]
     B --> D
-    A --> E[Offline agent]
-    C --> F[Local foundation]
-    D --> F
-    E --> F
-    F --> G[Kanban board]
-    F --> H[Elsa approval]
-    F --> I[Workspace isolation]
-    I --> J[OpenCode]
-    J --> K[Recovery check]
-    H --> K
-    H --> L[Review inbox]
-    G --> L
-    K --> M[Tested local patch]
-    L --> M
+    D --> E[OpenCode capability tests]
+    D --> F[Elsa vs PostgreSQL]
+    D --> G[Container isolation]
+    E --> H[Review and recovery]
+    F --> H
+    G --> H
+    H --> I[Tested local patch]
