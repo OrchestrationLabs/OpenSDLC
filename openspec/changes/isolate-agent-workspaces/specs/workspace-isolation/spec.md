@@ -23,3 +23,17 @@ The runner SHALL enforce the same restrictions on agents and test children.
 
 - **WHEN** a completed workspace is removed
 - **THEN** the saved patch and report remain available for review
+
+### Requirement: Broker provider credentials
+
+The sandbox SHALL prevent direct access to provider credentials and unapproved destinations.
+
+#### Scenario: Gateway only
+
+- **WHEN** the agent calls an approved mock provider
+- **THEN** only the gateway adds the credential and neither worker nor test children can read it in files, process lists or environment
+
+#### Scenario: Denied destination
+
+- **WHEN** a worker requests an unapproved host or bypasses the gateway
+- **THEN** no request reaches the destination and no credential is released

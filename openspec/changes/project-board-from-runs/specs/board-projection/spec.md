@@ -52,3 +52,17 @@ The system SHALL validate the targeted run, stage, revision, permissions and rem
 
 - **WHEN** a required input, approval, permission or budget is missing
 - **THEN** the action stays blocked and the user sees why
+
+### Requirement: Preserve pinned columns
+
+The board SHALL display one status and one stage per active card across publications.
+
+#### Scenario: Retire a column
+
+- **WHEN** v3 removes or renames Planning during a v2 review
+- **THEN** the card remains under Planning marked Retired v2 with Needs approval and only new runs use v3
+
+#### Scenario: Last run ends
+
+- **WHEN** the final v2 run ends
+- **THEN** the old column disappears and original stage names remain in history

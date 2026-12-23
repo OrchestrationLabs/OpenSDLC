@@ -1,7 +1,8 @@
 # Verify approval recovery
 
-- [ ] 1.1 Start the two-day v0.1 spike after Phase 0. Build a common harness for a plain PostgreSQL state machine and an Elsa wait adapter.
-- [ ] 1.2 Run identical [scenarios](specs/approval-recovery/spec.md) on both. Pin v2, publish v3, upgrade packages, restart and verify the original wait.
-- [ ] 1.3 Race two approvals. Crash before and after commit. Verify one logical continuation, one fake assignment and rejection of stale evidence or revoked access.
-- [ ] 1.4 Disable adapter reads and reconstruct the run. Test assembly boundaries for leaked Elsa types.
-- [ ] 1.5 Record versions, timings, evidence and comparison in [ADR 0002](../../../docs/adr/0002-workflow-orchestration.md). After peer review mark Accepted or Rejected and name the selected implementation.
+- [ ] 1.1 After Phase 0, build a route in Elsa at runtime from operator-defined columns. Change the order and destinations without recompiling. Keep engine types behind the adapter.
+- [ ] 1.2 Start v2, publish v3 and confirm only new runs use v3. At both the question and approval waits restart the host and upgrade pinned packages. Resume each original wait on v2.
+- [ ] 1.3 Race two approvals. Crash before and after commit. Verify one decision, one continuation and one fake assignment. Reject stale evidence and revoked access.
+- [ ] 1.4 Cancel at each wait and during work. Verify late replies cannot restart it. Rebuild the board from events.
+- [ ] 1.5 Only if Elsa fails a gate, repeat the full [suite](specs/approval-recovery/spec.md) with Temporal. Stop if both fail. Never build a substitute engine.
+- [ ] 1.6 Record candidate versions, steps, pass/fail evidence per gate and selected engine in [ADR 0002](../../../docs/adr/0002-workflow-orchestration.md). After independent reproduction mark the decision Accepted or Rejected.

@@ -8,7 +8,7 @@ The host can crash after OpenCode starts editing but before it acknowledges the 
 
 ## What Changes
 
-Exercise the Execution to OpenCode boundary with a PostgreSQL outbox and a .NET BackgroundService. Keep approval delivery in the [separate proposal](../resume-approved-run/proposal.md).
+Exercise the Execution to OpenCode boundary with [engine-specific delivery](design.md#dispatch). Keep approval delivery in the [separate proposal](../resume-approved-run/proposal.md).
 
 ## Capabilities
 

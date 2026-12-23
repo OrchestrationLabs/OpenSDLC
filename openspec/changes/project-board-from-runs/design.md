@@ -1,6 +1,6 @@
-# Move cards without running agents
+# Project run state onto the board
 
-## Decided · One location
+## Proposed · One location
 
 Testing is paused. Open the card and select Planning to read its plan. The card stays in Testing with one status, Paused. Selecting history never changes the run.
 
@@ -13,11 +13,31 @@ Testing is paused. Open the card and select Planning to read its plan. The card 
 
 ## Proposed · Board projection
 
-- Each published column maps to exactly one stage in v0.1. Execution owns the run, current stage run and status. Boards maps its stage ID to the pinned column. There is no independent current-column write.
-- With no active run, reorder within the list freely. Never use sorting to assign a different stage. A completed run keeps its final stage. Unstarted cards have a starting column.
+- Each published column maps to exactly one stage in v0.1. Boards consumes ordered engine events and maps each stage ID to its pinned column. Ignore duplicates and replay gaps. There is no independent current-column write.
+- With no active run, reorder within the list freely. Never use sorting to assign a different stage. History retains the final stage. Unstarted cards have a starting column.
 - Cross-column drag or keyboard action on a run opens a preview for an eligible target. Show the prior result, affected stages, limits and possible cost. Default to **Cancel**. Escape, closing or cancelling sends no command.
 - **Rerun from here** or **Revise from here** targets a previously reached stage. Confirmation creates a new stage run and its first attempt. Only the normal route can advance beyond it. Block skips, unresolved writes and unsafe active edits. A pending review cannot be bypassed.
 - Confirm with a command ID, expected run revision and target stage. Check permission, safety, policy, budget and revision atomically. Repeated delivery returns the recorded outcome. If progress wins the race, discard the preview and show the latest run. Only committed events reposition the card.
+
+## Card status
+
+Show exactly one label. Before start use **Idle**. After start use the latest engine state. Terminal outcomes are **Completed**, **Rejected**, **Cancelled** or **Failed**. During work use the first applicable row.
+
+| Condition | Status |
+| --- | --- |
+| Stop requested | Cancelling |
+| Pause requested | Pausing |
+| Suspended or awaiting reconciliation | Paused |
+| Question or Manual result due | Needs input |
+| Exit approval due | Needs approval |
+| Waiting for dispatch | Queued |
+| Work underway | Running |
+
+A gate waiting for approval stays in its stage. Show risk and other blockers as reasons. For example, `waiting_for_approval` maps to **Needs approval**.
+
+## Mixed versions
+
+Share unchanged columns by stable ID. For a rename or removal keep the old column marked **Retired · v2** while any active run pins that version. Only runs on the old version can enter it. New runs follow v3. After the last v2 run ends, remove the retired column and keep its cards and original labels in history.
 
 ## Card actions
 

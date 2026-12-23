@@ -8,6 +8,7 @@ A card is waiting for plan approval when the host restarts. Two clicks on Approv
 
 ## What Changes
 
+- Evaluate Elsa first and Temporal only on a failed gate. Execute user-defined routes in the engine.
 - Restore the saved review and original workflow after restart.
 - Reject stale decisions and start one assignment for a valid approval, even with concurrent requests.
 

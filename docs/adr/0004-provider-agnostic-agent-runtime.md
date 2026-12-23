@@ -17,3 +17,5 @@
 | Accept mid-session input | Untested | Queue until the next safe point in the same attempt |
 | Pause and resume | Untested | Wait for a safe boundary |
 | Abort and confirm stop | Untested | Block work requiring cancellation |
+
+| OpenCode runs inside OpenShell with injected provider credentials | Untested | Block live access until gateway-only injection is verified |

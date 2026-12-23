@@ -35,5 +35,5 @@ The host SHALL persist accepted state and pending work atomically and reject sta
 
 #### Scenario: Concurrent workers
 
-- **WHEN** two workers claim the same row and one later loses its lease
+- **WHEN** two workers claim the same operation and one later loses its lease
 - **THEN** only the current owner can record completion and uncertain external work is inspected before another attempt

@@ -66,3 +66,22 @@ The card SHALL report delivery and execution state accurately across runtime cap
 
 - **WHEN** a user cancels with a pending question and a delayed response arrives
 - **THEN** the question stays closed and no new attempt starts without a separately authorized safe action
+
+### Requirement: Stream safe updates
+
+The UI SHALL use independent board and selected-run sequences and receive only screened whole messages.
+
+#### Scenario: Many cards
+
+- **WHEN** the board shows 100 runs and one card opens
+- **THEN** one board stream and one detail stream reconnect independently without missing or repeating updates
+
+#### Scenario: Split secret
+
+- **WHEN** two chunks contain parts of one credential
+- **THEN** neither chunk reaches logs, storage or SSE and the assembled message is redacted before release
+
+#### Scenario: Incomplete output
+
+- **WHEN** the stream ends mid-message or exceeds its size limit
+- **THEN** discard raw content and deliver only a safe placeholder

@@ -25,16 +25,9 @@ limits:
   maxAttempts: 2
 ---
 # Parked idea: Lead followed by a check
-column:
-  id: build
-  name: Implementation
-  entry: implement
-  stages: [implement]
-verificationColumn:
-  id: verification
-  name: Verification
-  entry: verify
-  stages: [verify]
+columns:
+  - {id: build, name: Implementation, stage: implement}
+  - {id: verification, name: Testing, stage: verify}
 stages:
   - stage: implement
     inputs: [approved-plan]
@@ -53,30 +46,37 @@ stages:
       mode: conditional
       reviewAt: high
     outputs: [integrated-diff]
-    routes: {success: verify, failure: inspect, blocked: review}
+    routes: {success: verify, failure: {action: pause}, blocked: {action: pause}}
   - stage: verify
     mode: check
     check: replay-notification
     inputs: [integrated-diff]
     outputs: [test-report]
-    routes: {success: testing, failure: inspect, blocked: review}
+    routes: {success: {action: complete}, failure: {action: pause}, blocked: {action: pause}}
 ---
-# Parked idea: Parallel agents
-stage: implementation
-inputs: [approved-plan]
-agents: [backend, frontend]
-mode: parallel
-join: all
-workspace: isolated-per-agent
-limits:
-  maxConcurrent: 2
-  timeoutMinutes: 30
-  maxAttempts: 2
-approval:
-  mode: conditional
-  reviewAt: high
-outputs: [integrated-diff]
-routes:
-  success: testing
-  failure: inspect
-  blocked: review
+# v0.2 example with the same check
+columns:
+  - {id: build, name: Implementation, stage: implement}
+  - {id: verification, name: Testing, stage: verify}
+stages:
+  - stage: implement
+    inputs: [approved-plan]
+    agents: [backend, frontend]
+    mode: parallel
+    join: all
+    workspace: isolated-per-agent
+    limits:
+      maxConcurrent: 2
+      timeoutMinutes: 30
+      maxAttempts: 2
+    approval:
+      mode: conditional
+      reviewAt: high
+    outputs: [integrated-diff]
+    routes: {success: verify, failure: {action: pause}, blocked: {action: pause}}
+  - stage: verify
+    mode: check
+    check: replay-notification
+    inputs: [integrated-diff]
+    outputs: [test-report]
+    routes: {success: {action: complete}, failure: {action: pause}, blocked: {action: pause}}

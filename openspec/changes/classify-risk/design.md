@@ -19,3 +19,5 @@ Governance runs these rules outside the model. Agents may raise risk but cannot 
 - In v0.1 escalation means pause and notify the [local operator](../../../docs/adr/0012-local-operator.md) in the review inbox. Show reasons and the next permitted action. No external paging or timeout approval.
 
 [Risk ADR](../../../docs/adr/0011-risk-classification.md)
+
+Use the pinned [check and artifact contract](../define-checks-and-artifacts/design.md) for all evidence.

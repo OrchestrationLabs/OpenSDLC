@@ -6,5 +6,5 @@
 
 ## Decisions
 
-- Pin the runtime and verify [provider access](../../../docs/INTEGRATIONS.md#provider-access) first. Use the restricted workspace.
+- Pin the runtime and verify [provider access](../../../docs/INTEGRATIONS.md#provider-access) first. Run OpenCode inside the sandbox. Only its gateway may attach credentials to approved requests.
 - Map provider events to the shared contract. Keep session IDs and sanitized diagnostics. Separate fake and live results.

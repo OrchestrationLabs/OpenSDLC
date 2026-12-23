@@ -2,7 +2,7 @@
 
 [Start here](README.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 
-**Decided** — Each column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see that stage’s thread.
+**Proposed** — Each column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see that stage’s thread.
 
 **Phase 0** — In Planning, a fake agent posts a plan and a question. Answer, then approve the revision separately. The card advances to Implementation and shows a simulated patch.
 
@@ -14,11 +14,12 @@ A customer gets two notifications for one payment. You pick a repository and cre
 
 | Column | What happens |
 | --- | --- |
-| Research | A read-only agent reproduces the bug and proposes a fix and a test. |
-| Plan review | You approve the plan, ask for changes or stop the run. |
+| Research | A read-only agent reproduces the bug. |
+| Planning | An agent proposes a fix and test. In this thread, approve the plan, request changes or stop. |
 | Implementation | A coding agent edits a temporary copy. Your checkout stays untouched. |
-| Testing | The test sends the same event twice and expects one notification. If it fails, you get the patch and log. |
-| Review | You inspect the diff and test results. Nothing is pushed. |
+| Testing | The test sends the same event twice and expects one notification. Inspect the diff and results here. Failures include the log. |
+
+Download the screened `.patch` from the card. The UI shows the exact base commit to apply it against. Nothing is pushed.
 
 <details>
 <summary>See the PAY-42 example as a diagram</summary>
@@ -67,9 +68,9 @@ Choose **Add column** or **⋯ → Column settings**.
 
 ## Move a card
 
-**Decided** — To reread Planning, select it in the card panel. The card stays in Testing. Dragging to a prior stage previews **Rerun** or **Revise from here** with **Cancel** selected. A drag alone never runs an agent. Only idle cards can be freely reordered.
+**Proposed** — To reread Planning, select it in the card panel. The card stays in Testing. Dragging to a prior stage previews **Rerun** or **Revise from here** with **Cancel** selected. A drag alone never runs an agent. Only cards without active runs can be reordered. Renamed or removed columns stay marked **Retired** until their last pinned run ends. [Card statuses](../openspec/changes/project-board-from-runs/design.md#card-status)
 
-[Command rules](../openspec/changes/separate-card-movement/design.md) · [When results expire](../openspec/changes/reuse-stage-results/design.md)
+[Command rules](../openspec/changes/project-board-from-runs/design.md) · [When results expire](../openspec/changes/reuse-stage-results/design.md)
 
 ## Give feedback
 
@@ -79,7 +80,7 @@ Open the card to read agent messages, answer questions and inspect plans, diffs 
 
 ## Human review
 
-The demo always asks you to approve the plan before Implementation.
+A **gate** is an exit condition in the current stage’s thread. The demo requires plan approval before leaving Planning. A **Manual** stage gets its own human-only column when a person must supply the result.
 
 - **Approve** this action on this revision only.
 - **Request changes** with a reason. This uses one revision.
@@ -88,7 +89,7 @@ The demo always asks you to approve the plan before Implementation.
 <details>
 <summary>When does the board pause?</summary>
 
-- **Automatic** skips optional prompts. **Always review** asks on every entry. **Manual** waits for you to supply the result.
+- **Automatic** skips optional prompts. **Always review** asks before every exit.
 - **When needed** defaults to high risk. Routine docs and medium-risk logic can proceed after required checks. Authentication, schema changes and critical actions need review.
 - [Risk rules](../openspec/changes/classify-risk/design.md) send high risk or missing evidence to the local operator’s review inbox. Inspect the base commit, plan revision, files, risk reasons, limits and checks before deciding.
 - Restart restores a pending review. A timeout grants nothing. Cancellation closes it.
@@ -99,14 +100,15 @@ The demo always asks you to approve the plan before Implementation.
 
 ## More than one agent
 
-**Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) watches for stalled runs, loops and spending across the board. It can propose a pause. The server decides.
-
-<details>
-<summary>Parked ideas · Lead delegation and voting in v0.5</summary>
+**Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) uses fixed rules to watch for stalled runs, loops and spending across the board. It can propose a pause. The server decides.
 
 - **In order** — Pass results along. Stop on failure.
 - **In parallel** — Wait for required results. Test the combined patch.
-- **By condition** — Use the first match. Pause on missing data or no match without a fallback.
+
+<details>
+<summary>Later options · Conditions in v0.3, Lead and voting in v0.5</summary>
+
+- **By condition · v0.3** — Use the first match. Pause on missing data or no match without a fallback.
 - **Lead** — Under **Agents → Lead**, pick a lead and allowed workers. Limit rounds and concurrency. Wait only for selected workers. The lead cannot raise permissions or budgets.
 - **Vote** — Set a threshold for independent reviews of the same revision. Escalate ties, incomplete votes and blocking concerns. Human approval still applies when required.
 

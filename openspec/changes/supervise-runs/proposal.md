@@ -8,7 +8,7 @@ A stage can look healthy while the whole run repeats or burns its remaining budg
 
 ## What Changes
 
-Monitor permitted runs across a board. Start with observe-and-pause only. Keep worker assignment inside the stage.
+Use a deterministic watchdog to monitor permitted runs across a board. Start with observe-and-pause only. Keep worker assignment inside the stage.
 
 ## Capabilities
 
