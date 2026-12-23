@@ -10,6 +10,13 @@ These instructions apply to coding assistants working in this repository. Runtim
 4. For behaviour changes, follow the [OpenSpec workflow](CONTRIBUTING.md#openspec). Read the current spec and active proposals first. Reuse an existing change when it covers the request. Skip proposals for routine fixes and documentation edits.
 5. Inspect the working tree, nearby tests, manifests and any more specific instructions. Preserve other contributors’ changes. Implement the smallest complete change for the requested outcome.
 
+## Where to make changes
+
+- Keep goals and sequence in the [roadmap](docs/ROADMAP.md). Use [OpenSpec](docs/README.md#proposals) for the internal backlog. Record dependencies in the change and coordinate ownership through PRs.
+- Put proposed requirements, acceptance scenarios and tasks in [OpenSpec changes](docs/README.md#proposals). After verified implementation merges, archive the change into `openspec/specs/`.
+- Use the product guide for UX, architecture for boundaries, integrations for external contracts and ADRs for decisions. Link to the authoritative record instead of copying checklists.
+- Link the relevant tasks and evidence in the PR. Small setup fixes can go straight to a PR. Do not mirror planned work into GitHub Issues. Reserve issues for external reports, suggestions and discussion.
+
 ## Engineering rules
 
 - Keep application logic inside its owning module. Use typed contracts across module boundaries. Do not query another module’s tables or leak provider DTOs into the domain.

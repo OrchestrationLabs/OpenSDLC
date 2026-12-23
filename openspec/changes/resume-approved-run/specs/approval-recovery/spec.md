@@ -6,7 +6,7 @@ The system SHALL restore the pending review with its saved workflow version and 
 
 #### Scenario: The board changed during the wait
 
-- **GIVEN** PAY-42 paused on plan A under workflow v2
+- **GIVEN** a card paused on plan A under workflow v2
 - **WHEN** a developer publishes v3 and restarts the host
 - **THEN** the same review shows plan A on v2 and no assignment starts
 

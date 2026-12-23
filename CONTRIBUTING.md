@@ -1,6 +1,13 @@
 # Contributing to OpenSDLC
 
-Start with the [first demo](docs/PRODUCT.md) and [Phase 0 tasks](docs/ROADMAP.md). The project is in design. There is no application build or test command yet.
+Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on independently. The project is in design. There is no application build or test command yet.
+
+## Track work
+
+- Pick a change from the [OpenSpec backlog](docs/README.md#proposals). Start with [API or UI](openspec/changes/bootstrap-local-stack/tasks.md).
+- Check open PRs before starting. Coordinate with your teammate or open a draft PR linking the tasks you own. Record dependencies alongside the tasks.
+- Keep one checklist per change. Mark tasks complete after verification and include evidence in the PR. Small setup fixes can go straight to a PR.
+- Use [GitHub Issues](https://github.com/OrchestrationLabs/OpenSDLC/issues) for external bug reports, requests and discussion. Link existing reports when relevant. No issue is required.
 
 ## Propose a change
 
@@ -10,10 +17,10 @@ Start with the [first demo](docs/PRODUCT.md) and [Phase 0 tasks](docs/ROADMAP.md
 
 ## OpenSpec
 
-Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for docs, refactors and fixes that restore existing behaviour.
+Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for routine setup, CI fixes, docs, refactors and fixes that restore existing behaviour.
 
 - **Current behaviour** lives in `openspec/specs/`. It starts empty while OpenSDLC is in design.
-- **Proposals** live in `openspec/changes/`. Start with [approval recovery](openspec/changes/resume-approved-run/proposal.md).
+- **Proposals** live in `openspec/changes/`. Start with [local startup](openspec/changes/bootstrap-local-stack/proposal.md).
 - **Architecture** belongs in [ADRs](docs/adr/README.md). Link them from the change design.
 
 Use Node.js 22.20+ and the same CLI for Codex, Claude Code or manual work. The repository is already initialized.
@@ -22,12 +29,12 @@ Use Node.js 22.20+ and the same CLI for Codex, Claude Code or manual work. The r
 npm install -g @fission-ai/openspec@2.4.2
 openspec list --specs
 openspec list
-openspec status --change resume-approved-run
+openspec status --change bootstrap-local-stack
 openspec validate --all --strict
 ```
 
 1. Reuse a matching change or run `openspec new change <name>`. Follow `openspec status --change <name>` and `openspec instructions <artifact> --change <name>`.
-2. Write the proposal, changed requirements and scenarios, design and tasks. Link the proposal from the docs index. Review scope before coding.
+2. Write the proposal, changed requirements and scenarios, design and tasks. Link the proposal from the [docs index](docs/README.md#proposals). Review scope before coding.
 3. Test each scenario, check off completed tasks and run strict validation. Link the change and evidence in the PR. Validation checks structure only.
 4. After the implementation merges, run `openspec archive <name>` in a follow-up PR. Review the updated specs, repair moved links and examples, then rerun strict validation.
 

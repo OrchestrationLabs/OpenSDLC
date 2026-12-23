@@ -1,0 +1,77 @@
+# Illustrations only. The board saves settings from the UI.
+# Offline agent profile
+id: notification-fixer
+revision: 1
+runtime: fake
+connectionRef: local-fixture
+model: deterministic-patch
+instructions: |
+  Apply the approved plan in the assigned workspace.
+  Return a patch and explain which replay test verifies the change.
+inputs: [approved-plan]
+outputs: [candidate-diff, change-summary]
+tools:
+  required: [workspace.read, workspace.patch]
+  optional: [fixture.replay]
+permissions:
+  writePaths: ["src/notifications/**", "tests/notifications/**"]
+  network: deny
+context:
+  scope: attempt
+  required: [approved-plan, acceptance-criteria]
+  maxInputTokens: 8000
+limits:
+  timeoutMinutes: 10
+  maxAttempts: 2
+---
+# Supervisor followed by a check
+column:
+  id: build
+  name: Implementation
+  entry: implement
+  stages: [implement, verify]
+stages:
+  - stage: implement
+    inputs: [approved-plan]
+    mode: supervisor
+    supervisor: tech-lead
+    agents: [backend, frontend]
+    join: all-assigned
+    workspace: isolated-per-agent
+    limits:
+      maxConcurrent: 2
+      maxIterations: 3
+      maxAttempts: 2
+      timeoutMinutes: 30
+      maxCostUsd: 10
+    approval:
+      mode: conditional
+      reviewAt: high
+    outputs: [integrated-diff]
+    routes: {success: verify, failure: inspect, blocked: review}
+  - stage: verify
+    mode: check
+    check: replay-notification
+    inputs: [integrated-diff]
+    outputs: [test-report]
+    routes: {success: testing, failure: inspect, blocked: review}
+---
+# Parallel agents
+stage: implementation
+inputs: [approved-plan]
+agents: [backend, frontend]
+mode: parallel
+join: all
+workspace: isolated-per-agent
+limits:
+  maxConcurrent: 2
+  timeoutMinutes: 30
+  maxAttempts: 2
+approval:
+  mode: conditional
+  reviewAt: high
+outputs: [integrated-diff]
+routes:
+  success: testing
+  failure: inspect
+  blocked: review

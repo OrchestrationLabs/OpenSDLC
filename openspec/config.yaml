@@ -9,4 +9,4 @@ rules:
   specs:
     - Describe observable outcomes, including relevant failure cases.
   tasks:
-    - Include reproducible checks and update affected links.
+    - Include reproducible checks and update affected links. Keep task lists here, not in the roadmap or issues.

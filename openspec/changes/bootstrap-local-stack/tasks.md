@@ -1,0 +1,26 @@
+# Start the local stack
+
+Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
+
+## API
+
+- [ ] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary.
+- [ ] 1.2 Document and verify build, test and health check commands from a clean checkout.
+
+## UI
+
+- [ ] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready.
+- [ ] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
+
+## Local startup
+
+After API and UI, work on startup and CI in parallel.
+
+- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets.
+- [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again.
+
+## CI
+
+- [ ] 4.1 Run backend tests, frontend type checks, both builds, documentation checks and strict OpenSpec validation on PRs. Verify a passing run and a deliberately failing check.
+- [ ] 4.2 Produce versioned build artifacts on main without deploying or calling paid providers.
+- [ ] 4.3 Add the [offline smoke test](../run-offline-agent/tasks.md) when available. Run it without credentials.

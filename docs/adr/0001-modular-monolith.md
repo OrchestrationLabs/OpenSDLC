@@ -1,6 +1,6 @@
 # Why start with one .NET application?
 
-**ADR 0001 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Tests](../ROADMAP.md#acceptance-checks)
+**ADR 0001 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Scenarios](../../openspec/changes/review-local-change/specs/local-review/spec.md)
 
 - **Decision** — Start with one ASP.NET Core host. Each module owns its schema and exposes an API. Run agents and tests separately.
 - **Why** — One deployment avoids network failures between services. An outage affects every module, and shared tables could bypass approval checks.

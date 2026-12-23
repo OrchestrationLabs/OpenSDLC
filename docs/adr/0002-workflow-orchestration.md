@@ -1,6 +1,6 @@
 # How does a workflow wait through a restart?
 
-**ADR 0002 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Tests](../ROADMAP.md#acceptance-checks)
+**ADR 0002 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Scenarios](../../openspec/changes/resume-approved-run/specs/approval-recovery/spec.md)
 
 - **Decision** — Try Elsa with PostgreSQL. Save the workflow version and review checkpoint before showing the approval button.
 - **Why** — A custom engine needs its own recovery logic. A separate service adds setup. With Elsa we must verify upgrades preserve pending reviews.
