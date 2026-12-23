@@ -8,7 +8,7 @@ The host can crash after OpenCode starts editing but before it acknowledges the 
 
 ## What Changes
 
-Exercise the Elsa to OpenCode boundary. Keep approval delivery in the [separate proposal](../resume-approved-run/proposal.md).
+Exercise the Elsa to OpenCode boundary with a PostgreSQL outbox and a .NET BackgroundService. Keep approval delivery in the [separate proposal](../resume-approved-run/proposal.md).
 
 ## Capabilities
 
@@ -19,3 +19,5 @@ Exercise the Elsa to OpenCode boundary. Keep approval delivery in the [separate 
 ## Impact
 
 [Roadmap](../../../docs/ROADMAP.md) · [ADR 0002](../../../docs/adr/0002-workflow-orchestration.md) · [ADR 0003](../../../docs/adr/0003-opencode-integration.md)
+
+[Background dispatch](../../../docs/adr/0008-background-dispatch.md) · [Actor trade-offs](../../../docs/adr/0009-defer-actors.md)

@@ -1,0 +1,9 @@
+flowchart TD
+    A[Card action] --> B{Move only?}
+    B -->|Yes| C{Safe to move?}
+    C -->|Yes| D[Save position only]
+    C -->|No| E[Explain refusal]
+    B -->|No| F[Check command and permissions]
+    F --> G{Allowed?}
+    G -->|No| E
+    G -->|Yes| H[Apply explicit action]

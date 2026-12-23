@@ -26,6 +26,7 @@
 [Start here](docs/README.md) · [Product](docs/PRODUCT.md) · [Architecture](docs/ARCHITECTURE.md) · [Integrations](docs/INTEGRATIONS.md) · [Roadmap](docs/ROADMAP.md)
 
 - **Configure the board** — [Create an agent](docs/PRODUCT.md#create-an-agent) → [Set up a column](docs/PRODUCT.md#configure-a-column) → [Choose review rules](docs/PRODUCT.md#human-review).
+- **Work on a card** — [Give feedback](docs/PRODUCT.md#give-feedback) · [Move without running agents](docs/PRODUCT.md#move-a-card).
 - **Check the design** — [Architecture decisions (ADRs)](docs/adr/README.md) · [Supervisor mode](docs/PRODUCT.md#more-than-one-agent) · [MCP server](docs/INTEGRATIONS.md#mcp-server).
 - **Contribute** — [Active proposals](docs/README.md#proposals) · [Report a bug or suggest a feature](https://github.com/OrchestrationLabs/OpenSDLC/issues) · [OpenSpec workflow](CONTRIBUTING.md#openspec) · [Contributor guide](CONTRIBUTING.md) · [Coding agents](AGENTS.md) · [Claude Code](CLAUDE.md).
 
