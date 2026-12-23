@@ -4,32 +4,40 @@
 
 ## Phase 0
 
-**Get the application running locally.** Start the [API and UI](../openspec/changes/bootstrap-local-stack/tasks.md) in parallel. Connect them with Aspire and PostgreSQL. Verify the build and [offline agent](../openspec/changes/run-offline-agent/tasks.md) in CI.
+**Decided · First demo.** Build the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/changes/run-offline-agent/tasks.md). Show one card in two columns, Planning and Implementation.
+
+**Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. [Run this walkthrough first](../openspec/changes/review-local-change/tasks.md). No Elsa, OpenCode or sandbox.
 
 ## v0.1
 
-**Deliver one tested local change.** Build the [board and review flow](../openspec/changes/review-local-change/tasks.md) alongside the [execution work](README.md#proposals). Finish when a second developer can review a plan and inspect a tested patch without touching the original checkout.
+**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review.
 
-The demo includes [stage conversations and clarification](../openspec/changes/human-agent-collaboration/proposal.md) and [safe card movement](../openspec/changes/separate-card-movement/proposal.md).
+| Experiment | Decision |
+| --- | --- |
+| [OpenCode capabilities](../openspec/changes/integrate-opencode-runtime/tasks.md) | [ADR 0004](adr/0004-provider-agnostic-agent-runtime.md) |
+| [Elsa vs PostgreSQL](../openspec/changes/resume-approved-run/tasks.md) | [ADR 0002](adr/0002-workflow-orchestration.md) |
+| [Container isolation](../openspec/changes/isolate-agent-workspaces/tasks.md) | [ADR 0006](adr/0006-workspace-isolation.md) |
+
+**Exit** — One authenticated local operator reviews a tested patch with [risk checks](../openspec/changes/classify-risk/design.md) and [safe recovery](../openspec/changes/recover-interrupted-execution/tasks.md). No remote publishing.
 
 ## Later milestones
 
-| Milestone | Direction |
+| Milestone | Proposed direction |
 | --- | --- |
-| v0.2 · Multi-agent execution | Sequential and parallel assignments, typed handoffs, bounded corrections, conflict resolution and separately approved draft PRs. |
+| v0.2 · Multi-agent execution | [Observe-and-pause Supervisor](../openspec/changes/supervise-runs/proposal.md), sequential and parallel assignments, typed handoffs, bounded corrections, conflict resolution and separately approved draft PRs. |
 | v0.3 · Workflow designer | Graph editing, conditions, history, version comparison and templates for bugs, features, documentation and regulated reviews. |
 | v0.4 · Integrations | Import GitHub issues and extend PR handling. Explore [read-only MCP](INTEGRATIONS.md#mcp-server) and optional [native OpenSpec](INTEGRATIONS.md#openspec). |
-| v0.5 · Advanced orchestration | Supervisors, voting, custom activities, skills, external tools and project memory. |
+| v0.5 · Advanced orchestration | In-stage Lead delegation, voting, custom activities, skills, external tools and project memory. |
 | v1.0 · Stable release | Reproducible self-hosting, provider switching, explainable approvals, upgrades, migration, retention and restore drills. |
 
-Later options include [inline comments, forms, mentions and feedback routing](../openspec/changes/human-agent-collaboration/design.md#later-options), plus [configurable re-entry, selective reruns and branching](../openspec/changes/separate-card-movement/design.md#later-column-settings).
+**Parked ideas** include [inline comments, forms, mentions and feedback routing](../openspec/changes/human-agent-collaboration/design.md#later-options), plus [configurable re-entry, selective reruns and branching](../openspec/changes/separate-card-movement/design.md#later-column-settings).
 
 <details>
 <summary>Early technical dependencies</summary>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/roadmap.dark.png">
-  <img alt="The API and React app feed the local stack and CI. The board and agent integrations meet in a tested local patch." src="assets/diagrams/roadmap.png">
+  <img alt="The fake walkthrough precedes three parallel experiments and the first tested local change." src="assets/diagrams/roadmap.png">
 </picture>
 
 [Mermaid source](assets/diagrams/roadmap.mmd)

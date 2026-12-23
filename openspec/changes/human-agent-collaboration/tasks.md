@@ -1,8 +1,6 @@
 # Give feedback from the card
 
-Start after task 1.1 on the [local board](../review-local-change/tasks.md) and a fake agent.
-
-- [ ] 1.1 Build the card panel with stage filters, redacted history and explicit review actions.
-- [ ] 1.2 Persist required questions and wake the correct wait once. Test restart, stale replies and access checks.
-- [ ] 1.3 Show instruction delivery, pause, resume, cancellation and retry states. Exercise supported and unsupported adapters.
-- [ ] 1.4 Run the [scenarios](specs/card-conversation/spec.md). Record reproducible results and distinguish fake from live checks.
+- [ ] 1.1 Phase 0 — Build the primary stage thread against the [fake agent](../run-offline-agent/tasks.md). Render questions, answers and inline evidence. Keep approval separate.
+- [ ] 1.2 Stream authorized events over SSE. Test reconnect, duplicate delivery, history selection and filters.
+- [ ] 1.3 v0.1 — Test delayed replies, pause, abort and queued instructions against the [capability matrix](../../../docs/adr/0004-provider-agnostic-agent-runtime.md).
+- [ ] 1.4 Run [conversation scenarios](specs/card-conversation/spec.md) with the fake and record verified live capabilities separately.

@@ -1,7 +1,7 @@
-# How does a workflow wait through a restart?
+# Should Elsa handle waits and timers?
 
-**ADR 0002 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Scenarios](../../openspec/changes/resume-approved-run/specs/approval-recovery/spec.md)
+**ADR 0002 · Proposed** · [All ADRs](README.md) · [Architecture](../ARCHITECTURE.md) · [Evidence plan](../../openspec/changes/resume-approved-run/tasks.md)
 
-- **Decision** — Try Elsa with PostgreSQL. Save the workflow version and review checkpoint before showing the approval button.
-- **Why** — A custom engine needs its own recovery logic. A separate service adds setup. With Elsa we must verify upgrades preserve pending reviews.
-- **Check** — Pause on v2, publish v3, upgrade and restart. Submit the same approval twice concurrently. Only one v2 assignment should start.
+- **Decision** — Give Elsa two developer-days for waits and timers only. Execution owns routing and persisted state.
+- **Why** — If any gate fails or time expires, use PostgreSQL run, stage run and wait rows for v0.1. Revisit at parallel joins in v0.2.
+- **Check** — Survive upgrade and republish. Concurrent approvals must consume the wait and enqueue one continuation in one transaction. Read state without Elsa and keep its types inside the adapter.

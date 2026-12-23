@@ -31,3 +31,17 @@ The system SHALL resume the saved workflow exactly once for an authorized approv
 - **GIVEN** the reviewer lost approval rights while the host was offline
 - **WHEN** the reviewer approves the saved plan after restart
 - **THEN** the system denies the request and leaves the review pending
+
+### Requirement: Independent recovery
+
+Execution SHALL reconstruct run state without reading adapter storage.
+
+#### Scenario: Upgrade and republish
+
+- **WHEN** the package version changes while a v2 wait is pending and v3 is published
+- **THEN** the original wait remains visible from PostgreSQL alone and resumes v2
+
+#### Scenario: Atomic decision
+
+- **WHEN** two valid approvals race after restart
+- **THEN** one transaction consumes the wait and stores one decision and one resume command or none on rollback

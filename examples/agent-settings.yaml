@@ -24,17 +24,22 @@ limits:
   timeoutMinutes: 10
   maxAttempts: 2
 ---
-# Supervisor followed by a check
+# Parked idea: Lead followed by a check
 column:
   id: build
   name: Implementation
   entry: implement
-  stages: [implement, verify]
+  stages: [implement]
+verificationColumn:
+  id: verification
+  name: Verification
+  entry: verify
+  stages: [verify]
 stages:
   - stage: implement
     inputs: [approved-plan]
-    mode: supervisor
-    supervisor: tech-lead
+    mode: lead
+    lead: tech-lead
     agents: [backend, frontend]
     join: all-assigned
     workspace: isolated-per-agent
@@ -56,7 +61,7 @@ stages:
     outputs: [test-report]
     routes: {success: testing, failure: inspect, blocked: review}
 ---
-# Parallel agents
+# Parked idea: Parallel agents
 stage: implementation
 inputs: [approved-plan]
 agents: [backend, frontend]

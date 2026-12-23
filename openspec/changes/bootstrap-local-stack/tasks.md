@@ -24,3 +24,5 @@ After API and UI, work on startup and CI in parallel.
 - [ ] 4.1 Run backend tests, frontend type checks, both builds, documentation checks and strict OpenSpec validation on PRs. Verify a passing run and a deliberately failing check.
 - [ ] 4.2 Produce versioned build artifacts on main without deploying or calling paid providers.
 - [ ] 4.3 Add the [offline smoke test](../run-offline-agent/tasks.md) when available. Run it without credentials.
+
+Phase 0 finishes with the [two-column walkthrough](../review-local-change/tasks.md). The fake runs in process without an agent sandbox.

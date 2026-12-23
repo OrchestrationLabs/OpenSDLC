@@ -1,20 +1,12 @@
 flowchart TB
-    UI[React board and review panels] -->|REST commands and queries| API[ASP.NET Core API]
-    API -->|SignalR notifications| UI
-    subgraph App[Modular monolith]
-      API --> B[Projects and Boards]
-      API --> E[Execution]
-      B --> W[Workflow definitions]
-      W --> X[Elsa adapter]
-      E --> X
-      X --> G[Governance]
-      X --> A[Agent activity]
-      A --> R[Agent profiles and artifacts]
-      A --> O[OpenCode adapter]
-    end
+    UI[React stage thread] -->|POST commands| API[ASP.NET Core]
+    API -->|SSE| UI
+    API --> E[Execution]
+    E --> G[Governance]
     E --> P[(PostgreSQL)]
-    X --> P
-    R --> F[Local artifact store]
-    O --> S[OpenCode in isolated workspace]
-    S --> M[Selected model provider]
-    E -. approved publication .-> H[GitHub adapter]
+    E -. timer only .-> X[Optional Elsa adapter]
+    P -->|Outbox| D[BackgroundService]
+    D --> F[Fake agent]
+    D --> O[OpenCode adapter]
+    O --> M[Authorized model]
+    O --> S[Restricted container]

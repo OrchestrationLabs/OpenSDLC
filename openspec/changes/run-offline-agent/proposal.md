@@ -8,7 +8,7 @@ Developers need a way to exercise the agent contract before choosing a provider.
 
 ## What Changes
 
-Run a scripted assignment in a test harness without credentials, network calls or repository edits. Defer live execution and workflow recovery to v0.1.
+Run a scripted two-stage assignment through the local UI and a test harness without credentials, network calls or repository edits. Defer live execution and workflow recovery to v0.1.
 
 ## Capabilities
 

@@ -4,10 +4,10 @@
 
 The board SHALL preserve the route and versions chosen at run start.
 
-#### Scenario: Repeated move
+#### Scenario: Inspect a prior stage
 
-- **WHEN** the same card movement is submitted twice
-- **THEN** the position changes once without starting, rewinding or resuming a run
+- **WHEN** the operator opens the Planning thread during Testing
+- **THEN** Testing remains current and the agent receives no new work
 
 #### Scenario: Workflow edited
 
@@ -17,11 +17,11 @@ The board SHALL preserve the route and versions chosen at run start.
 #### Scenario: Invalid move
 
 - **WHEN** a keyboard or drag move violates board permissions or would disrupt active execution
-- **THEN** the card returns to its previous position with the reason
+- **THEN** the board shows the current committed stage and explains the refusal
 
 ### Requirement: Review policy
 
-The system SHALL enforce project policy before consequential actions.
+The system SHALL enforce the [pinned risk and escalation policy](../../../classify-risk/design.md) before consequential actions.
 
 #### Scenario: Competing rules
 
@@ -81,3 +81,17 @@ The system SHALL present evidence before any developer applies a patch.
 
 - **WHEN** a replay check fails
 - **THEN** the patch and failure log remain available and retries stop at the configured limit
+
+### Requirement: Phase 0 walking skeleton
+
+The local UI SHALL complete one simulated card without Elsa, OpenCode, a sandbox or repository access.
+
+#### Scenario: Two columns
+
+- **WHEN** the operator starts one Planning card, answers the fake question and explicitly approves the revised plan
+- **THEN** the same card enters Implementation and shows a clearly simulated patch in that thread without writing files
+
+#### Scenario: Before approval
+
+- **WHEN** the operator answers the question and types approved in chat
+- **THEN** the card stays in Planning with no patch until the separate approval control is used

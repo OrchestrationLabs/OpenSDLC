@@ -3,9 +3,18 @@
 [Project overview](../README.md) · [Coding instructions](../AGENTS.md)
 
 - **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
-- **Status** — Design phase. The proposed stack and all proposed decisions still need testing.
+- **Status** — Design phase. No working release yet.
 - **Build first** — [.NET API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [React app](../openspec/changes/bootstrap-local-stack/tasks.md#ui), then [local startup and CI](ROADMAP.md#phase-0).
-- **Finish line** — A tested local patch. No push, pull request, merge or production access in v0.1.
+- **Phase 0 exit** — Answer a question, approve a plan and see a fake patch.
+- **v0.1 goal** — A tested local patch. No push, pull request, merge or production access in v0.1.
+
+**Decided** means a product rule. **Proposed** means a design awaiting evidence. **Idea** means parked for later. None implies shipped code.
+
+## Why OpenSDLC?
+
+[Vibe Kanban](https://vibekanban.com/docs/workspaces/index) organizes coding sessions in workspaces. OpenSDLC is for teams that want each column to define the work, required evidence and approval rules. The stage thread shows why a card advanced or stopped.
+
+SDLC means software development life cycle. Through v0.5 the scope is code changes from request to review, including optional draft PRs. Deployment stays outside the workflow.
 
 ## Read only what you need
 
@@ -31,21 +40,26 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 | --- | --- |
 | Phase 0 | [Start the local stack](../openspec/changes/bootstrap-local-stack/proposal.md) · [API, UI, Aspire and CI tasks](../openspec/changes/bootstrap-local-stack/tasks.md) |
 | Phase 0 | [Run a fake agent offline](../openspec/changes/run-offline-agent/proposal.md) |
+| Phase 0 → v0.1 | [Review a local change](../openspec/changes/review-local-change/proposal.md) |
+| Phase 0 → v0.1 | [Give feedback from the card](../openspec/changes/human-agent-collaboration/proposal.md) |
 | v0.1 | [Restore a pending approval](../openspec/changes/resume-approved-run/proposal.md) |
 | v0.1 | [Isolate workspaces](../openspec/changes/isolate-agent-workspaces/proposal.md) |
 | v0.1 | [Run OpenCode](../openspec/changes/integrate-opencode-runtime/proposal.md) |
 | v0.1 | [Recover interrupted execution](../openspec/changes/recover-interrupted-execution/proposal.md) |
-| v0.1 | [Review a local change](../openspec/changes/review-local-change/proposal.md) |
 | v0.1 | [Move cards without running agents](../openspec/changes/separate-card-movement/proposal.md) |
-| v0.1 | [Give feedback from the card](../openspec/changes/human-agent-collaboration/proposal.md) |
+| v0.1 | [Reuse valid stage results](../openspec/changes/reuse-stage-results/proposal.md) |
+| v0.1 | [Classify risk and route reviews](../openspec/changes/classify-risk/proposal.md) |
+| v0.2 | [Supervise runs](../openspec/changes/supervise-runs/proposal.md) |
 
 ## Shared vocabulary
 
 - **Card** — The requested change and how to verify it.
-- **Column** — Where the card appears. The active stage can be elsewhere.
+- **Column** — The board view of one stage in the published workflow.
 - **Stage** — An agent task, a check or a human decision.
 - **Run** — One execution of the card's saved workflow.
-- **Attempt** — One try at an assignment within that run.
+- **Stage run** — One visit to a stage within a workflow run.
+- **Attempt** — One try at an assignment in that stage run.
+- **Lead** — Proposes workers inside a stage. **Supervisor** — Observes runs across stages.
 
 ## Before changing code
 

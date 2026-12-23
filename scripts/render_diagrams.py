@@ -83,7 +83,7 @@ def graph(kind, lines, target, dark):
             a,rel,b,_,label=line.split()
             if rel=='}o--||':
                 a,b,rel=b,a,'||--o{'
-            head={'||--o{':'crowodot','||--|{':'crowtee'}[rel]
+            head={'||--o{':'crowodot','||--|{':'crowtee','||--||':'teetee'}[rel]
             for k in (a,b):
                 if k not in seen:
                     dot.append(f'{k} [label={quote(k.replace("_"," ").capitalize())}]')

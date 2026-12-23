@@ -1,8 +1,7 @@
 # Review one tested local change on the board
 
-Start after [Phase 0](../../../docs/ROADMAP.md#phase-0).
-
-- [ ] 1.1 Connect React to the API. Bind one repository. Test commands and saved routes. Build the board, column and agent editors with keyboard and drag controls.
-- [ ] 1.2 After 1.1 and [Elsa approval](../resume-approved-run/tasks.md), connect the board to the persisted workflow. Test policy and evidence changes. Add the review inbox, timeline, revision flow, bounded retry, cancellation and refresh.
-- [ ] 1.3 After 1.2, [movement](../separate-card-movement/tasks.md), [feedback](../human-agent-collaboration/tasks.md) and [interruption recovery](../recover-interrupted-execution/tasks.md), approve a plan and show the diff and checks without publishing. Rehearse a small reproducible bug from a clean checkout and document setup commands.
-- [ ] 1.4 Record commands, versions, limits and results for the [scenarios](specs/local-review/spec.md). Have another contributor reproduce them.
+- [ ] 1.1 Phase 0 — Connect one card and two fixed columns to the [local app](../bootstrap-local-stack/tasks.md). Run the [fake](../run-offline-agent/tasks.md) and [thread](../human-agent-collaboration/tasks.md) together.
+- [ ] 1.2 Phase 0 exit — Demonstrate plan, question, answer, explicit approval and simulated patch. Record the browser walkthrough and an offline test. No live dependencies.
+- [ ] 1.3 v0.1 — Bind one trusted repository. Add keyboard and drag controls, column and agent editors, saved routes and [command previews](../separate-card-movement/tasks.md).
+- [ ] 1.4 Connect persisted reviews, [risk rules](../classify-risk/tasks.md), inbox, feedback, retry and cancellation. Verify [result reuse](../reuse-stage-results/tasks.md).
+- [ ] 1.5 After [recovery](../recover-interrupted-execution/tasks.md) and isolation pass, run one real local patch. Record [scenario evidence](specs/local-review/spec.md) from a clean checkout without publishing.

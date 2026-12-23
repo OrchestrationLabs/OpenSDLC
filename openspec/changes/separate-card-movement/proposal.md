@@ -8,7 +8,7 @@ Looking back at a plan should never spend tokens or silently repeat an edit.
 
 ## What Changes
 
-Separate position from progress. Show both on the card. Reuse valid work and offer explicit actions for revisions and reruns. Configurable entry policies come later.
+Project the current stage onto the board. A drag can offer a command. Only confirmation can submit it. [Result reuse](../reuse-stage-results/proposal.md) applies independently.
 
 ## Capabilities
 
