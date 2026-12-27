@@ -5,7 +5,7 @@
 Allow two developer-days after Phase 0. The trial answers one question: can one generic saga run operator-defined columns and survive the six failures?
 
 - [ ] 1.1 Run a route in one generic Wolverine saga at runtime from operator-defined columns. Change the order and destinations without recompiling. Keep Wolverine types out of `Domain`.
-- [ ] 1.2 Pass the six [failure gates](specs/approval-recovery/spec.md) with fakes: kill the host mid-step, silence an agent, send a message that always fails, complete two assignments together, deliver a stale reply and restart with a timeout pending.
+- [ ] 1.2 Pass the six [failure gates](specs/approval-recovery/spec.md) with fakes: kill the host mid-step, silence an agent, send a message that always fails, complete two assignments together, deliver a stale reply and restart with a timeout pending. Give each fault its own named fake. For the kill and the restart, start a fresh host on the same PostgreSQL database.
 - [ ] 1.3 If a gate fails or time expires first, record a failed trial and repeat 1.1 and 1.2 with Temporal. Stop if both fail. Never grow the saga into a general engine.
 - [ ] 1.4 Record candidate versions, steps, pass/fail evidence per gate and the selected runtime in [ADR 0002](../../../docs/adr/0002-workflow-orchestration.md). After independent reproduction mark the decision Accepted or Rejected.
 
