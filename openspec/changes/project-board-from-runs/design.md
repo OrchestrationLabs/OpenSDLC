@@ -27,7 +27,7 @@ Show exactly one label. Before start use **Idle**. After start use the latest ru
 | --- | --- |
 | Stop requested | Cancelling |
 | Pause requested | Pausing |
-| Suspended, timed out, stuck or awaiting reconciliation | Paused |
+| Suspended, timed out, stuck, undeliverable or awaiting reconciliation | Paused |
 | Question or Manual result due | Needs input |
 | Exit approval due | Needs approval |
 | Waiting for dispatch | Queued |

@@ -17,7 +17,7 @@
 **Proposed · v0.1** — [Try Wolverine](adr/0002-workflow-orchestration.md) with one generic run saga. Wolverine is not a workflow engine, so OpenSDLC owns the routing rules. Evaluate Temporal only if a gate fails. Discard the hard-coded Phase 0 script.
 
 1. OpenSDLC validates commands, checks [policy](adr/0011-risk-classification.md) and stores approvals.
-2. The run saga executes the pinned route and owns progress, waits and cancellation. Every wait except an open human gate schedules a timeout.
+2. The run saga executes the pinned route and owns progress, waits and cancellation. Every wait schedules a timeout unless it is an open human wait.
 3. Run events feed a read-only [board projection](adr/0007-board-projection.md). [SSE](../openspec/changes/review-local-change/design.md#api-and-events) delivers board summaries and the open stage thread.
 4. Reassess the actual patch against [checks and evidence](adr/0013-checks-and-artifacts.md) before handoff.
 
@@ -33,11 +33,11 @@
 | A message kept failing | Stop retrying at the configured limit. Pause the run and keep the message for replay. |
 | A reply arrived for an old attempt | Ignore it and record why. |
 
-Every unfinished run has a message in flight, a scheduled timeout or an open human gate. A run with none of the three is stuck. v0.1 [checks this on a schedule](../openspec/changes/recover-interrupted-execution/tasks.md#stuck-runs) and pauses stuck runs.
+Every unfinished run has a message in flight, a scheduled timeout or an open human wait. A human wait is a pending approval, a required question, a Manual result or a pause awaiting Resume. A run with none of the three is stuck. v0.1 [checks this on a schedule](../openspec/changes/recover-interrupted-execution/tasks.md#stuck-runs) and pauses stuck runs.
 
 The proposed v0.2 [Supervisor](adr/0010-supervisor-authority.md) is a deterministic watchdog. It applies the same rule and can propose a pause.
 
-OpenSDLC stores [stage conversations](../openspec/changes/human-agent-collaboration/design.md). Wolverine's [inbox and outbox](adr/0008-background-dispatch.md) commit each command with its state change. [Actor frameworks](adr/0009-defer-actors.md) were declined.
+OpenSDLC stores [stage conversations](../openspec/changes/human-agent-collaboration/design.md). Wolverine's [inbox and outbox](adr/0008-background-dispatch.md) commit each command with its state change. [Actor frameworks](adr/0009-defer-actors.md) are deferred.
 
 [Approval tests](../openspec/changes/resume-approved-run/specs/approval-recovery/spec.md) · [Interrupted edits](../openspec/changes/recover-interrupted-execution/specs/dispatch-recovery/spec.md)
 
@@ -58,7 +58,7 @@ Modules/<Module>/
 ```
 
 - Only `Contracts` is public. Mark the rest `internal` so the compiler enforces the boundary.
-- A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. `Integrations` implements them.
+- A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them.
 - Add layers only where rules need protecting. Governance, Execution and Workflows use all four. Boards is a projection and Projects is mostly data.
 - In the UI, use `features/<name>/{api,components,hooks,pages}` beside `shared/` and `app/`.
 

@@ -40,7 +40,7 @@ The host SHALL persist accepted state and pending work atomically and reject sta
 
 ### Requirement: Detect stuck runs
 
-The host SHALL pause an unfinished run that has no message in flight, no scheduled timeout and no open human gate.
+The host SHALL pause an unfinished run that has no message in flight, no scheduled timeout and no open human wait.
 
 #### Scenario: Nothing pending
 
@@ -49,5 +49,5 @@ The host SHALL pause an unfinished run that has no message in flight, no schedul
 
 #### Scenario: Waiting for a person
 
-- **WHEN** the scheduled check finds a run at an open human gate
+- **WHEN** the scheduled check finds a run waiting for an approval, an answer, a Manual result or Resume
 - **THEN** the run is left unchanged

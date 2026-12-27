@@ -33,6 +33,8 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 
 - Keep a method to 20 lines and one job. Pass at most four parameters. Beyond that, use a parameter object or a builder. Enforce both limits in the build.
 - Split a class that needs more than seven dependencies.
+- Follow SOLID, YAGNI and DRY. Build only what the current task needs. Extract shared code on its third use. Prefer duplication to coupling two modules.
+- Use a pattern such as builder, strategy or adapter only when it removes a real problem. Every port implementation is already an adapter.
 - Put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
 - Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
@@ -52,7 +54,7 @@ This repository starts with documentation. No application build or test commands
 | Documentation | Check links, anchors, reachability, diagrams, examples and milestone claims |
 | Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs |
 | Module boundary or port | Architecture tests for module references, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
-| Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery or cancellation as applicable |
+| Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
 | UI | Type check, relevant component tests and a keyboard-accessible walkthrough including a rejected action |
 

@@ -62,6 +62,8 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 - **Run** — One execution of the card's saved workflow.
 - **Stage run** — One visit to a stage within a workflow run.
 - **Attempt** — One try at an assignment in that stage run.
+- **Run saga** — The one handler in Execution that routes every run.
+- **Human wait** — A pending approval, required question, Manual result or pause.
 - **Lead** — Proposes workers inside a stage. **Supervisor** — A deterministic watchdog across stages in v0.2.
 
 ## Before changing code

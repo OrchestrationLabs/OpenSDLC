@@ -20,6 +20,7 @@
 
 ## Stuck runs
 
-- Every wait except an open human gate schedules a timeout.
-- An unfinished run has a message in flight, a scheduled timeout or an open human gate. A scheduled check pauses any run with none of the three and shows the reason.
+- A human wait is a pending approval, a required question, a Manual result or a pause awaiting Resume.
+- Every wait schedules a timeout unless it is an open human wait. A human wait may add a timeout, which grants nothing.
+- An unfinished run has a message in flight, a scheduled timeout or an open human wait. A scheduled check pauses any run with none of the three and shows the reason. Run the check as a durable scheduled message, not a second scheduler.
 - The v0.2 [Supervisor](../supervise-runs/design.md) applies the same rule across runs.

@@ -6,17 +6,30 @@
 
 **Proposed · First demo.** Build the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/changes/run-offline-agent/tasks.md). Show one card in two columns, Planning and Implementation.
 
+**Order** — Build the [API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Add [local startup and CI](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup). Once the API exists, add the fake agent and the stage thread. Finish with the walkthrough.
+
 **Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. [Run this walkthrough first](../openspec/changes/review-local-change/tasks.md). Discard the hard-coded two-stage script after the demo. No workflow runtime, OpenCode or sandbox.
 
 ## v0.1
 
-**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review.
+**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review. The run saga trial has [two developer-days](../openspec/changes/resume-approved-run/tasks.md#trial).
 
 | Experiment | Decision |
 | --- | --- |
 | [OpenCode capabilities](../openspec/changes/integrate-opencode-runtime/tasks.md) | [ADR 0004](adr/0004-provider-agnostic-agent-runtime.md) |
 | [Wolverine run saga, Temporal if needed](../openspec/changes/resume-approved-run/tasks.md) | [ADR 0002](adr/0002-workflow-orchestration.md) |
 | [OpenShell isolation](../openspec/changes/isolate-agent-workspaces/tasks.md) | [ADR 0006](adr/0006-workspace-isolation.md) |
+
+**Order** — Each step lists changes, not tasks.
+
+1. Run the three experiments in parallel with [operator authentication](../openspec/changes/authenticate-local-operator/tasks.md).
+2. After isolation passes, add [checks and artifacts](../openspec/changes/define-checks-and-artifacts/tasks.md) and the [OpenCode adapter](../openspec/changes/integrate-opencode-runtime/tasks.md).
+3. After the run saga passes, add [board projection](../openspec/changes/project-board-from-runs/tasks.md) and [result reuse](../openspec/changes/reuse-stage-results/tasks.md).
+4. After checks and authentication, add [risk rules](../openspec/changes/classify-risk/tasks.md).
+5. After waits and OpenCode pass, add [interrupted-work recovery](../openspec/changes/recover-interrupted-execution/tasks.md).
+6. Close with the [local review](../openspec/changes/review-local-change/tasks.md) and its v0.1 thread controls.
+
+If an experiment is rejected, revise its ADR before starting dependent work.
 
 **Exit** — One authenticated local operator downloads a tested patch and its base commit with [risk checks](../openspec/changes/classify-risk/design.md) and [safe recovery](../openspec/changes/recover-interrupted-execution/tasks.md). No remote publishing.
 

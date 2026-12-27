@@ -13,5 +13,5 @@ Requires [verified waits](../resume-approved-run/tasks.md) and [OpenCode](../int
 
 ## Stuck runs
 
-- [ ] 3.1 Schedule a timeout for every wait except an open human gate. Pause the run when it fires.
-- [ ] 3.2 Check on a schedule that each unfinished run has a message in flight, a scheduled timeout or an open human gate. Pause any run with none and show the reason. Verify a healthy wait is left alone.
+- [ ] 3.1 Schedule a timeout for every wait that is not an [open human wait](design.md#stuck-runs). Pause the run when it fires.
+- [ ] 3.2 Check on a schedule that each unfinished run has a message in flight, a scheduled timeout or an open human wait. Pause any run with none and show the reason. Verify a healthy wait, an open question and an already paused run are left alone.
