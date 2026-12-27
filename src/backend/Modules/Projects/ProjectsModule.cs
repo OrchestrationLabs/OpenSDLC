@@ -1,22 +1,22 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using OpenSDLC.Modules.Projects.Application;
+using OpenSDLC.Modules.Projects.Contracts;
 using OpenSDLC.Modules.Projects.Infrastructure;
 
-namespace OpenSDLC.Modules.Projects.Contracts;
+namespace OpenSDLC.Modules.Projects;
 
-/// <summary>Registers the Projects module in the host.</summary>
+/// <summary>Registers the Projects module in the host. Only the host uses it.</summary>
 public static class ProjectsModule
 {
-    /// <summary>The longest project name the module stores.</summary>
-    public const int MaxNameLength = Domain.ProjectName.MaxLength;
-
     /// <summary>Adds the module. The connection string is read when the database is first used.</summary>
     public static IServiceCollection AddProjectsModule(
         this IServiceCollection services,
         Func<IServiceProvider, string?> connectionString)
     {
         services.AddDbContext<ProjectsDbContext>(
-            (provider, options) => ProjectsDatabase.Configure(options, connectionString(provider)));
+            (provider, options) => ProjectsDbOptions.Configure(options, connectionString(provider)));
+        services.AddScoped<IProjectStore, ProjectStore>();
         services.AddScoped<IProjectsApi, ProjectsApi>();
         return services;
     }

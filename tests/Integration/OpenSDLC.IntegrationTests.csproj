@@ -17,7 +17,7 @@
 
   <!-- The committed snapshot of every HTTP contract. The test reads the copy beside the test assembly. -->
   <ItemGroup>
-    <None Update="Api/Contracts/http-contracts.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Api/http-contracts.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

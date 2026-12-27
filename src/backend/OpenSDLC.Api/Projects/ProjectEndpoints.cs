@@ -8,9 +8,6 @@ public static class ProjectEndpoints
 {
     public const string Path = "/projects";
 
-    /// <summary>The connection string the host reads. Aspire names the database the same.</summary>
-    public const string ConnectionName = "opensdlc";
-
     public const string NameField = "name";
 
     internal static IEndpointRouteBuilder MapProjects(this IEndpointRouteBuilder endpoints)
@@ -23,11 +20,11 @@ public static class ProjectEndpoints
     private static async Task<Results<Created<ProjectResponse>, ValidationProblem>> AddAsync(
         AddProjectRequest request, IProjectsApi projects, CancellationToken cancellation)
     {
-        var project = await projects.AddAsync(request.Name, cancellation);
+        var result = await projects.AddAsync(request.Name, cancellation);
 
-        return project is null
-            ? TypedResults.ValidationProblem(NameProblem())
-            : TypedResults.Created($"{Path}/{project.Id.Value}", Describe(project));
+        return result.Project is { } project
+            ? TypedResults.Created($"{Path}/{project.Id.Value}", Describe(project))
+            : TypedResults.ValidationProblem(Problem(result.Refusal));
     }
 
     private static async Task<Results<Ok<ProjectResponse>, NotFound>> FindAsync(
@@ -40,8 +37,12 @@ public static class ProjectEndpoints
 
     private static ProjectResponse Describe(ProjectDetails project) => new(project.Id.Value, project.Name);
 
-    private static Dictionary<string, string[]> NameProblem() => new(StringComparer.Ordinal)
+    private static Dictionary<string, string[]> Problem(AddProjectRefusal? refusal) => refusal switch
     {
-        [NameField] = [$"Give the project a name of 1 to {ProjectsModule.MaxNameLength} characters."],
+        AddProjectRefusal.NameNotAllowed => new(StringComparer.Ordinal)
+        {
+            [NameField] = [$"Give the project a name of 1 to {ProjectLimits.MaxNameLength} characters."],
+        },
+        _ => throw new InvalidOperationException($"No message for the refusal '{refusal}'."),
     };
 }

@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 namespace OpenSDLC.IntegrationTests.Support;
 
 /// <summary>Writes every HTTP contract of the host as text: method, route, body, and each status with its shape.</summary>
-internal static class HttpContracts
+internal static class HttpContractDescriber
 {
     private const string OwnNamespace = "OpenSDLC";
 

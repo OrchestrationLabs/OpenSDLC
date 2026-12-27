@@ -1,7 +1,10 @@
 using OpenSDLC.ArchitectureTests.Support;
 using OpenSDLC.ArchitectureTests.Support.Fixtures;
+using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner;
 using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner.Domain;
 using OpenSDLC.ArchitectureTests.Support.Fixtures.Trespasser.Application;
+using OpenSDLC.ArchitectureTests.Support.Fixtures.Trespasser.Contracts;
+using OpenSDLC.ArchitectureTests.Support.Fixtures.Trespasser.Domain;
 using Stray;
 
 namespace OpenSDLC.ArchitectureTests.Modules;
@@ -15,12 +18,15 @@ public sealed class ModuleBoundaryTests
     [Fact]
     public void AReferencePastAnotherModulesContractsIsReported() =>
         Assert.Equal(
-            [$"{typeof(UsesOwnerRule).FullName} -> {typeof(OwnerRule).FullName}"],
+            [
+                $"{typeof(UsesOwnerModule).FullName} -> {typeof(OwnerModule).FullName}",
+                $"{typeof(UsesOwnerRule).FullName} -> {typeof(OwnerRule).FullName}",
+            ],
             FixtureModules.Rules().ReferencesPastContracts());
 
     [Fact]
-    public void OnlyTheContractsOfAModuleArePublic() =>
-        Violations.AssertNone(ProductionModules.Rules().PublicTypesOutsideContracts());
+    public void OnlyTheContractsAndTheRegistrationClassOfAModuleArePublic() =>
+        Violations.AssertNone(ProductionModules.Rules().UnexpectedPublicTypes());
 
     [Fact]
     public void EveryTypeOfAModuleSitsUnderTheNamespaceOfItsAssembly() =>
@@ -31,6 +37,18 @@ public sealed class ModuleBoundaryTests
         Assert.Equal([$"{typeof(Leak).FullName}"], FixtureModules.StrayModuleRules().TypesOutsideModuleNamespace());
 
     [Fact]
-    public void APublicTypeOutsideTheContractsIsReported() =>
-        Assert.Equal([$"{typeof(PublicRule).FullName}"], FixtureModules.Rules().PublicTypesOutsideContracts());
+    public void APublicTypeThatIsNeitherAContractNorTheRegistrationClassIsReported() =>
+        Assert.Equal(
+            [$"{typeof(PublicRule).FullName}", $"{typeof(OwnerSetup).FullName}"],
+            FixtureModules.Rules().UnexpectedPublicTypes());
+
+    [Fact]
+    public void TheContractsOfAModuleUseOnlyContractsInsideTheModule() =>
+        Violations.AssertNone(ProductionModules.Rules().InnerReferencesInContracts());
+
+    [Fact]
+    public void AContractThatUsesTheDomainOfItsModuleIsReported() =>
+        Assert.Equal(
+            [$"{typeof(UsesOwnDomain).FullName} -> {typeof(UsesFramework).FullName}"],
+            FixtureModules.Rules().InnerReferencesInContracts());
 }

@@ -57,9 +57,9 @@ Modules/<Module>/
   Infrastructure/   persistence in the module's own schema
 ```
 
-- Only `Contracts` is public. Mark the rest `internal` so the compiler enforces the boundary.
+- Only `Contracts` is public to other modules. One registration class at the module root, `<Module>Module`, is public for the host alone. Mark the rest `internal` so the compiler enforces the boundary.
 - A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them.
-- Add layers only where rules need protecting. Governance, Execution and Workflows use all four. Boards is a projection and Projects is mostly data.
+- Add layers only where rules need protecting. Governance, Execution, Workflows and Projects use all four. Boards is a projection.
 - In the UI, use `features/<name>/{api,components,hooks,pages}` beside `shared/` and `app/`.
 
 ## Decisions

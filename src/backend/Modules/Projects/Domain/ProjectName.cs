@@ -1,9 +1,11 @@
+using OpenSDLC.Modules.Projects.Contracts;
+
 namespace OpenSDLC.Modules.Projects.Domain;
 
 /// <summary>A project name: trimmed, not empty and at most <see cref="MaxLength"/> characters.</summary>
 internal sealed record ProjectName
 {
-    public const int MaxLength = 200;
+    public const int MaxLength = ProjectLimits.MaxNameLength;
 
     private ProjectName(string value) => Value = value;
 

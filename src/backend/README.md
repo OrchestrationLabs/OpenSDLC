@@ -23,7 +23,7 @@ dotnet run --project src/backend/OpenSDLC.AppHost
 - Aspire generates the database password on the first run and keeps it under `.aspire/secrets/` in your user folder. Nothing secret is in the repository.
 - Data lives in a Docker volume and survives a restart. Remove the volume whose name ends in `postgres-data` to start empty.
 - Stop with Ctrl+C. That also removes the database container.
-- [`ResourceNames.cs`](OpenSDLC.AppHost/ResourceNames.cs) holds the names, paths and the UI port.
+- [`LocalStack.cs`](OpenSDLC.AppHost/LocalStack.cs) holds the names, paths and the UI port.
 
 ## Layout
 
@@ -36,9 +36,10 @@ src/backend/
   OpenSDLC.Api/               host: composes the modules and maps HTTP endpoints
   Modules/
     Projects/                 one project per module
+      ProjectsModule.cs       public: registers the module, for the host only
       Contracts/              public: the only types another module may use
       Domain/                 internal: entities and rules, no framework types
-      Application/            planned: one folder per use case
+      Application/            internal: use cases, and the ports they need
       Infrastructure/         internal: persistence in the module's own schema, with its migrations
     Boards/ Workflows/ Agents/ Execution/ Governance/ Artifacts/    planned
   Integrations/               planned: implements the ports that modules own
@@ -54,15 +55,16 @@ tests/
 References point one way:
 
 - The host references every module. Nothing references the host except tests.
-- A module uses another module only through its `Contracts`.
-- Inside a module, `Domain` uses only `Domain` and `Contracts`. `Application` coordinates. `Infrastructure` stores.
+- A module uses another module only through its `Contracts`. Only the host uses a module's registration class.
+- `Contracts` uses nothing else inside its module.
+- Inside a module, `Domain` uses only `Domain` and `Contracts`. `Application` coordinates and never uses `Infrastructure`. `Infrastructure` stores, and implements the ports `Application` declares.
 - A module owns the port for an external system it needs. `Integrations` implements the port, and no module references `Integrations`.
 
 Details:
 
 - `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
-- `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectsApi`, the module's entry point. It is not a repository: it takes and returns plain data, never the `Project` entity.
-- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/Contracts/http-contracts.txt) is a snapshot of every route, body, status and field. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules and needs nothing running. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
+- `Modules/<Module>/` holds one project per module. Only `Contracts` and the registration class at the module root, `<Module>Module.cs`, are public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectsApi`, the module's entry point. Its implementation in `Application` applies the name rule and saves through `IProjectStore`. A refused name comes back as a result that says why. It is not a repository: it takes and returns plain data, never the `Project` entity.
+- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/http-contracts.txt) is a snapshot of every route, body, status and field. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules and use cases with a fake store, and needs nothing running. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
@@ -86,10 +88,12 @@ dotnet ef migrations add <Name> --project src/backend/Modules/Projects --startup
 They live in `../../tests/Architecture/` and run with `dotnet test`. A broken rule fails the run and lists every offending type.
 
 - **Module boundary** — a module uses another module only through its `Contracts`.
-- **Public surface** — only the types under `Contracts` are public.
+- **Public surface** — only the types under `Contracts` and the registration class at the module root are public. Another module may not use that class.
+- **Contracts stand alone** — inside its module, `Contracts` uses only `Contracts`. The rule does not see a constant, because the compiler copies its value.
 - **Namespace** — every type of a module assembly sits under the namespace named after the assembly. The other rules find a module by namespace.
 - **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
 - **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
+- **Application direction** — inside its module, `Application` never uses `Infrastructure`.
 - **No hidden module** — the host references every project under `Modules/`, so the rules see it.
 - **Schema access** — every table a module maps is in the schema named after the module. The rule reads every table of each module's EF Core relational model, so split and join tables count. It does not see raw SQL.
 - **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
@@ -109,10 +113,12 @@ Not checked yet: the rule that no module references `Integrations`, which waits 
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
 | Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. The Aspire packages carry no brackets, because Aspire's own tooling rejects a range. |
 | A module uses another module only through its `Contracts` | `ModuleBoundaryTests` |
-| Only the `Contracts` of a module are public | `ModuleBoundaryTests` |
+| Only the `Contracts` and the registration class of a module are public | `ModuleBoundaryTests` |
+| Inside its module, `Contracts` uses only `Contracts` | `ModuleBoundaryTests` |
 | Every type of a module sits under the namespace named after its assembly | `ModuleBoundaryTests`. The other module rules find a module by namespace, so this one closes the gap. |
 | `Domain` uses no framework type, only `System` and module types | `DomainDependencyTests` |
 | Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
+| Inside its module, `Application` never uses `Infrastructure` | `ApplicationDependencyTests` |
 | The rules see every module | `ModuleDiscoveryTests` fails when the host does not reference a project under `Modules/` |
 | A module maps tables only in its own schema | `SchemaAccessTests` |
 

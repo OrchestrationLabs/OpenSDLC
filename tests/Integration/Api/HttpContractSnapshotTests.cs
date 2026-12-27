@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using OpenSDLC.IntegrationTests.Support;
 
-namespace OpenSDLC.IntegrationTests.Api.Contracts;
+namespace OpenSDLC.IntegrationTests.Api;
 
 /// <summary>
 /// Fails when an HTTP contract differs from the committed snapshot. Check the UI types for each
@@ -10,7 +10,7 @@ namespace OpenSDLC.IntegrationTests.Api.Contracts;
 /// </summary>
 public sealed class HttpContractSnapshotTests(ApiFixture api)
 {
-    private const string SnapshotFile = "Api/Contracts/http-contracts.txt";
+    private const string SnapshotFile = "Api/http-contracts.txt";
 
     private const string ActualFile = "http-contracts.actual.txt";
 
@@ -19,7 +19,7 @@ public sealed class HttpContractSnapshotTests(ApiFixture api)
     {
         var cancellation = TestContext.Current.CancellationToken;
         await using var host = api.StartApi();
-        var actual = HttpContracts.Describe(host.Services.GetRequiredService<EndpointDataSource>());
+        var actual = HttpContractDescriber.Describe(host.Services.GetRequiredService<EndpointDataSource>());
         var actualPath = Path.Combine(AppContext.BaseDirectory, ActualFile);
         await File.WriteAllTextAsync(actualPath, actual, cancellation);
 

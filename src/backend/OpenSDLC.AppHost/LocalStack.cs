@@ -1,7 +1,7 @@
 namespace OpenSDLC.AppHost;
 
 /// <summary>Names and paths the local stack is started with.</summary>
-internal static class ResourceNames
+internal static class LocalStack
 {
     public const string Postgres = "postgres";
 

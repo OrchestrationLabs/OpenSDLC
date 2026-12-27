@@ -2,18 +2,18 @@ using OpenSDLC.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var database = builder.AddPostgres(ResourceNames.Postgres)
+var database = builder.AddPostgres(LocalStack.Postgres)
     .WithDataVolume()
-    .AddDatabase(ResourceNames.Database);
+    .AddDatabase(LocalStack.Database);
 
-var api = builder.AddDotnetProject(ResourceNames.Api, ResourceNames.ApiProject)
+var api = builder.AddDotnetProject(LocalStack.Api, LocalStack.ApiProject)
     .WithReference(database)
     .WaitFor(database)
-    .WithHttpHealthCheck(ResourceNames.ApiHealthPath);
+    .WithHttpHealthCheck(LocalStack.ApiHealthPath);
 
-builder.AddViteApp(ResourceNames.Web, ResourceNames.WebFolder)
-    .WithEndpoint(ResourceNames.HttpEndpoint, endpoint => endpoint.Port = ResourceNames.WebPort)
-    .WithEnvironment(ResourceNames.WebApiTarget, api.GetEndpoint(ResourceNames.HttpEndpoint))
+builder.AddViteApp(LocalStack.Web, LocalStack.WebFolder)
+    .WithEndpoint(LocalStack.HttpEndpoint, endpoint => endpoint.Port = LocalStack.WebPort)
+    .WithEnvironment(LocalStack.WebApiTarget, api.GetEndpoint(LocalStack.HttpEndpoint))
     .WaitFor(api);
 
 await builder.Build().RunAsync();

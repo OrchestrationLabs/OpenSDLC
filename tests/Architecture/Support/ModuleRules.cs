@@ -18,8 +18,11 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
     /// <summary>A module may use another module only through its contracts.</summary>
     public IReadOnlyList<string> ReferencesPastContracts() => Describe(IsPastContracts);
 
-    /// <summary>Only the contracts of a module may be public.</summary>
-    public IReadOnlyList<string> PublicTypesOutsideContracts() => Names(IsPublicOutsideContracts);
+    /// <summary>Only the contracts and the registration class of a module may be public.</summary>
+    public IReadOnlyList<string> UnexpectedPublicTypes() => Names(IsUnexpectedPublic);
+
+    /// <summary>Inside its own module, the contracts may use only the contracts.</summary>
+    public IReadOnlyList<string> InnerReferencesInContracts() => Describe(IsInnerReferenceInContracts);
 
     /// <summary>
     /// Every type of a module assembly sits under the namespace named after the assembly.
@@ -32,6 +35,10 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
 
     /// <summary>Inside its own module, a domain may use only the domain and the contracts.</summary>
     public IReadOnlyList<string> OuterLayerReferencesInDomain() => Describe(IsOuterLayerReferenceInDomain);
+
+    /// <summary>Inside its own module, the application layer may not use the infrastructure.</summary>
+    public IReadOnlyList<string> InfrastructureReferencesInApplication() =>
+        Describe(IsInfrastructureReferenceInApplication);
 
     private IReadOnlyList<string> Names(Func<IType, bool> breaksRule) =>
         [.. architecture.Types.Where(breaksRule).Select(type => type.FullName).Order(StringComparer.Ordinal)];
@@ -56,10 +63,17 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
             && !IsInLayer(dependency.Target, target, ModuleLayers.Contracts);
     }
 
-    private bool IsPublicOutsideContracts(IType type) =>
+    private bool IsUnexpectedPublic(IType type) =>
         type.Visibility == Visibility.Public
         && ModuleOf(type) is { } module
-        && !IsInLayer(type, module, ModuleLayers.Contracts);
+        && !IsInLayer(type, module, ModuleLayers.Contracts)
+        && !IsRegistration(type, module);
+
+    private bool IsInnerReferenceInContracts(ITypeDependency dependency) =>
+        ModuleOf(dependency.Origin) is { } module
+        && IsInLayer(dependency.Origin, module, ModuleLayers.Contracts)
+        && module.Equals(ModuleOf(dependency.Target), StringComparison.Ordinal)
+        && !IsInLayer(dependency.Target, module, ModuleLayers.Contracts);
 
     private bool IsOutsideModuleNamespace(IType type) =>
         !type.IsCompilerGenerated
@@ -73,6 +87,11 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
         && !IsInLayer(dependency.Target, module, ModuleLayers.Domain)
         && !IsInLayer(dependency.Target, module, ModuleLayers.Contracts);
 
+    private bool IsInfrastructureReferenceInApplication(ITypeDependency dependency) =>
+        ModuleOf(dependency.Origin) is { } module
+        && IsInLayer(dependency.Origin, module, ModuleLayers.Application)
+        && IsInLayer(dependency.Target, module, ModuleLayers.Infrastructure);
+
     private bool IsFrameworkReferenceInDomain(ITypeDependency dependency) =>
         ModuleOf(dependency.Origin) is { } origin
         && IsInLayer(dependency.Origin, origin, ModuleLayers.Domain)
@@ -81,6 +100,13 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
 
     private string? ModuleOf(IType type) =>
         moduleRoots.FirstOrDefault(root => Namespaces.IsWithin(type.Namespace.FullName, root));
+
+    private static bool IsRegistration(IType type, string moduleRoot) =>
+        string.Equals(type.Namespace.FullName, moduleRoot, StringComparison.Ordinal)
+        && string.Equals(
+            type.Name,
+            moduleRoot[(moduleRoot.LastIndexOf('.') + 1)..] + ModuleLayers.RegistrationSuffix,
+            StringComparison.Ordinal);
 
     private static bool IsInLayer(IType type, string moduleRoot, string layer) =>
         Namespaces.IsWithin(type.Namespace.FullName, $"{moduleRoot}.{layer}");

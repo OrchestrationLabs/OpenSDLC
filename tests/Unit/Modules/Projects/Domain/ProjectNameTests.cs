@@ -27,6 +27,6 @@ public sealed class ProjectNameTests
         Assert.Equal(allowed, ProjectName.From(new string('n', length)) is not null);
 
     [Fact]
-    public void TheLongestLengthIsTheOneTheDatabaseColumnHas() =>
+    public void TheLongestLengthIsTwoHundredCharacters() =>
         Assert.Equal(LongestAllowed, ProjectName.MaxLength);
 }
