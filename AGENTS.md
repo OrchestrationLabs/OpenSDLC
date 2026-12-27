@@ -59,7 +59,7 @@ dotnet run --project src/backend/OpenSDLC.Api
 curl http://localhost:5000/health
 ```
 
-The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. For other projects, follow their checked-in toolchain and CI commands.
+The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. Run the UI commands from `src/frontend` as its [README](src/frontend/README.md) lists them. For other projects, follow their checked-in toolchain and CI commands.
 
 | Change | Required evidence |
 |---|---|
