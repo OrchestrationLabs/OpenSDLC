@@ -5,7 +5,7 @@
 Read the relevant record before changing a design. A proposed decision still needs testing.
 
 - [0001 · One .NET application](0001-modular-monolith.md) — Proposed
-- [0002 · Choose the workflow engine](0002-workflow-orchestration.md) — Proposed
+- [0002 · Choose the workflow runtime](0002-workflow-orchestration.md) — Proposed
 - [0003 · OpenCode sessions](0003-opencode-integration.md) — Proposed
 - [0004 · Switching agent runtimes](0004-provider-agnostic-agent-runtime.md) — Proposed
 - [0005 · Human approval](0005-human-in-the-loop.md) — Proposed
@@ -17,11 +17,12 @@ Read the relevant record before changing a design. A proposed decision still nee
 - [0011 · Classify risk outside the model](0011-risk-classification.md) — Proposed
 - [0012 · Use one authenticated local operator](0012-local-operator.md) — Proposed
 - [0013 · Pin checks and evidence](0013-checks-and-artifacts.md) — Proposed
+- [0014 · Structure modules and ports](0014-module-structure.md) — Proposed
 
 ## When to add an ADR
 
 - Add a record for a new architectural choice, such as a new runtime, storage model, permission boundary or recovery guarantee. Routine fixes need none.
 - Refine an existing proposal in place. To replace an accepted decision, add a new record, link both ways and mark the old one superseded once the replacement is accepted.
-- Use the next unused number and a short name, such as `0014-topic.md`. Start as **Proposed**. Summarize the choice, alternatives, consequences and a test in three bullets.
+- Use the next unused number and a short name, such as `0015-topic.md`. Start as **Proposed**. Summarize the choice, alternatives, consequences and a test in three bullets.
 - Link the record here and from the affected guide. Reference it in the PR.
 - Before accepting or rejecting, record the author, reviewer, versions, reproduction steps, evidence and outcome. Have another contributor reproduce the result before acceptance.

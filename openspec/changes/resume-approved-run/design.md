@@ -6,9 +6,19 @@ Test [workflow recovery](../../../docs/adr/0002-workflow-orchestration.md) and [
 
 ## Decisions
 
-- Build the route from validated columns at runtime. The engine owns progress, waits and cancellation. OpenSDLC stores policy decisions and projects ordered engine events. Rebuild the board from those events without dispatching work.
-- Persist the engine wait before exposing a question or approval. Claim a matching review once by wait ID and revision. Record the decision and delivery intent atomically.
-- Deliver after commit using [engine-specific dispatch](../recover-interrupted-execution/design.md#dispatch). On redelivery the engine consumes each wait key once. Reconcile missing acknowledgements against engine history. Never advance on a projection write.
+- Build the route from validated columns at runtime. The run saga owns progress, waits and cancellation. OpenSDLC stores policy decisions and projects ordered run events. Rebuild the board from those events without dispatching work.
+- Persist the wait before exposing a question or approval. Claim a matching review once by wait ID and revision. Record the decision and delivery intent atomically.
+- Deliver after commit using [durable dispatch](../recover-interrupted-execution/design.md#dispatch). On redelivery the saga consumes each wait key once. Reconcile missing acknowledgements against the run's events. Never advance on a projection write.
+
+## Run saga
+
+- One saga class serves every workflow. It reads the pinned version and holds the current stage, attempt IDs and pending assignments. Add no saga class per workflow, no workflow language and no replay.
+- Every wait except an open human gate schedules a timeout message.
+- Every command, reply and timeout carries the stage attempt ID. Ignore a message whose attempt ID is not current and record why.
+- Handle a message for a finished run without throwing.
+- Retry on a saga concurrency conflict. Switch to ordered processing per run only if the trial shows repeated conflicts.
+- Set retry policies per exception type. Turn on fault events so a dead-lettered message pauses its run with the reason shown.
+- Store run events with Marten or with EF Core saga storage and an events table. The [trial](tasks.md) decides which.
 
 ## Risks
 
@@ -17,7 +27,7 @@ A fake cannot prove that a remote edit ran only once. Test [OpenCode recovery](.
 ## Workflow versions and approval
 
 - Check profiles, inputs, outputs, checks and destinations before publishing. Reject missing or ambiguous choices.
-- Start with linear routes in the selected engine. Later validate group boundaries, reachable steps, matching splits and joins, conditions and bounded loops.
+- Start with linear routes in the run saga. Later validate group boundaries, reachable steps, matching splits and joins, conditions and bounded loops.
 - New runs use the latest publication. Preserve column IDs, routes, steps, profile and template versions, rules and limits for active runs. Drafts have no effect.
 - Apply stricter permissions on resume. Block missing inputs. A revised plan invalidates affected results.
 - Save the wait before showing **Approve**. Match the reviewer, action, run, attempt, base commit, evidence hashes and policy revision.

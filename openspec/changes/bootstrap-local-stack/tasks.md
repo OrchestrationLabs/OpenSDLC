@@ -4,7 +4,7 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 ## API
 
-- [ ] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary.
+- [ ] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary with an [architecture test](../../../docs/adr/0014-module-structure.md) and a deliberate violation. Enforce the [code rules](../../../AGENTS.md#code-rules) in the build.
 - [ ] 1.2 Document and verify build, test and health check commands from a clean checkout.
 
 ## UI

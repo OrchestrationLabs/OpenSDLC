@@ -6,7 +6,7 @@
 
 **Proposed · First demo.** Build the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/changes/run-offline-agent/tasks.md). Show one card in two columns, Planning and Implementation.
 
-**Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. [Run this walkthrough first](../openspec/changes/review-local-change/tasks.md). Discard the hard-coded two-stage script after the demo. No engine, OpenCode or sandbox.
+**Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. [Run this walkthrough first](../openspec/changes/review-local-change/tasks.md). Discard the hard-coded two-stage script after the demo. No workflow runtime, OpenCode or sandbox.
 
 ## v0.1
 
@@ -15,7 +15,7 @@
 | Experiment | Decision |
 | --- | --- |
 | [OpenCode capabilities](../openspec/changes/integrate-opencode-runtime/tasks.md) | [ADR 0004](adr/0004-provider-agnostic-agent-runtime.md) |
-| [Elsa first, Temporal if needed](../openspec/changes/resume-approved-run/tasks.md) | [ADR 0002](adr/0002-workflow-orchestration.md) |
+| [Wolverine run saga, Temporal if needed](../openspec/changes/resume-approved-run/tasks.md) | [ADR 0002](adr/0002-workflow-orchestration.md) |
 | [OpenShell isolation](../openspec/changes/isolate-agent-workspaces/tasks.md) | [ADR 0006](adr/0006-workspace-isolation.md) |
 
 **Exit** — One authenticated local operator downloads a tested patch and its base commit with [risk checks](../openspec/changes/classify-risk/design.md) and [safe recovery](../openspec/changes/recover-interrupted-execution/tasks.md). No remote publishing.

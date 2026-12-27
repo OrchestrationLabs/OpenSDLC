@@ -30,8 +30,8 @@
 - Check project access on connect and each delivery. Close on revocation. Keep writes on authenticated POST endpoints. Never put credentials in the event URL.
 - Send only complete agent messages. Buffer chunks in bounded memory until message end, then redact across chunk boundaries before logging, persistence or delivery. Drop oversized, incomplete or unsafe text and emit a safe placeholder.
 - Save each event’s ID, run, sequence, time, actor, correlation ID and typed payload before notifying clients. Ignore duplicates and fetch missed events without repeating work.
-- Save outgoing commands before sending. The engine owns waits. Execution tracks external operations. Reuse the same operation key for delivery retries of a run, stage, assignment and attempt. A deliberate revision starts a new attempt.
-- Save the session ID promptly. If a worker disappears, expire its lease, block further writes and inspect the original work before retrying.
+- Save outgoing commands before sending. The run saga owns waits. Execution tracks external operations. Reuse the same operation key for delivery retries of a run, stage, assignment and attempt. A deliberate revision starts a new attempt.
+- Save the session ID promptly. If a worker disappears, let its wait time out, block further writes and inspect the original work before retrying.
 - On cancellation, stop scheduling, request a stop and ignore late success. Quarantine uncertain workspaces.
 - Pause at quota limits until explicit resumption. Never switch silently to paid usage. If protected files change, keep the patch and reassess risk before integration.
 

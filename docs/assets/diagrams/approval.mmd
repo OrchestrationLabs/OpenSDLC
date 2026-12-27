@@ -1,7 +1,7 @@
 sequenceDiagram
     actor User
     participant API as OpenSDLC
-    participant Engine as Engine
+    participant Engine as Run saga
     participant Agent as Adapter
     User->>API: Start card
     API->>Engine: Start pinned route
