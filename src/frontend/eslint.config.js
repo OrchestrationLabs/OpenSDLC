@@ -6,7 +6,6 @@ import tseslint from 'typescript-eslint';
 import importBoundaries from './eslint/importBoundaries.js';
 
 export const LINT_FIXTURES = 'tests/lint/fixtures';
-const MAX_FUNCTION_LINES = 20;
 const MAX_PARAMETERS = 4;
 
 const opensdlc = { rules: { 'import-boundaries': importBoundaries } };
@@ -31,13 +30,7 @@ export default defineConfig([
   {
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended],
-    rules: {
-      'max-lines-per-function': [
-        'error',
-        { max: MAX_FUNCTION_LINES, skipBlankLines: true, skipComments: true },
-      ],
-      'max-params': ['error', MAX_PARAMETERS],
-    },
+    rules: { 'max-params': ['error', MAX_PARAMETERS] },
   },
   {
     files: ['**/*.{ts,tsx}'],

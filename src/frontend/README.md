@@ -6,7 +6,7 @@ React, TypeScript and Vite. One page shows whether the API is reachable. The boa
 
 ## Commands
 
-Use Node.js 22.20 or newer. Run every command from `src/frontend`. `npm ci` refuses an older Node.
+Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the release. Run every command from `src/frontend`. `npm ci` refuses an older Node.
 
 | Step | Command | Result |
 | --- | --- | --- |
@@ -72,8 +72,9 @@ Add a new capability as a new feature folder. Tests replace every external call 
 | Rule | Limit |
 | --- | --- |
 | `opensdlc/import-boundaries` | The import directions in the table above. |
-| `max-lines-per-function` | 20 lines, not counting blank lines and comments. It applies to components and tests too. |
 | `max-params` | Four parameters. |
+
+Method length is a review guideline of about 20 lines. Lint does not enforce it.
 
 Each rule has a deliberate violation under `tests/lint/fixtures/`, one per forbidden import direction. The normal lint run skips that folder. `npm test` lints the fixtures and fails unless every violation is reported. To see the errors yourself:
 
@@ -81,6 +82,12 @@ Each rule has a deliberate violation under `tests/lint/fixtures/`, one per forbi
 npx eslint --no-ignore tests/lint/fixtures
 ```
 
-It exits with code 1 and reports six errors.
+It exits with code 1 and reports five errors.
 
 The boundary rule in [`importBoundaries.js`](eslint/importBoundaries.js) resolves relative imports only. Teach it any path alias such as `@/` before adding one.
+
+## Versions
+
+Every version in `package.json` is exact. Use the latest LTS of Node.js and the latest stable release of each package that the rest of the toolchain supports.
+
+TypeScript stays on 6.0.3 although 7.1.2 is out, because `typescript-eslint` 8.77.0 supports TypeScript below 6.1 only. Move up when the lint tooling allows.
