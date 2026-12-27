@@ -16,8 +16,8 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 After API and UI, work on startup and CI in parallel.
 
-- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets.
-- [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again.
+- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets. Point the [UI proxy](../../../src/frontend/README.md#configuration) at the API and delete the UI's development stub default.
+- [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again. Stop and start the API and confirm the UI shows the outage and the recovery.
 
 ## CI
 

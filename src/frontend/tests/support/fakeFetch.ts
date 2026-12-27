@@ -21,3 +21,18 @@ export function fetchHanging() {
     });
   });
 }
+
+/** A fetch that answers the headers at once, then stalls the body until its signal aborts. */
+export function fetchStallingBody(status: number) {
+  return vi.fn<typeof fetch>((_input, init) => {
+    const signal = init?.signal;
+    const body = new ReadableStream({
+      start(controller) {
+        signal?.addEventListener('abort', () => {
+          controller.error(signal.reason);
+        });
+      },
+    });
+    return Promise.resolve(new Response(body, { status }));
+  });
+}

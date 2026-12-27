@@ -1,14 +1,30 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import reactHooks from 'eslint-plugin-react-hooks';
+import path from 'node:path';
 import tseslint from 'typescript-eslint';
-import featureBoundaries from './eslint/featureBoundaries.js';
+import importBoundaries from './eslint/importBoundaries.js';
 
 export const LINT_FIXTURES = 'tests/lint/fixtures';
 const MAX_FUNCTION_LINES = 20;
 const MAX_PARAMETERS = 4;
 
-const opensdlc = { rules: { 'feature-boundaries': featureBoundaries } };
+const opensdlc = { rules: { 'import-boundaries': importBoundaries } };
+
+/**
+ * Applies the import boundaries to one source root, given relative to this file.
+ * @param {string} root
+ * @returns {import('eslint').Linter.Config}
+ */
+function withImportBoundaries(root) {
+  return {
+    files: [`${root}/**`],
+    plugins: { opensdlc },
+    rules: {
+      'opensdlc/import-boundaries': ['error', { root: path.join(import.meta.dirname, root) }],
+    },
+  };
+}
 
 export default defineConfig([
   globalIgnores(['dist', 'coverage', `${LINT_FIXTURES}/**`]),
@@ -34,9 +50,6 @@ export default defineConfig([
     files: ['src/**/*.{ts,tsx}'],
     extends: [reactHooks.configs.flat.recommended],
   },
-  {
-    files: ['src/features/**', `${LINT_FIXTURES}/feature-boundary/features/**`],
-    plugins: { opensdlc },
-    rules: { 'opensdlc/feature-boundaries': 'error' },
-  },
+  withImportBoundaries('src'),
+  withImportBoundaries(`${LINT_FIXTURES}/import-boundaries`),
 ]);

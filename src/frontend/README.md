@@ -44,35 +44,43 @@ The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healt
 - The result sits in a `role="status"` region, so a screen reader announces each change.
 - Press Tab to reach the button, then Enter or Space. It stays in place and keeps focus through a retry. It reads **Retry** when unavailable and **Check again** otherwise.
 - The page checks on load and on each button press. It does not poll.
-- A check gives up after five seconds.
+- A check gives up after five seconds, also when the answer has started but not finished.
 
 ## Layout
 
 ```text
 src/
-  app/                  composition root, may import anything
+  app/                  composition root
   features/<name>/      api, components, hooks, pages
   shared/               code with no feature knowledge
 tests/                  mirrors src, plus support/ and lint/
 eslint/                 the project's own lint rule
 ```
 
-Other code uses a feature through its `api/` folder. Tests replace every external call with a fake from `tests/support/` or with the stub client. Files named `*.test.tsx` run in jsdom. Files named `*.test.ts` run in Node.
+Imports point one way, and lint enforces it.
+
+| Layer | May import |
+| --- | --- |
+| `app/` | Anything. It wires features together. |
+| `features/<name>/` | Its own folders, `shared/` and another feature's `api/`. |
+| `shared/` | Only `shared/`. |
+
+Add a new capability as a new feature folder. Tests replace every external call with a fake from `tests/support/` or with the stub client. Files named `*.test.tsx` run in jsdom. Files named `*.test.ts` run in Node.
 
 ## Lint rules
 
 | Rule | Limit |
 | --- | --- |
-| `opensdlc/feature-boundaries` | A file under `features/<name>/` imports only from its own feature, from `shared/` and from another feature's `api/`. |
+| `opensdlc/import-boundaries` | The import directions in the table above. |
 | `max-lines-per-function` | 20 lines, not counting blank lines and comments. It applies to components and tests too. |
 | `max-params` | Four parameters. |
 
-Each rule has a deliberate violation under `tests/lint/fixtures/`. The normal lint run skips that folder. `npm test` lints the fixtures and fails unless every violation is reported. To see the errors yourself:
+Each rule has a deliberate violation under `tests/lint/fixtures/`, one per forbidden import direction. The normal lint run skips that folder. `npm test` lints the fixtures and fails unless every violation is reported. To see the errors yourself:
 
 ```sh
 npx eslint --no-ignore tests/lint/fixtures
 ```
 
-It exits with code 1 and reports four errors.
+It exits with code 1 and reports six errors.
 
-The boundary rule in [`featureBoundaries.js`](eslint/featureBoundaries.js) resolves relative imports only. Teach it any path alias such as `@/` before adding one.
+The boundary rule in [`importBoundaries.js`](eslint/importBoundaries.js) resolves relative imports only. Teach it any path alias such as `@/` before adding one.

@@ -7,7 +7,12 @@ import {
   HEALTHY_STATUS,
   unavailable,
 } from '../../../../src/features/health/api';
-import { fetchAnswering, fetchFailing, fetchHanging } from '../../../support/fakeFetch';
+import {
+  fetchAnswering,
+  fetchFailing,
+  fetchHanging,
+  fetchStallingBody,
+} from '../../../support/fakeFetch';
 
 const BASE_URL = 'http://api.test';
 const HEALTHY_BODY = JSON.stringify({ status: HEALTHY_STATUS });
@@ -30,6 +35,7 @@ test.each([
   ['a missing endpoint', 404, HEALTHY_BODY],
   ['another status value', HEALTH_OK_STATUS, '{"status":"degraded"}'],
   ['a body that is not JSON', HEALTH_OK_STATUS, '<html></html>'],
+  ['an empty body', HEALTH_OK_STATUS, ''],
   ['a JSON body without a status', HEALTH_OK_STATUS, 'null'],
 ])('reports an unexpected response for %s', async (_case, status, body) => {
   const result = await check(fetchAnswering(status, body));
@@ -41,13 +47,20 @@ test('reports unreachable when the request fails', async () => {
   await expect(check(fetchFailing())).resolves.toEqual(unavailable('unreachable'));
 });
 
-test('reports a timeout when the API does not answer in time', async () => {
-  await expect(check(fetchHanging())).resolves.toEqual(unavailable('timed-out'));
+test.each([
+  ['does not answer', fetchHanging()],
+  ['sends the headers but stalls the body', fetchStallingBody(HEALTH_OK_STATUS)],
+])('reports a timeout when the API %s in time', async (_case, fetch) => {
+  await expect(check(fetch)).resolves.toEqual(unavailable('timed-out'));
 });
 
-test('stops the request when the caller cancels', async () => {
+test.each([
+  ['before the headers arrive', fetchHanging()],
+  ['while the body is still arriving', fetchStallingBody(HEALTH_OK_STATUS)],
+])('stops the request when the caller cancels %s', async (_case, fetch) => {
   const controller = new AbortController();
-  const result = check(fetchHanging(), controller.signal);
+  const result = check(fetch, controller.signal);
+  await Promise.resolve();
 
   controller.abort();
 

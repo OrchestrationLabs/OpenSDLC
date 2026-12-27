@@ -10,12 +10,27 @@ function isHealthy(body: unknown): boolean {
   );
 }
 
+/**
+ * Reads the body as JSON. Only a body that is not JSON counts as an unexpected
+ * response. A read that is cut off by a timeout, a cancellation or the network
+ * rejects, so the caller reports the real cause.
+ */
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return (await response.json()) as unknown;
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return undefined;
+    }
+    throw error;
+  }
+}
+
 async function readStatus(response: Response): Promise<HealthStatus> {
   if (response.status !== HEALTH_OK_STATUS) {
     return unavailable('unexpected-response');
   }
-  const body: unknown = await response.json().catch(() => undefined);
-  return isHealthy(body) ? CONNECTED : unavailable('unexpected-response');
+  return isHealthy(await readJson(response)) ? CONNECTED : unavailable('unexpected-response');
 }
 
 async function requestHealth(
