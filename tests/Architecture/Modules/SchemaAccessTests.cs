@@ -15,11 +15,12 @@ public sealed class SchemaAccessTests
         Assert.NotEmpty(SchemaRules.Contexts(ProductionModules.Assemblies, ProductionModules.Roots));
 
     [Fact]
-    public void ATableInAnotherSchemaIsReported() =>
+    public void AWholeTableAndASplitTableInAnotherSchemaAreReported() =>
         Assert.Equal(
-            [
-                $"{typeof(TrespasserDbContext).FullName}: {TrespasserDbContext.OwnerSchema}.{TrespasserDbContext.StolenTable}"
-                + $" is outside schema {TrespasserDbContext.OwnSchema}",
-            ],
+            [Report(TrespasserDbContext.SplitTable), Report(TrespasserDbContext.StolenTable)],
             SchemaRules.TablesOutsideModuleSchema([typeof(FixtureModules).Assembly], FixtureModules.Roots));
+
+    private static string Report(string table) =>
+        $"{typeof(TrespasserDbContext).FullName}: {TrespasserDbContext.OwnerSchema}.{table}"
+        + $" is outside schema {TrespasserDbContext.OwnSchema}";
 }

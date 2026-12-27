@@ -4,4 +4,8 @@ namespace OpenSDLC.ArchitectureTests.Support.Fixtures.Trespasser.Infrastructure;
 internal sealed class OwnRow
 {
     public int Id { get; set; }
+
+    public string? Label { get; set; }
+
+    public string? Note { get; set; }
 }

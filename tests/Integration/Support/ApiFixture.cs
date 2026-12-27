@@ -8,8 +8,8 @@ using Testcontainers.PostgreSql;
 namespace OpenSDLC.IntegrationTests.Support;
 
 /// <summary>
-/// One PostgreSQL container for the whole run. Each host it starts is the real
-/// <c>Program</c> in memory, pointed at that database. Docker must be running.
+/// One PostgreSQL container for the whole run. Docker must be running.
+/// The fixture keeps no list of hosts, so tests may use it at the same time.
 /// </summary>
 public sealed class ApiFixture : IAsyncLifetime
 {
@@ -19,27 +19,12 @@ public sealed class ApiFixture : IAsyncLifetime
 
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder(PostgresImage).Build();
 
-    private readonly List<WebApplicationFactory<Program>> _hosts = [];
-
     public async ValueTask InitializeAsync() => await _database.StartAsync();
 
-    /// <summary>Starts another host on the same database, as a restart of the API would.</summary>
-    public HttpClient StartApi()
-    {
-        var host = new WebApplicationFactory<Program>().WithWebHostBuilder(
+    /// <summary>Starts the real <c>Program</c> in memory on the shared database. Disposing it stops that host.</summary>
+    public WebApplicationFactory<Program> StartApi() =>
+        new WebApplicationFactory<Program>().WithWebHostBuilder(
             builder => builder.UseSetting(ConnectionSetting, _database.GetConnectionString()));
-        _hosts.Add(host);
 
-        return host.CreateClient();
-    }
-
-    public async ValueTask DisposeAsync()
-    {
-        foreach (var host in _hosts)
-        {
-            await host.DisposeAsync();
-        }
-
-        await _database.DisposeAsync();
-    }
+    public async ValueTask DisposeAsync() => await _database.DisposeAsync();
 }

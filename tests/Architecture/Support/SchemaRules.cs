@@ -5,7 +5,8 @@ namespace OpenSDLC.ArchitectureTests.Support;
 
 /// <summary>
 /// Finds tables that a module maps outside its own schema. A module's schema is the last
-/// part of its root namespace in lower case. Raw SQL is not seen.
+/// part of its root namespace in lower case. It reads every table of the relational model,
+/// so split and join tables count. Raw SQL is not seen.
 /// </summary>
 internal static class SchemaRules
 {
@@ -31,9 +32,9 @@ internal static class SchemaRules
 
         return
         [
-            .. context.Model.GetEntityTypes()
-                .Where(entity => !string.Equals(entity.GetSchema(), schema, StringComparison.Ordinal))
-                .Select(entity => $"{contextType.FullName}: {entity.GetSchema() ?? NoSchema}.{entity.GetTableName()} is outside schema {schema}")
+            .. context.Model.GetRelationalModel().Tables
+                .Where(table => !string.Equals(table.Schema, schema, StringComparison.Ordinal))
+                .Select(table => $"{contextType.FullName}: {table.Schema ?? NoSchema}.{table.Name} is outside schema {schema}")
                 .Order(StringComparer.Ordinal),
         ];
     }

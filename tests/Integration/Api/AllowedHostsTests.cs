@@ -17,7 +17,8 @@ public sealed class AllowedHostsTests(ApiFixture api)
     public async Task ARequestIsAnsweredOnlyForALoopbackHostName(string host, HttpStatusCode expected)
     {
         var cancellation = TestContext.Current.CancellationToken;
-        using var client = api.StartApi();
+        await using var server = api.StartApi();
+        using var client = server.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(HealthEndpoint.Path, UriKind.Relative));
         request.Headers.Host = host;
 

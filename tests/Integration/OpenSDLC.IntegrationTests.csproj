@@ -15,6 +15,11 @@
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
+  <!-- The committed snapshot of every HTTP contract. The test reads the copy beside the test assembly. -->
+  <ItemGroup>
+    <None Update="Api/Contracts/http-contracts.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../src/backend/OpenSDLC.Api/OpenSDLC.Api.csproj" />
   </ItemGroup>

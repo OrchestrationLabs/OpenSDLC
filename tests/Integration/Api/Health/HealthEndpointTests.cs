@@ -23,7 +23,8 @@ public sealed class HealthEndpointTests(ApiFixture api)
     public async Task HealthAnswersOkWithTheHealthyStatusAsJson()
     {
         var cancellation = TestContext.Current.CancellationToken;
-        using var client = api.StartApi();
+        await using var host = api.StartApi();
+        using var client = host.CreateClient();
 
         using var response = await client.GetAsync(new Uri(HealthEndpoint.Path, UriKind.Relative), cancellation);
         var body = await response.Content.ReadAsStringAsync(cancellation);

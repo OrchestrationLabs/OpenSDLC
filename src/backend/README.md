@@ -62,7 +62,7 @@ Details:
 
 - `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
 - `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectCatalog`.
-- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. `../../tests/Unit/` covers domain rules and needs nothing running. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
+- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/Contracts/http-contracts.txt) is a snapshot of every route, body, status and field. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules and needs nothing running. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
@@ -79,6 +79,7 @@ dotnet ef migrations add <Name> --project src/backend/Modules/Projects --startup
 - The command needs no database. Review the generated file before you commit it.
 - Change the generated `public partial class` to `internal`. The public surface test fails until you do.
 - The code rules skip the `Migrations` folder, because the tool writes those files.
+- The API applies migrations at startup. That suits one instance. Move them to a separate step before a second instance runs.
 
 ## What the architecture tests check
 
@@ -90,7 +91,7 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 - **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
 - **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
 - **No hidden module** — the host references every project under `Modules/`, so the rules see it.
-- **Schema access** — every table a module maps is in the schema named after the module. The rule reads each module's EF Core model. It does not see raw SQL.
+- **Schema access** — every table a module maps is in the schema named after the module. The rule reads every table of each module's EF Core relational model, so split and join tables count. It does not see raw SQL.
 - **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
 - **Each rule proves itself** — a fixture under `Support/Fixtures/` breaks each rule on purpose, and a test asserts the rule reports exactly that violation.
 
