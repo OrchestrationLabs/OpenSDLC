@@ -35,7 +35,7 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Split a class that needs more than seven dependencies.
 - Follow SOLID, YAGNI and DRY. Build only what the current task needs. Extract shared code on its third use. Prefer duplication to coupling two modules.
 - Use a pattern such as builder, strategy or adapter only when it removes a real problem. Every port implementation is already an adapter.
-- Put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
+- In C#, put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
 - Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
 - Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
@@ -43,6 +43,7 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.
 - Before adding a dependency or upgrading a major version, confirm its license allows commercial use and its maintainer is trustworthy. Ask the owner before adding code under GPL, AGPL or a source-available license.
 - In the UI, a feature imports only from `shared/` and from another feature’s `api/`. Enforce this with lint.
+- In the UI, put one component or hook in a file named after it. A feature keeps its API types in one `<feature>Types.ts` under `api/`. A type that only one file uses may stay in that file.
 - Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Merge tests that differ only in inputs into one theory. Use builders for entities with more than four inputs. A fake stands in for every model call.
 
 ## Verification
