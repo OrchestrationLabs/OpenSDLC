@@ -9,8 +9,8 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 ## UI
 
-- [ ] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready. Add the lint rule that limits a feature to `shared/` and another feature's `api/`, with a deliberate violation.
-- [ ] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
+- [x] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready. Add the lint rule that limits a feature to `shared/` and another feature's `api/`, with a deliberate violation.
+- [x] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
 
 ## Local startup
 
