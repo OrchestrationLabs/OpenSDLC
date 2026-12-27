@@ -11,6 +11,9 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 - [x] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready. Add the lint rule that limits a feature to `shared/` and another feature's `api/`, with a deliberate violation.
 - [x] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
+- [ ] 2.3 With the second endpoint, add one API client under `shared/api` that owns the base URL, JSON, timeouts, cancellation and error details. Each feature keeps a small `<feature>Api.ts` on top of it. Choose the stub at build time so production bundles drop it.
+- [ ] 2.4 With the second page, add a router that loads each page on demand and one `routes.ts` that holds every URL. Reload once when a page asks for a chunk of an older build.
+- [ ] 2.5 With the build artifacts of 4.2, read the API address at startup so one build serves any environment. Validate the value at load.
 
 ## Local startup
 
