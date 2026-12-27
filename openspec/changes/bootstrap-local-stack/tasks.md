@@ -25,4 +25,14 @@ After API and UI, work on startup and CI in parallel.
 - [ ] 4.2 Produce versioned build artifacts on main without deploying or calling paid providers.
 - [ ] 4.3 Add the [offline smoke test](../run-offline-agent/tasks.md) when available. Run it without credentials.
 
+## Test suite
+
+Add each check with the task that first needs it.
+
+- [ ] 5.1 Before the first timeout or deadline, add an architecture test that fails when code reads the system clock directly. Time comes from an injected `TimeProvider`. Include a deliberate violation and add the rule to the [code rules](../../../AGENTS.md#code-rules).
+- [ ] 5.2 With the first contract beyond health, commit a snapshot of every HTTP contract. A changed contract fails a test until the snapshot is regenerated, and the diff lists what to check in the UI types. Retire it once the UI types are generated from the API.
+- [ ] 5.3 Check in the documentation checks that 4.1 runs: relative links and anchors resolve, every ADR file has one index row and ADR numbers are unique. Prove each with a deliberate break.
+- [ ] 5.4 With 3.1, run the integration tests against one shared PostgreSQL container per run. Start the real host in memory and replace only outside transports with stubs. Document that Docker must be running.
+- [ ] 5.5 When container or Compose files exist, test them: ports published only on loopback, pinned image versions, no literal secrets and non-root users. Prove each with a deliberate break.
+
 Phase 0 finishes with the [two-column walkthrough](../review-local-change/tasks.md). The fake runs in process without an agent sandbox.
