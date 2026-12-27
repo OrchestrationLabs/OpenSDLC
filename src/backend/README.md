@@ -6,12 +6,59 @@ One ASP.NET Core host and its modules. Build it with the .NET 10 SDK, the curren
 
 ## Layout
 
+Folders marked planned do not exist yet. Create each one with the task that needs it. The [architecture guide](../../docs/ARCHITECTURE.md#module-layout) is the authority.
+
+```text
+src/backend/
+  OpenSDLC.slnx               solution
+  CodeRules.globalconfig      analyzer rules for every project
+  OpenSDLC.Api/               host: composes the modules and maps HTTP endpoints
+  Modules/
+    Projects/                 one project per module
+      Contracts/              public: the only types another module may use
+      Domain/                 internal: entities and rules, no framework types
+      Application/            planned: one folder per use case
+      Infrastructure/         planned: persistence in the module's own schema
+    Boards/ Workflows/ Agents/ Execution/ Governance/ Artifacts/    planned
+  Integrations/               planned: implements the ports that modules own
+  OpenSDLC.AppHost/           planned: local startup with Aspire
+  OpenSDLC.ServiceDefaults/   planned
+tests/
+  Architecture/               module and code rules, with deliberate violations
+  Integration/                calls the host in memory
+  Unit/ EndToEnd/             planned
+```
+
+References point one way:
+
+- The host references every module. Nothing references the host except tests.
+- A module uses another module only through its `Contracts`.
+- Inside a module, `Domain` uses only `Domain` and `Contracts`. `Application` coordinates. `Infrastructure` stores.
+- A module owns the port for an external system it needs. `Integrations` implements the port, and no module references `Integrations`.
+
+Details:
+
 - `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
 - `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module and has no features yet.
 - `../../tests/Integration/` calls the host in memory and holds its own copy of the health contract, so a changed constant fails a test. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
+
+## What the architecture tests check
+
+They live in `../../tests/Architecture/` and run with `dotnet test`. A broken rule fails the run and lists every offending type.
+
+- **Module boundary** — a module uses another module only through its `Contracts`.
+- **Public surface** — only the types under `Contracts` are public.
+- **Namespace** — every type of a module assembly sits under the namespace named after the assembly. The other rules find a module by namespace.
+- **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
+- **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
+- **No hidden module** — the host references every project under `Modules/`, so the rules see it.
+- **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
+- **Each rule proves itself** — a fixture under `Support/Fixtures/` breaks each rule on purpose, and a test asserts the rule reports exactly that violation.
+
+Not checked yet: schema access, which waits for the first database, and the rule that no module references `Integrations`, which waits for the first integration.
 
 ## Code rules in the build
 
