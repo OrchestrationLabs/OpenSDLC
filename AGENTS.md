@@ -52,7 +52,7 @@ Run the backend commands from the repository root with the .NET SDK 10 or newer.
 dotnet build src/backend/OpenSDLC.slnx
 dotnet test --solution src/backend/OpenSDLC.slnx
 dotnet run --project src/backend/OpenSDLC.Api
-curl http://localhost:5080/health
+curl http://localhost:5000/health
 ```
 
 The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. For other projects, follow their checked-in toolchain and CI commands.

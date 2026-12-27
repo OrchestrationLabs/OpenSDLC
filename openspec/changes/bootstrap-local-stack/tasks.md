@@ -4,7 +4,7 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 ## API
 
-- [x] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary with an [architecture test](../../../docs/adr/0014-module-structure.md) and a deliberate violation. Enforce the [code rules](../../../AGENTS.md#code-rules) in the build with analyzers, warnings as errors and central package versions. Record the chosen analyzers and their licenses.
+- [x] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary with an [architecture test](../../../docs/adr/0014-module-structure.md) and a deliberate violation. Enforce the [code rules](../../../AGENTS.md#code-rules) in the build with analyzers, warnings as errors and central package versions. Record the chosen analyzers and their licenses. The schema access test moves to 3.1, where the first database arrives.
 - [x] 1.2 Document and verify build, test and health check commands from a clean checkout. Replace the placeholder in the [verification section](../../../AGENTS.md#verification) with them.
 
 ## UI
@@ -16,7 +16,7 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 After API and UI, work on startup and CI in parallel.
 
-- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets. Add the schema access [architecture test](../../../docs/adr/0014-module-structure.md) deferred from 1.1, with a deliberate violation.
+- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets.
 - [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again.
 
 ## CI

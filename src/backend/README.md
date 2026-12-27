@@ -6,7 +6,7 @@ One ASP.NET Core host and its modules. Build it with the .NET SDK 10 or newer.
 
 ## Layout
 
-- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module.
+- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
 - `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module and has no features yet.
 - `../../tests/Integration/` calls the host in memory. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`.
 - `../../global.json` selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10. It pins no SDK version.
