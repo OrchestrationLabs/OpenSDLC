@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="TngTech.ArchUnitNET" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- The host references every module, so its output folder holds every module assembly. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/backend/OpenSDLC.Api/OpenSDLC.Api.csproj" />
+    <ProjectReference Include="Support/Fixtures/StrayModule/OpenSDLC.ArchitectureTests.StrayModule.csproj" />
+  </ItemGroup>
+
+  <!-- The StrayModule fixture is a project of its own. Keep its files out of this one. -->
+  <ItemGroup>
+    <Compile Remove="Support/Fixtures/StrayModule/**" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,25 @@
+using OpenSDLC.ArchitectureTests.StrayModule.Domain;
+
+namespace OpenSDLC.ArchitectureTests.Support.Fixtures;
+
+/// <summary>
+/// The stand-in modules that hold the deliberate violations. Owner and Trespasser are
+/// namespaces of the test assembly. StrayModule is an assembly of its own, because its
+/// rule is about assemblies. None of them reaches the production build.
+/// </summary>
+internal static class FixtureModules
+{
+    private static readonly string Root = typeof(FixtureModules).Namespace!;
+
+    public static IReadOnlyList<string> Roots { get; } = [$"{Root}.Owner", $"{Root}.Trespasser"];
+
+    public static ModuleRules Rules() =>
+        ModuleRules.Load([typeof(FixtureModules).Assembly], Roots);
+
+    public static ModuleRules StrayModuleRules()
+    {
+        var assembly = typeof(InPlace).Assembly;
+
+        return ModuleRules.Load([assembly], [assembly.GetName().Name!]);
+    }
+}
