@@ -56,7 +56,7 @@ This repository starts with documentation. No application build or test commands
 |---|---|
 | OpenSpec | Run `openspec validate --all --strict`. Test the scenarios separately. Keep proposals out of current specs until verified and merged. |
 | Documentation | Check links, anchors, reachability, diagrams, examples and milestone claims |
-| Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs |
+| Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs. Once wired, a [mutation run](#mutation-testing) on the changed code. |
 | Module boundary or port | Architecture tests for module references, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
@@ -64,6 +64,16 @@ This repository starts with documentation. No application build or test commands
 | Pull request with code | During the [security review trial](CONTRIBUTING.md#security-review), one diff review of the whole change, not one per commit. Report its result and cost, or that it did not run. |
 
 Run the narrow tests first and then the available suite. Report what passed, what was skipped and why. Never claim a live integration was exercised by a fake.
+
+## Mutation testing
+
+Not wired yet. [Task 2.6](openspec/changes/resume-approved-run/tasks.md#after-acceptance) adds Stryker.NET and StrykerJS with the first domain rules. From then on:
+
+- Mutate `Domain` code in each module and pure logic in the UI. Skip hosts, generated code and tests.
+- On a pull request that changes that code, run it after the unit tests pass, on the changed code only. Run it in full before a release.
+- For each surviving mutant, add a test for the missed behaviour or explain in the PR why it does not matter.
+- Never exclude files, lower a threshold or mirror the implementation in a test to raise the score.
+- Report the score and the survivors in the PR. Report only until a baseline exists. Then set a failing threshold.
 
 ## Collaboration
 
