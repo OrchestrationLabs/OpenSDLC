@@ -9,15 +9,15 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 ## UI
 
-- [ ] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready. Add the lint rule that limits a feature to `shared/` and another feature's `api/`, with a deliberate violation.
-- [ ] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
+- [x] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready. Add the lint rule that limits a feature to `shared/` and another feature's `api/`, with a deliberate violation.
+- [x] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
 
 ## Local startup
 
 After API and UI, work on startup and CI in parallel.
 
-- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets.
-- [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again.
+- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets. Add the schema access [architecture test](../../../docs/adr/0014-module-structure.md) deferred from 1.1, with a deliberate violation. Point the UI dev proxy at the API and delete the UI's development stub default.
+- [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again. Stop and start the API and confirm the UI shows the outage and the recovery.
 
 ## CI
 

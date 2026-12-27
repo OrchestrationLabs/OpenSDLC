@@ -1,0 +1,93 @@
+# OpenSDLC UI
+
+[Project overview](../../README.md) · [Tasks](../../openspec/changes/bootstrap-local-stack/tasks.md#ui) · [Module layout](../../docs/ARCHITECTURE.md#module-layout) · [Code rules](../../AGENTS.md#code-rules)
+
+React, TypeScript and Vite. One page shows whether the API is reachable. The board, shadcn/ui and routing come with later tasks.
+
+## Commands
+
+Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the release. Run every command from `src/frontend`. `npm ci` refuses an older Node.
+
+| Step | Command | Result |
+| --- | --- | --- |
+| Install | `npm ci` | Installs the pinned versions from `package-lock.json`. |
+| Start | `npm run dev` | Serves <http://localhost:5173> with reload. |
+| Type check | `npm run typecheck` | Checks `src`, `tests` and the config files in strict mode. |
+| Lint | `npm run lint` | Fails on any error or warning. |
+| Test | `npm test` | Runs the unit and component tests once. |
+| Build | `npm run build` | Type checks, then writes `dist/`. |
+| Serve the build | `npm run preview` | Serves `dist/` on <http://localhost:4173>. |
+
+## Configuration
+
+The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healthy"}`. The path and the expected values are constants in [`healthEndpoint.ts`](src/features/health/api/healthEndpoint.ts).
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_API_CLIENT` | `http` | `http` calls the API. `stub` answers connected without a request. Any other value means `http`. |
+| `VITE_API_BASE_URL` | `/api` | Prefix for API requests. The browser asks for `/api/health`. |
+| `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. |
+
+- [`.env.development`](.env.development) sets `VITE_API_CLIENT=stub`, so `npm run dev` works before the API exists. Delete that file once the API has merged.
+- Set a variable on the command line or in an untracked `.env.development.local`. The `VITE_` variables are fixed at build time.
+- The proxy keeps requests on one origin, so the API needs no CORS change. A deployment must route `/api` to the API or build with an absolute `VITE_API_BASE_URL`, which does need CORS.
+- The defaults live in [`apiDefaults.ts`](src/shared/config/apiDefaults.ts) and [`vite.config.ts`](vite.config.ts).
+
+## See both states
+
+| State | How to reach it | What the page shows |
+| --- | --- | --- |
+| Connected, stub | `npm run dev` | **Connected (stub)** and a note that no request reached the API. |
+| Unavailable | `VITE_API_CLIENT=http npm run dev` with no API running | **Unavailable**, the reason and a **Retry** button. |
+| Connected | Start the API on the proxy target, then press **Retry** | **Connected**. |
+
+- The result sits in a `role="status"` region, so a screen reader announces each change.
+- Press Tab to reach the button, then Enter or Space. It stays in place and keeps focus through a retry. It reads **Retry** when unavailable and **Check again** otherwise.
+- The page checks on load and on each button press. It does not poll.
+- A check gives up after five seconds, also when the answer has started but not finished.
+
+## Layout
+
+```text
+src/
+  app/                  composition root
+  features/<name>/      api, components, hooks, pages
+  shared/               code with no feature knowledge
+tests/                  mirrors src, plus support/ and lint/
+eslint/                 the project's own lint rule
+```
+
+Imports point one way, and lint enforces it.
+
+| Layer | May import |
+| --- | --- |
+| `app/` | Anything. It wires features together. |
+| `features/<name>/` | Its own folders, `shared/` and another feature's `api/`. |
+| `shared/` | Only `shared/`. |
+
+Add a new capability as a new feature folder. Tests replace every external call with a fake from `tests/support/` or with the stub client. Files named `*.test.tsx` run in jsdom. Files named `*.test.ts` run in Node.
+
+## Lint rules
+
+| Rule | Limit |
+| --- | --- |
+| `opensdlc/import-boundaries` | The import directions in the table above. |
+| `max-params` | Four parameters. |
+
+Method length is a review guideline of about 20 lines. Lint does not enforce it.
+
+Each rule has a deliberate violation under `tests/lint/fixtures/`, one per forbidden import direction. The normal lint run skips that folder. `npm test` lints the fixtures and fails unless every violation is reported. To see the errors yourself:
+
+```sh
+npx eslint --no-ignore tests/lint/fixtures
+```
+
+It exits with code 1 and reports five errors.
+
+The boundary rule in [`importBoundaries.js`](eslint/importBoundaries.js) resolves relative imports only. Teach it any path alias such as `@/` before adding one.
+
+## Versions
+
+Every version in `package.json` is exact. Use the latest LTS of Node.js and the latest stable release of each package that the rest of the toolchain supports.
+
+TypeScript stays on 6.0.3 although 7.1.2 is out, because `typescript-eslint` 8.77.0 supports TypeScript below 6.1 only. Move up when the lint tooling allows.
