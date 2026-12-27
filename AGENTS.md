@@ -38,6 +38,7 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - In C#, put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
 - Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
+- Keep XML and JSDoc comments to one or two lines that say what the member does or guarantees. Never justify the design, tell its history or address a reviewer there. Put reasons in the ADR or the PR. Delete a comment that only repeats the name.
 - Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
 - Name anything the outside world fixes, such as URLs, paths, ports and vendor codes, as a constant or an option. Tests reference the constant.
 - Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.
