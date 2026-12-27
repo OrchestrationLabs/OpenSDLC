@@ -21,9 +21,9 @@ public static class ProjectEndpoints
     }
 
     private static async Task<Results<Created<ProjectResponse>, ValidationProblem>> AddAsync(
-        AddProjectRequest request, IProjectCatalog catalog, CancellationToken cancellation)
+        AddProjectRequest request, IProjectsApi projects, CancellationToken cancellation)
     {
-        var project = await catalog.AddAsync(request.Name, cancellation);
+        var project = await projects.AddAsync(request.Name, cancellation);
 
         return project is null
             ? TypedResults.ValidationProblem(NameProblem())
@@ -31,9 +31,9 @@ public static class ProjectEndpoints
     }
 
     private static async Task<Results<Ok<ProjectResponse>, NotFound>> FindAsync(
-        Guid id, IProjectCatalog catalog, CancellationToken cancellation)
+        Guid id, IProjectsApi projects, CancellationToken cancellation)
     {
-        var project = await catalog.FindAsync(new ProjectId(id), cancellation);
+        var project = await projects.FindAsync(new ProjectId(id), cancellation);
 
         return project is null ? TypedResults.NotFound() : TypedResults.Ok(Describe(project));
     }

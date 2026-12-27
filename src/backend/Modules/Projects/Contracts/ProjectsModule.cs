@@ -17,7 +17,7 @@ public static class ProjectsModule
     {
         services.AddDbContext<ProjectsDbContext>(
             (provider, options) => ProjectsDatabase.Configure(options, connectionString(provider)));
-        services.AddScoped<IProjectCatalog, ProjectCatalog>();
+        services.AddScoped<IProjectsApi, ProjectsApi>();
         return services;
     }
 

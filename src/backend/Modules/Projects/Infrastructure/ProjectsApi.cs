@@ -4,8 +4,8 @@ using OpenSDLC.Modules.Projects.Domain;
 
 namespace OpenSDLC.Modules.Projects.Infrastructure;
 
-/// <summary>Stores projects in the module's schema.</summary>
-internal sealed class ProjectCatalog(ProjectsDbContext database) : IProjectCatalog
+/// <summary>Applies the name rule and stores projects in the module's schema.</summary>
+internal sealed class ProjectsApi(ProjectsDbContext database) : IProjectsApi
 {
     public async Task<ProjectDetails?> AddAsync(string? name, CancellationToken cancellation)
     {

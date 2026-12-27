@@ -1,7 +1,7 @@
 namespace OpenSDLC.Modules.Projects.Contracts;
 
-/// <summary>Stores projects and finds them again.</summary>
-public interface IProjectCatalog
+/// <summary>The module's entry point. The host and other modules add and find projects through it.</summary>
+public interface IProjectsApi
 {
     /// <summary>Adds a project. Returns null when the name is not allowed.</summary>
     Task<ProjectDetails?> AddAsync(string? name, CancellationToken cancellation);
