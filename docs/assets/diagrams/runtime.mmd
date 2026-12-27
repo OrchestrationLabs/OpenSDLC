@@ -1,7 +1,7 @@
 flowchart TB
     UI[React board] -->|Command| API[ASP.NET Core]
     API --> G[Policy and approvals]
-    G -->|Authorized| E[Workflow engine]
+    G -->|Authorized| E[Run saga]
     E -->|Events| P[(Board projection)]
     P -->|SSE via API| UI
     E --> D[Agent adapter]

@@ -75,7 +75,7 @@ Later, import issues and open draft PRs only after separate approval. Recheck th
 
 - **Proposed after the demo** — An assistant can ask “Why is PAY-42 waiting?” without changing the board.
 - Start with local stdio and a read-only identity bound to one project. Check the same permissions as the UI on every request. Revocation takes effect on the next call.
-- Never grant access based on a supplied ID. No direct database, engine or credential access. Workers cannot approve their own assignments.
+- Never grant access based on a supplied ID. No direct database, runtime or credential access. Workers cannot approve their own assignments.
 
 **Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) uses deterministic rules on scoped events. Its read-only tool surface is limited to `get_run` and `list_pending_reviews`. Use the same internal queries before public MCP ships. All proposals go to the server policy check outside MCP.
 

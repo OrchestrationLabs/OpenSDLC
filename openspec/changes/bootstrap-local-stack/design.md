@@ -2,7 +2,7 @@
 
 ## Context
 
-Follow the [proposed layout](../../../docs/ARCHITECTURE.md#components). The API and UI can ship in separate PRs.
+Follow the [proposed layout](../../../docs/ARCHITECTURE.md#components) and [module layout](../../../docs/ARCHITECTURE.md#module-layout). The API and UI can ship in separate PRs.
 
 ## Decisions
 

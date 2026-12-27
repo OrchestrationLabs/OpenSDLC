@@ -34,7 +34,7 @@ The system SHALL resume the saved workflow exactly once for an authorized approv
 
 ### Requirement: Execute the published route
 
-The engine SHALL execute runtime-defined routes and retain the pinned version through recovery.
+The run saga SHALL execute runtime-defined routes and retain the pinned version through recovery.
 
 #### Scenario: Publish without rebuilding
 
@@ -53,5 +53,39 @@ The engine SHALL execute runtime-defined routes and retain the pinned version th
 
 #### Scenario: Replay progress
 
-- **WHEN** the board rebuilds from duplicate engine events
-- **THEN** the final stage and status match engine history without a second dispatch
+- **WHEN** the board rebuilds from duplicate run events
+- **THEN** the final stage and status match the run's events without a second dispatch
+
+### Requirement: Survive runtime failures
+
+The run saga SHALL complete each step once, bound every wait and pause work it cannot finish.
+
+#### Scenario: Killed mid-step
+
+- **WHEN** the host is killed while a handler runs and then restarts
+- **THEN** the step completes once and no second assignment starts
+
+#### Scenario: Silent agent
+
+- **WHEN** an assigned agent never replies before the wait's timeout
+- **THEN** the run shows Paused with the reason and no later stage starts
+
+#### Scenario: Message always fails
+
+- **WHEN** a message fails every configured retry
+- **THEN** it is kept for replay and the run shows Paused with the reason
+
+#### Scenario: Simultaneous completions
+
+- **WHEN** two fake assignments in one stage complete at the same moment
+- **THEN** both results are recorded and the stage advances once
+
+#### Scenario: Stale attempt
+
+- **WHEN** a reply or timeout carries an attempt ID that is no longer current
+- **THEN** the saga ignores it and records why
+
+#### Scenario: Timeout across a restart
+
+- **WHEN** the host restarts while a timeout is pending
+- **THEN** the timeout fires once at its due time

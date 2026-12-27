@@ -84,7 +84,7 @@ The system SHALL present evidence before any developer applies a patch.
 
 ### Requirement: Phase 0 walking skeleton
 
-The local UI SHALL complete one simulated card without Elsa, OpenCode, a sandbox or repository access.
+The local UI SHALL complete one simulated card without the workflow runtime, OpenCode, a sandbox or repository access.
 
 #### Scenario: Two columns
 

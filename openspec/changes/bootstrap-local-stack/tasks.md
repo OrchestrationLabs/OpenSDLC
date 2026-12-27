@@ -4,12 +4,12 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 ## API
 
-- [ ] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary.
-- [ ] 1.2 Document and verify build, test and health check commands from a clean checkout.
+- [ ] 1.1 Create a .NET 10 solution, ASP.NET Core health endpoint and test project. Define module ownership and test the first boundary with an [architecture test](../../../docs/adr/0014-module-structure.md) and a deliberate violation. Enforce the [code rules](../../../AGENTS.md#code-rules) in the build with analyzers, warnings as errors and central package versions. Record the chosen analyzers and their licenses.
+- [ ] 1.2 Document and verify build, test and health check commands from a clean checkout. Replace the placeholder in the [verification section](../../../AGENTS.md#verification) with them.
 
 ## UI
 
-- [ ] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready.
+- [ ] 2.1 Create a React and TypeScript app with Vite. Show API connectivity through a typed client. Use a stub until the API is ready. Add the lint rule that limits a feature to `shared/` and another feature's `api/`, with a deliberate violation.
 - [ ] 2.2 Document startup, type checking and build commands. Demonstrate connected and unavailable states.
 
 ## Local startup

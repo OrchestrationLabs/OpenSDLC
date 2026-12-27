@@ -41,7 +41,7 @@ openspec validate --all --strict
 ## Review checklist
 
 - Keep user settings in [the UI guide](docs/PRODUCT.md). Put implementation examples behind expandable sections.
-- After editing diagram sources, run `python scripts/render_diagrams.py` with Graphviz and PyMuPDF installed. Check both themes.
+- After editing diagram sources, run `python scripts/render_diagrams.py` with Graphviz, PyMuPDF and the DejaVu Sans font installed. Check both themes. Commit only the images whose sources changed.
 
 - Follow changed links from the rendered Markdown. Check every page is reachable from the [overview](README.md). Preview diagrams and parse [internal examples](docs/ARCHITECTURE.md#developer-examples).
 - Distinguish design proposals from working features. Mark roadmap items complete only with reproducible evidence.

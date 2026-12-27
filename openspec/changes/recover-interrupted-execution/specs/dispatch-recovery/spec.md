@@ -33,7 +33,21 @@ The host SHALL persist accepted state and pending work atomically and reject sta
 - **WHEN** the process stops after commit but before the worker sends the command
 - **THEN** the pending command survives restart with the original operation key
 
-#### Scenario: Concurrent workers
+#### Scenario: Concurrent handlers
 
-- **WHEN** two workers claim the same operation and one later loses its lease
-- **THEN** only the current owner can record completion and uncertain external work is inspected before another attempt
+- **WHEN** two handlers process the same operation and one carries a stale attempt ID
+- **THEN** only the current attempt can record completion and uncertain external work is inspected before another attempt
+
+### Requirement: Detect stuck runs
+
+The host SHALL pause an unfinished run that has no message in flight, no scheduled timeout and no open human wait.
+
+#### Scenario: Nothing pending
+
+- **WHEN** the scheduled check finds an unfinished run with none of the three
+- **THEN** the run shows Paused with the reason and no stage starts
+
+#### Scenario: Waiting for a person
+
+- **WHEN** the scheduled check finds a run waiting for an approval, an answer, a Manual result or Resume
+- **THEN** the run is left unchanged

@@ -28,7 +28,7 @@ SDLC means software development life cycle. Through v0.5 the scope is code chang
 ## Quick links
 
 - **Board** — [PAY-42 walkthrough](PRODUCT.md#walkthrough) · [Agent library](PRODUCT.md#create-an-agent) · [Columns](PRODUCT.md#configure-a-column) · [Multiple agents](PRODUCT.md#more-than-one-agent) · [Approvals](PRODUCT.md#human-review)
-- **Backend** — [ADR index](adr/README.md) · [Workflow rules](ARCHITECTURE.md#workflow-rules) · [Recovery](ARCHITECTURE.md#approval-and-recovery) · [Internal examples](ARCHITECTURE.md#developer-examples)
+- **Backend** — [ADR index](adr/README.md) · [Workflow rules](ARCHITECTURE.md#workflow-rules) · [Module layout](ARCHITECTURE.md#module-layout) · [Recovery](ARCHITECTURE.md#approval-and-recovery) · [Internal examples](ARCHITECTURE.md#developer-examples)
 - **Connections** — [Accounts](INTEGRATIONS.md#provider-access) · [Memory](INTEGRATIONS.md#agent-access-and-memory) · [MCP server](INTEGRATIONS.md#mcp-server) · [Worker tools](INTEGRATIONS.md#external-tools-for-workers)
 - **Verification** — [First tasks](ROADMAP.md#phase-0) · [Scenarios and tasks](#proposals) · [Evaluation](ARCHITECTURE.md#evaluation)
 
@@ -62,6 +62,8 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 - **Run** — One execution of the card's saved workflow.
 - **Stage run** — One visit to a stage within a workflow run.
 - **Attempt** — One try at an assignment in that stage run.
+- **Run saga** — The one handler in Execution that routes every run.
+- **Human wait** — A pending approval, required question, Manual result or pause.
 - **Lead** — Proposes workers inside a stage. **Supervisor** — A deterministic watchdog across stages in v0.2.
 
 ## Before changing code
