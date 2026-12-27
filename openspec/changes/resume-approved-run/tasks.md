@@ -18,3 +18,4 @@ Build these on the accepted runtime. No time box applies.
 - [ ] 2.3 Cancel at each wait and during work. Verify late replies cannot restart it. Rebuild the board from events.
 - [ ] 2.4 Rebuild the board from run events after a restart, once with Marten and once with EF Core saga storage and an events table. Record which is simpler.
 - [ ] 2.5 Run the remaining [scenarios](specs/approval-recovery/spec.md). If one cannot pass on the accepted runtime, reopen ADR 0002.
+- [ ] 2.6 Wire [mutation testing](../../../AGENTS.md#mutation-testing): Stryker.NET on `Domain` code and StrykerJS on UI logic. Pin both versions. Record the first scores and whether the Microsoft Testing Platform runner, still a preview in Stryker.NET, gives stable results.

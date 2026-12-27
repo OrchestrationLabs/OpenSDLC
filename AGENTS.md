@@ -31,18 +31,22 @@ These instructions apply to coding assistants working in this repository. Runtim
 
 Apply these from the first production code. [ADR 0014](docs/adr/0014-module-structure.md) explains the layout.
 
-- Keep a method to 20 lines and one job. Pass at most four parameters. Beyond that, use a parameter object or a builder. Enforce both limits in the build.
+- Aim for methods of about 20 lines with one job. A longer method is fine when splitting it would hurt clarity. Pass at most four parameters. Beyond that, use a parameter object or a builder. Enforce only the parameter limit in the build.
 - Split a class that needs more than seven dependencies.
 - Follow SOLID, YAGNI and DRY. Build only what the current task needs. Extract shared code on its third use. Prefer duplication to coupling two modules.
 - Use a pattern such as builder, strategy or adapter only when it removes a real problem. Every port implementation is already an adapter.
-- Put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
+- In C#, put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
 - Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
+- Keep XML and JSDoc comments to one or two lines that say what the member does or guarantees. Never justify the design, tell its history or address a reviewer there. Put reasons in the ADR or the PR. Delete a comment that only repeats the name.
 - Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
 - Name anything the outside world fixes, such as URLs, paths, ports and vendor codes, as a constant or an option. Tests reference the constant.
-- Treat warnings as errors. Pin package versions centrally. Confirm a dependency still has a permissive license before each major upgrade.
+- Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.
+- Before adding a dependency or upgrading a major version, confirm its license allows commercial use and its maintainer is trustworthy. Ask the owner before adding code under GPL, AGPL or a source-available license.
 - In the UI, a feature imports only from `shared/` and from another feature’s `api/`. Enforce this with lint.
-- Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Merge tests that differ only in inputs into one theory. Use builders for entities with more than four inputs. A fake stands in for every model call.
+- In the UI, put one component or hook in a file named after it. A feature keeps its API types in one `<feature>Types.ts` under `api/`. A type that only one file uses may stay in that file.
+- Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Use builders for entities with more than four inputs. A fake stands in for every model call.
+- Never copy a test to change its inputs. Write one theory with `InlineData`, or `MemberData` for objects. In the UI, use `test.each`. Keep separate tests only when the steps or the assertions differ.
 
 ## Verification
 
@@ -52,13 +56,24 @@ This repository starts with documentation. No application build or test commands
 |---|---|
 | OpenSpec | Run `openspec validate --all --strict`. Test the scenarios separately. Keep proposals out of current specs until verified and merged. |
 | Documentation | Check links, anchors, reachability, diagrams, examples and milestone claims |
-| Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs |
+| Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs. Once wired, a [mutation run](#mutation-testing) on the changed code. |
 | Module boundary or port | Architecture tests for module references, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
 | UI | Type check, relevant component tests and a keyboard-accessible walkthrough including a rejected action |
+| Pull request with code | During the [security review trial](CONTRIBUTING.md#security-review), one diff review of the whole change, not one per commit. Report its result and cost, or that it did not run. |
 
 Run the narrow tests first and then the available suite. Report what passed, what was skipped and why. Never claim a live integration was exercised by a fake.
+
+## Mutation testing
+
+Not wired yet. [Task 2.6](openspec/changes/resume-approved-run/tasks.md#after-acceptance) adds Stryker.NET and StrykerJS with the first domain rules. From then on:
+
+- Mutate `Domain` code in each module and pure logic in the UI. Skip hosts, generated code and tests.
+- On a pull request that changes that code, run it after the unit tests pass, on the changed code only. Run it in full before a release.
+- For each surviving mutant, add a test for the missed behaviour or explain in the PR why it does not matter.
+- Never exclude files, lower a threshold or mirror the implementation in a test to raise the score.
+- Report the score and the survivors in the PR. Report only until a baseline exists. Then set a failing threshold.
 
 ## Collaboration
 

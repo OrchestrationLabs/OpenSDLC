@@ -73,7 +73,7 @@ Read the [architecture proposals](adr/README.md) or [record a new decision](adr/
 - **UI** — React, TypeScript, Vite, shadcn/ui and [Dice UI Kanban](https://diceui.com/docs/components/base/kanban). Keep drag logic in the board component. Test keyboard use and refused moves. Credit copied components.
 - **Local development** — Aspire, Docker, OpenTelemetry, xUnit and Testcontainers. CI uses the fake agent.
 - **Adapters** — Keep [OpenCode](https://opencode.ai/docs/build/api), OpenShell and Git types behind [ports](#module-layout). Keep [Wolverine](https://wolverinefx.net/guide/durability/sagas.html) and Marten types out of `Domain`. Keep credentials out of workflows. Test saved waits, concurrent approvals and session recovery with pinned versions.
-- **Later** — Consider React Flow, Monaco, and TanStack Query. The board and graph edit the same workflow. Defer brokers, Kubernetes, billing and multi-tenancy. Limit event sourcing to run events.
+- **Later** — Consider React Flow, Monaco, TanStack Query and UI types generated from the API’s OpenAPI document. The board and graph edit the same workflow. Defer brokers, Kubernetes, billing and multi-tenancy. Limit event sourcing to run events.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/runtime.dark.png">
