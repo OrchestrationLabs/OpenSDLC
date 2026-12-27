@@ -1,6 +1,6 @@
 # Contributing to OpenSDLC
 
-Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on independently. The project is in design. There is no application build or test command yet.
+Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on independently. The project is in design. Build and test the API with the [verification commands](AGENTS.md#verification).
 
 ## Track work
 

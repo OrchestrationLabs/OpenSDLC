@@ -1,0 +1,25 @@
+using System.Reflection;
+
+namespace OpenSDLC.ArchitectureTests.Support;
+
+/// <summary>
+/// The module assemblies that the host ships. The test project references the host,
+/// so every module the host references is in the test output folder.
+/// </summary>
+internal static class ProductionModules
+{
+    public const string AssemblyPrefix = "OpenSDLC.Modules.";
+
+    public static IReadOnlyList<Assembly> Assemblies { get; } =
+    [
+        .. Directory.EnumerateFiles(AppContext.BaseDirectory, $"{AssemblyPrefix}*.dll")
+            .Order(StringComparer.Ordinal)
+            .Select(Assembly.LoadFrom),
+    ];
+
+    /// <summary>A module's root namespace is its assembly name.</summary>
+    public static IReadOnlyList<string> Roots { get; } =
+        [.. Assemblies.Select(assembly => assembly.GetName().Name!)];
+
+    public static ModuleDependencies Dependencies() => ModuleDependencies.Load(Assemblies, Roots);
+}

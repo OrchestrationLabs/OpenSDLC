@@ -46,7 +46,16 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 
 ## Verification
 
-This repository starts with documentation. No application build or test commands have been established. Do not invent successful builds. Once projects exist, follow their checked-in toolchain and CI commands.
+Run the backend commands from the repository root with the .NET SDK 10 or newer. They were verified from a clean clone.
+
+```sh
+dotnet build src/backend/OpenSDLC.slnx
+dotnet test --solution src/backend/OpenSDLC.slnx
+dotnet run --project src/backend/OpenSDLC.Api
+curl http://localhost:5080/health
+```
+
+The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. For other projects, follow their checked-in toolchain and CI commands.
 
 | Change | Required evidence |
 |---|---|
