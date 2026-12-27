@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Modules/">
+    <Project Path="Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="../../tests/Architecture/OpenSDLC.ArchitectureTests.csproj" />
+    <Project Path="../../tests/Architecture/Support/Fixtures/StrayModule/OpenSDLC.ArchitectureTests.StrayModule.csproj" />
+    <Project Path="../../tests/Integration/OpenSDLC.IntegrationTests.csproj" />
+  </Folder>
+  <Project Path="OpenSDLC.Api/OpenSDLC.Api.csproj" />
+</Solution>
