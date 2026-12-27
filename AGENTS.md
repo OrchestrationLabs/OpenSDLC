@@ -64,7 +64,7 @@ The build fails on a warning or a broken [code rule](src/backend/README.md#code-
 | Change | Required evidence |
 |---|---|
 | OpenSpec | Run `openspec validate --all --strict`. Test the scenarios separately. Keep proposals out of current specs until verified and merged. |
-| Documentation | Check links, anchors, reachability, diagrams, examples and milestone claims |
+| Documentation | Run `python scripts/check_docs.py` for links, anchors, reachability and the ADR index. Check diagrams, examples and milestone claims by hand. |
 | Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs. Once wired, a [mutation run](#mutation-testing) on the changed code. |
 | Module boundary or port | Architecture tests for module references, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |

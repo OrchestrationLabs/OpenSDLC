@@ -38,6 +38,20 @@ openspec validate --all --strict
 3. Test each scenario, check off completed tasks and run strict validation. Link the change and evidence in the PR. Validation checks structure only.
 4. After the implementation merges, run `openspec archive <name>` in a follow-up PR. Review the updated specs, repair moved links and examples, then rerun strict validation.
 
+## CI
+
+Every pull request and every push to `main` runs the [CI workflow](.github/workflows/ci.yml). It uses no secret, calls no model and deploys nothing.
+
+| Job | Runs |
+| --- | --- |
+| Backend | The build and test [commands](AGENTS.md#verification) |
+| Frontend | `npm ci`, type check, lint, tests and build from the [UI README](src/frontend/README.md#commands) |
+| Documentation | `python scripts/check_docs.py`, its own tests and `openspec validate --all --strict` |
+
+- Run the same commands locally before you push.
+- Pin every action to a commit and write its version beside it. Give the workflow read access only.
+- The documentation check does not render diagrams. Check those by hand.
+
 ## Security review
 
 **Trial.** Run the diff review of the [security audit skill](https://github.com/cloudflare/security-audit-skill) once per pull request that changes code, before you ask for review. Do not run it per commit. The owner keeps or drops it after five pull requests.
