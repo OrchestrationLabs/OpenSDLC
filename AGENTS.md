@@ -45,7 +45,8 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Before adding a dependency or upgrading a major version, confirm its license allows commercial use and its maintainer is trustworthy. Ask the owner before adding code under GPL, AGPL or a source-available license.
 - In the UI, a feature imports only from `shared/` and from another feature’s `api/`. Enforce this with lint.
 - In the UI, put one component or hook in a file named after it. A feature keeps its API types in one `<feature>Types.ts` under `api/`. A type that only one file uses may stay in that file.
-- Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Merge tests that differ only in inputs into one theory. Use builders for entities with more than four inputs. A fake stands in for every model call.
+- Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Use builders for entities with more than four inputs. A fake stands in for every model call.
+- Never copy a test to change its inputs. Write one theory with `InlineData`, or `MemberData` for objects. In the UI, use `test.each`. Keep separate tests only when the steps or the assertions differ.
 
 ## Verification
 
