@@ -11,7 +11,8 @@ Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the rele
 | Step | Command | Result |
 | --- | --- | --- |
 | Install | `npm ci` | Installs the pinned versions from `package-lock.json`. |
-| Start | `npm run dev` | Serves <http://localhost:5173> with reload. |
+| Start with the API | `dotnet run --project src/backend/OpenSDLC.AppHost` from the repository root | Starts PostgreSQL, the API and this UI on <http://localhost:5173>. See [run everything](../backend/README.md#run-everything). |
+| Start alone | `npm run dev` | Serves <http://localhost:5173> with reload. The page shows **Unavailable** unless an API runs on the proxy target. |
 | Type check | `npm run typecheck` | Checks `src`, `tests` and the config files in strict mode. |
 | Lint | `npm run lint` | Fails on any error or warning. |
 | Test | `npm test` | Runs the unit and component tests once. |
@@ -26,9 +27,8 @@ The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healt
 | --- | --- | --- |
 | `VITE_API_CLIENT` | `http` | `http` calls the API. `stub` answers connected without a request. Any other value means `http`. |
 | `VITE_API_BASE_URL` | `/api` | Prefix for API requests. The browser asks for `/api/health`. |
-| `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. |
+| `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. The AppHost sets it to the API it started. |
 
-- [`.env.development`](.env.development) sets `VITE_API_CLIENT=stub`, so `npm run dev` works before the API exists. Delete that file once the API has merged.
 - Set a variable on the command line or in an untracked `.env.development.local`. The `VITE_` variables are fixed at build time.
 - The proxy keeps requests on one origin, so the API needs no CORS change. A deployment must route `/api` to the API or build with an absolute `VITE_API_BASE_URL`, which does need CORS.
 - The defaults live in [`apiDefaults.ts`](src/shared/config/apiDefaults.ts) and [`vite.config.ts`](vite.config.ts).
@@ -37,9 +37,10 @@ The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healt
 
 | State | How to reach it | What the page shows |
 | --- | --- | --- |
-| Connected, stub | `npm run dev` | **Connected (stub)** and a note that no request reached the API. |
-| Unavailable | `VITE_API_CLIENT=http npm run dev` with no API running | **Unavailable**, the reason and a **Retry** button. |
-| Connected | Start the API on the proxy target, then press **Retry** | **Connected**. |
+| Connected | Start with the API | **Connected**. |
+| Unavailable | Stop the API, or run `npm run dev` with no API running, then press **Check again** | **Unavailable**, the reason and a **Retry** button. |
+| Connected again | Start the API, then press **Retry** | **Connected**. |
+| Connected, stub | `VITE_API_CLIENT=stub npm run dev` | **Connected (stub)** and a note that no request reached the API. |
 
 - The result sits in a `role="status"` region, so a screen reader announces each change.
 - Press Tab to reach the button, then Enter or Space. It stays in place and keeps focus through a retry. It reads **Retry** when unavailable and **Check again** otherwise.

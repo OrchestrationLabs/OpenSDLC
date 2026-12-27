@@ -55,11 +55,11 @@ Run the backend commands from the repository root with the .NET 10 SDK. They wer
 ```sh
 dotnet build src/backend/OpenSDLC.slnx
 dotnet test --solution src/backend/OpenSDLC.slnx
-dotnet run --project src/backend/OpenSDLC.Api
+dotnet run --project src/backend/OpenSDLC.AppHost
 curl http://localhost:5000/health
 ```
 
-The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. Run the UI commands from `src/frontend` as its [README](src/frontend/README.md) lists them. For other projects, follow their checked-in toolchain and CI commands.
+The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). The integration tests and the third command need Docker running. That command [starts PostgreSQL, the API and the UI](src/backend/README.md#run-everything), and the UI needs Node.js 26. Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. Run the UI commands from `src/frontend` as its [README](src/frontend/README.md) lists them. For other projects, follow their checked-in toolchain and CI commands.
 
 | Change | Required evidence |
 |---|---|

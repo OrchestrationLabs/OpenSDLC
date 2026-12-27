@@ -6,6 +6,9 @@
     <Project Path="../../tests/Architecture/OpenSDLC.ArchitectureTests.csproj" />
     <Project Path="../../tests/Architecture/Support/Fixtures/StrayModule/OpenSDLC.ArchitectureTests.StrayModule.csproj" />
     <Project Path="../../tests/Integration/OpenSDLC.IntegrationTests.csproj" />
+    <Project Path="../../tests/Unit/OpenSDLC.UnitTests.csproj" />
   </Folder>
   <Project Path="OpenSDLC.Api/OpenSDLC.Api.csproj" />
+  <Project Path="OpenSDLC.AppHost/OpenSDLC.AppHost.csproj" />
+  <Project Path="OpenSDLC.ServiceDefaults/OpenSDLC.ServiceDefaults.csproj" />
 </Solution>

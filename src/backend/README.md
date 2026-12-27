@@ -4,6 +4,27 @@
 
 One ASP.NET Core host and its modules. Build it with the .NET 10 SDK, the current LTS.
 
+## Run everything
+
+One command starts PostgreSQL, the API and the UI. Run it from the repository root.
+
+```sh
+dotnet run --project src/backend/OpenSDLC.AppHost
+```
+
+| Open | Address |
+| --- | --- |
+| UI | <http://localhost:5173> |
+| API | <http://localhost:5000/health> |
+| Aspire dashboard | The login link that the command prints |
+
+- It needs Docker running and Node.js 26. The UI does not install on an older Node.
+- The API waits for the database and applies its migrations at startup. The UI waits for the API.
+- Aspire generates the database password on the first run and keeps it under `.aspire/secrets/` in your user folder. Nothing secret is in the repository.
+- Data lives in a Docker volume and survives a restart. Remove the volume whose name ends in `postgres-data` to start empty.
+- Stop with Ctrl+C. That also removes the database container.
+- [`ResourceNames.cs`](OpenSDLC.AppHost/ResourceNames.cs) holds the names, paths and the UI port.
+
 ## Layout
 
 Folders marked planned do not exist yet. Create each one with the task that needs it. The [architecture guide](../../docs/ARCHITECTURE.md#module-layout) is the authority.
@@ -18,15 +39,16 @@ src/backend/
       Contracts/              public: the only types another module may use
       Domain/                 internal: entities and rules, no framework types
       Application/            planned: one folder per use case
-      Infrastructure/         planned: persistence in the module's own schema
+      Infrastructure/         internal: persistence in the module's own schema, with its migrations
     Boards/ Workflows/ Agents/ Execution/ Governance/ Artifacts/    planned
   Integrations/               planned: implements the ports that modules own
-  OpenSDLC.AppHost/           planned: local startup with Aspire
-  OpenSDLC.ServiceDefaults/   planned
+  OpenSDLC.AppHost/           local startup with Aspire: PostgreSQL, the API and the UI
+  OpenSDLC.ServiceDefaults/   telemetry that every service sends the same way
 tests/
   Architecture/               module and code rules, with deliberate violations
-  Integration/                calls the host in memory
-  Unit/ EndToEnd/             planned
+  Integration/                runs the host in memory against PostgreSQL in a container
+  Unit/                       domain rules of each module
+  EndToEnd/                   planned
 ```
 
 References point one way:
@@ -38,12 +60,25 @@ References point one way:
 
 Details:
 
-- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
-- `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module and has no features yet.
-- `../../tests/Integration/` calls the host in memory and holds its own copy of the health contract, so a changed constant fails a test. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
+- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
+- `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectCatalog`.
+- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. `../../tests/Unit/` covers domain rules and needs nothing running. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
+
+## Migrations
+
+Each module keeps its migrations and its migration history table in its own schema. [`dotnet-tools.json`](../../dotnet-tools.json) pins the `dotnet-ef` tool.
+
+```sh
+dotnet tool restore
+dotnet ef migrations add <Name> --project src/backend/Modules/Projects --startup-project src/backend/Modules/Projects --output-dir Infrastructure/Migrations
+```
+
+- The command needs no database. Review the generated file before you commit it.
+- Change the generated `public partial class` to `internal`. The public surface test fails until you do.
+- The code rules skip the `Migrations` folder, because the tool writes those files.
 
 ## What the architecture tests check
 
@@ -55,10 +90,11 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 - **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
 - **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
 - **No hidden module** — the host references every project under `Modules/`, so the rules see it.
+- **Schema access** — every table a module maps is in the schema named after the module. The rule reads each module's EF Core model. It does not see raw SQL.
 - **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
 - **Each rule proves itself** — a fixture under `Support/Fixtures/` breaks each rule on purpose, and a test asserts the rule reports exactly that violation.
 
-Not checked yet: schema access, which waits for the first database, and the rule that no module references `Integrations`, which waits for the first integration.
+Not checked yet: the rule that no module references `Integrations`, which waits for the first integration.
 
 ## Code rules in the build
 
@@ -70,19 +106,18 @@ Not checked yet: schema access, which waits for the first database, and the rule
 | One type per file, named after it | `MA0048` |
 | No nested types | `NestedTypeTests`. No adopted analyzer reports every nested type. |
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
-| Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. |
+| Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. The Aspire packages carry no brackets, because Aspire's own tooling rejects a range. |
 | A module uses another module only through its `Contracts` | `ModuleBoundaryTests` |
 | Only the `Contracts` of a module are public | `ModuleBoundaryTests` |
 | Every type of a module sits under the namespace named after its assembly | `ModuleBoundaryTests`. The other module rules find a module by namespace, so this one closes the gap. |
 | `Domain` uses no framework type, only `System` and module types | `DomainDependencyTests` |
 | Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
 | The rules see every module | `ModuleDiscoveryTests` fails when the host does not reference a project under `Modules/` |
+| A module maps tables only in its own schema | `SchemaAccessTests` |
 
 [CodeRules.globalconfig](CodeRules.globalconfig) makes `AV1561` and `MA0048` fail the build, keeps `MA0051` as a suggestion and switches every other rule of the two analyzers off. The limits apply to production and test code. Analyzers skip generated code.
 
 The remaining [code rules](../../AGENTS.md#code-rules) need judgement and are checked in review. That includes whether a constructor takes only injected dependencies. A command may share a file with its handler, but `MA0048` rejects that today. Configure `MA0048.mode` when the first command arrives.
-
-The schema access test from [ADR 0014](../../docs/adr/0014-module-structure.md) waits for the first database in [task 3.1](../../openspec/changes/bootstrap-local-stack/tasks.md#local-startup).
 
 ## Packages and licenses
 
@@ -93,6 +128,12 @@ Versions are in `../../Directory.Packages.props`. Each license was read from the
 | [Meziantou.Analyzer](https://github.com/meziantou/Meziantou.Analyzer) | MIT | Analyzer for method length and file names |
 | [CSharpGuidelinesAnalyzer](https://github.com/bkoelman/CSharpGuidelinesAnalyzer) | Apache-2.0 | Analyzer for parameter counts |
 | [xunit.v3](https://github.com/xunit/xunit) | Apache-2.0 | Test framework |
-| [Microsoft.AspNetCore.Mvc.Testing](https://github.com/dotnet/aspnetcore) | MIT | In-memory host for the health test |
+| [Microsoft.AspNetCore.Mvc.Testing](https://github.com/dotnet/aspnetcore) | MIT | In-memory host for the integration tests |
 | [TngTech.ArchUnitNET](https://github.com/TNG/ArchUnitNET) | Apache-2.0 | Type dependencies for the architecture tests |
 | [Microsoft.CodeAnalysis.CSharp](https://github.com/dotnet/roslyn) | MIT | Parser for the nested type test |
+| [Microsoft.EntityFrameworkCore](https://github.com/dotnet/efcore) | MIT | Persistence, migrations and the `dotnet-ef` tool |
+| [Npgsql.EntityFrameworkCore.PostgreSQL](https://github.com/npgsql/efcore.pg) | PostgreSQL | EF Core provider for PostgreSQL. The license is permissive, like MIT. |
+| [Aspire.Hosting](https://github.com/microsoft/aspire) | MIT | Local startup. Four packages: AppHost, Dotnet, JavaScript and PostgreSQL. |
+| [OpenTelemetry](https://github.com/open-telemetry/opentelemetry-dotnet) | Apache-2.0 | Logs, metrics and traces. Four packages. |
+| [YamlDotNet](https://github.com/aaubry/YamlDotNet) | MIT | Not used directly. Aspire 17.0.2 brings in 18.1.0, which has advisory GHSA-r5w3-c3gf-w53h. The AppHost lifts it to 18.1.2. Remove it when Aspire ships the fix. |
+| [Testcontainers.PostgreSql](https://github.com/testcontainers/testcontainers-dotnet) | MIT | PostgreSQL container for the integration tests |
