@@ -7,7 +7,8 @@ namespace OpenSDLC.ArchitectureTests.Support;
 
 /// <summary>
 /// Finds the types that break the module rules of ADR 0014.
-/// A module is every type under one root namespace.
+/// A module is every type under one root namespace. For a module assembly,
+/// that root is the assembly name.
 /// </summary>
 internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection<string> moduleRoots)
 {
@@ -18,19 +19,22 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
     public IReadOnlyList<string> ReferencesPastContracts() => Describe(IsPastContracts);
 
     /// <summary>Only the contracts of a module may be public.</summary>
-    public IReadOnlyList<string> PublicTypesOutsideContracts() =>
-    [
-        .. architecture.Types
-            .Where(IsPublicOutsideContracts)
-            .Select(type => type.FullName)
-            .Order(StringComparer.Ordinal),
-    ];
+    public IReadOnlyList<string> PublicTypesOutsideContracts() => Names(IsPublicOutsideContracts);
+
+    /// <summary>
+    /// Every type of a module assembly sits under the namespace named after the assembly.
+    /// The other rules find a module by namespace, so a type elsewhere would escape them.
+    /// </summary>
+    public IReadOnlyList<string> TypesOutsideModuleNamespace() => Names(IsOutsideModuleNamespace);
 
     /// <summary>A domain may use only the base class library and module types.</summary>
     public IReadOnlyList<string> FrameworkReferencesInDomain() => Describe(IsFrameworkReferenceInDomain);
 
     /// <summary>Inside its own module, a domain may use only the domain and the contracts.</summary>
     public IReadOnlyList<string> OuterLayerReferencesInDomain() => Describe(IsOuterLayerReferenceInDomain);
+
+    private IReadOnlyList<string> Names(Func<IType, bool> breaksRule) =>
+        [.. architecture.Types.Where(breaksRule).Select(type => type.FullName).Order(StringComparer.Ordinal)];
 
     private IReadOnlyList<string> Describe(Func<ITypeDependency, bool> breaksRule) =>
     [
@@ -56,6 +60,11 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
         type.Visibility == Visibility.Public
         && ModuleOf(type) is { } module
         && !IsInLayer(type, module, ModuleLayers.Contracts);
+
+    private bool IsOutsideModuleNamespace(IType type) =>
+        !type.IsCompilerGenerated
+        && moduleRoots.Contains(type.Assembly.Name, StringComparer.Ordinal)
+        && !Namespaces.IsWithin(type.Namespace.FullName, type.Assembly.Name);
 
     private bool IsOuterLayerReferenceInDomain(ITypeDependency dependency) =>
         ModuleOf(dependency.Origin) is { } module

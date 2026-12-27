@@ -46,7 +46,7 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 
 ## Verification
 
-Run the backend commands from the repository root with the .NET SDK 10 or newer. They were verified from a clean clone.
+Run the backend commands from the repository root with the .NET 10 SDK. They were verified from a clean clone.
 
 ```sh
 dotnet build src/backend/OpenSDLC.slnx

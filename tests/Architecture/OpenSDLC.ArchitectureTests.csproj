@@ -18,6 +18,12 @@
   <!-- The host references every module, so its output folder holds every module assembly. -->
   <ItemGroup>
     <ProjectReference Include="../../src/backend/OpenSDLC.Api/OpenSDLC.Api.csproj" />
+    <ProjectReference Include="Support/Fixtures/StrayModule/OpenSDLC.ArchitectureTests.StrayModule.csproj" />
+  </ItemGroup>
+
+  <!-- The StrayModule fixture is a project of its own. Keep its files out of this one. -->
+  <ItemGroup>
+    <Compile Remove="Support/Fixtures/StrayModule/**" />
   </ItemGroup>
 
 </Project>

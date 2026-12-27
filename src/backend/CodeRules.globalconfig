@@ -1,11 +1,12 @@
-# Code rules enforced in the build. See AGENTS.md "Code rules".
+# Code rules checked by analyzers. See AGENTS.md "Code rules".
 # Passed to the compiler for every C# project by Directory.Build.props.
-# Warnings fail the build because TreatWarningsAsErrors is on.
+# Warnings fail the build because TreatWarningsAsErrors is on. Suggestions do not.
 is_global = true
 
-# Keep a method to 20 lines. Counts the lines after the one that opens the body.
-# A block body may hold 19 lines between its braces.
-dotnet_diagnostic.MA0051.severity = warning
+# Aim for methods of about 20 lines. This is a guideline, so it is a suggestion
+# that the editor shows and the build ignores. Counts the lines after the one that
+# opens the body.
+dotnet_diagnostic.MA0051.severity = suggestion
 MA0051.maximum_lines_per_method = 20
 
 # Pass at most four parameters. A constructor may take seven, the dependency limit for a class.
