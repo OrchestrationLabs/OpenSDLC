@@ -16,7 +16,7 @@ Start **API** and **UI** in parallel. Link the tasks you pick in your PR.
 
 After API and UI, work on startup and CI in parallel.
 
-- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets.
+- [ ] 3.1 Add Aspire AppHost and service defaults. Connect the UI, API and PostgreSQL. Apply the first EF Core migration without committing secrets. Add the schema access [architecture test](../../../docs/adr/0014-module-structure.md) deferred from 1.1, with a deliberate violation.
 - [ ] 3.2 Have a second developer start everything with one documented command, write and read a record, restart the app and read it again.
 
 ## CI

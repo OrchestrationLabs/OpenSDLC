@@ -10,6 +10,6 @@ internal static class FixtureModules
 
     public static IReadOnlyList<string> Roots { get; } = [$"{Root}.Owner", $"{Root}.Trespasser"];
 
-    public static ModuleDependencies Dependencies() =>
-        ModuleDependencies.Load([typeof(FixtureModules).Assembly], Roots);
+    public static ModuleRules Rules() =>
+        ModuleRules.Load([typeof(FixtureModules).Assembly], Roots);
 }

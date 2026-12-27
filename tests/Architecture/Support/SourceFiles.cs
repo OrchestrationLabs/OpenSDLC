@@ -9,6 +9,8 @@ internal static class SourceFiles
 
     private static readonly string[] BuildFolders = ["bin", "obj"];
 
+    private static readonly string ModulesFolder = Path.Combine("src", "backend", "Modules");
+
     public static string RepositoryRoot { get; } = FindRoot(new DirectoryInfo(AppContext.BaseDirectory));
 
     public static IReadOnlyList<string> CSharp() =>
@@ -18,6 +20,16 @@ internal static class SourceFiles
             .SelectMany(folder => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories))
             .Select(path => Path.GetRelativePath(RepositoryRoot, path))
             .Where(path => !path.Split(Path.DirectorySeparatorChar).Intersect(BuildFolders).Any())
+            .Order(StringComparer.Ordinal),
+    ];
+
+    /// <summary>The name of every project under the modules folder, whether the host references it or not.</summary>
+    public static IReadOnlyList<string> ModuleProjectNames() =>
+    [
+        .. Directory
+            .EnumerateFiles(Path.Combine(RepositoryRoot, ModulesFolder), "*.csproj", SearchOption.AllDirectories)
+            .Select(Path.GetFileNameWithoutExtension)
+            .OfType<string>()
             .Order(StringComparer.Ordinal),
     ];
 

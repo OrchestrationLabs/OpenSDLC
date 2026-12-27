@@ -8,7 +8,7 @@ One ASP.NET Core host and its modules. Build it with the .NET SDK 10 or newer.
 
 - `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
 - `Modules/<Module>/` holds one project per module. Only `Contracts` is public. Projects is the first module and has no features yet.
-- `../../tests/Integration/` calls the host in memory. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`.
+- `../../tests/Integration/` calls the host in memory and holds its own copy of the health contract, so a changed constant fails a test. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`.
 - `../../global.json` selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10. It pins no SDK version.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
@@ -25,7 +25,10 @@ Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner fro
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
 | Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. |
 | A module uses another module only through its `Contracts` | `ModuleBoundaryTests` |
-| `Domain` uses only `System` and module types | `DomainDependencyTests` |
+| Only the `Contracts` of a module are public | `ModuleBoundaryTests` |
+| `Domain` uses no framework type, only `System` and module types | `DomainDependencyTests` |
+| Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
+| The rules see every module | `ModuleDiscoveryTests` fails when the host does not reference a project under `Modules/` |
 
 [CodeRules.globalconfig](CodeRules.globalconfig) switches the three analyzer rules on and every other rule of the two analyzers off. The limits apply to production and test code. Analyzers skip generated code.
 

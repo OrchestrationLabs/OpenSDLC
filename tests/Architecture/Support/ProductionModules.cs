@@ -21,5 +21,12 @@ internal static class ProductionModules
     public static IReadOnlyList<string> Roots { get; } =
         [.. Assemblies.Select(assembly => assembly.GetName().Name!)];
 
-    public static ModuleDependencies Dependencies() => ModuleDependencies.Load(Assemblies, Roots);
+    public static ModuleRules Rules() => ModuleRules.Load(Assemblies, Roots);
+
+    /// <summary>
+    /// The module projects that the host does not ship. The rules never see them,
+    /// so a module project must be referenced by the host.
+    /// </summary>
+    public static IReadOnlyList<string> NotShipped(IEnumerable<string> projectNames) =>
+        [.. projectNames.Except(Roots, StringComparer.Ordinal)];
 }

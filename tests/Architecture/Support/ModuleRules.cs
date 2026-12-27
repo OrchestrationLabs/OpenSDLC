@@ -6,19 +6,31 @@ using Assembly = System.Reflection.Assembly;
 namespace OpenSDLC.ArchitectureTests.Support;
 
 /// <summary>
-/// Finds type references that break the module rules of ADR 0014.
+/// Finds the types that break the module rules of ADR 0014.
 /// A module is every type under one root namespace.
 /// </summary>
-internal sealed class ModuleDependencies(Architecture architecture, IReadOnlyCollection<string> moduleRoots)
+internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection<string> moduleRoots)
 {
-    public static ModuleDependencies Load(IEnumerable<Assembly> assemblies, IReadOnlyCollection<string> moduleRoots) =>
+    public static ModuleRules Load(IEnumerable<Assembly> assemblies, IReadOnlyCollection<string> moduleRoots) =>
         new(new ArchLoader().LoadAssemblies([.. assemblies]).Build(), moduleRoots);
 
     /// <summary>A module may use another module only through its contracts.</summary>
     public IReadOnlyList<string> ReferencesPastContracts() => Describe(IsPastContracts);
 
+    /// <summary>Only the contracts of a module may be public.</summary>
+    public IReadOnlyList<string> PublicTypesOutsideContracts() =>
+    [
+        .. architecture.Types
+            .Where(IsPublicOutsideContracts)
+            .Select(type => type.FullName)
+            .Order(StringComparer.Ordinal),
+    ];
+
     /// <summary>A domain may use only the base class library and module types.</summary>
     public IReadOnlyList<string> FrameworkReferencesInDomain() => Describe(IsFrameworkReferenceInDomain);
+
+    /// <summary>Inside its own module, a domain may use only the domain and the contracts.</summary>
+    public IReadOnlyList<string> OuterLayerReferencesInDomain() => Describe(IsOuterLayerReferenceInDomain);
 
     private IReadOnlyList<string> Describe(Func<ITypeDependency, bool> breaksRule) =>
     [
@@ -39,6 +51,18 @@ internal sealed class ModuleDependencies(Architecture architecture, IReadOnlyCol
             && !origin.Equals(target, StringComparison.Ordinal)
             && !IsInLayer(dependency.Target, target, ModuleLayers.Contracts);
     }
+
+    private bool IsPublicOutsideContracts(IType type) =>
+        type.Visibility == Visibility.Public
+        && ModuleOf(type) is { } module
+        && !IsInLayer(type, module, ModuleLayers.Contracts);
+
+    private bool IsOuterLayerReferenceInDomain(ITypeDependency dependency) =>
+        ModuleOf(dependency.Origin) is { } module
+        && IsInLayer(dependency.Origin, module, ModuleLayers.Domain)
+        && module.Equals(ModuleOf(dependency.Target), StringComparison.Ordinal)
+        && !IsInLayer(dependency.Target, module, ModuleLayers.Domain)
+        && !IsInLayer(dependency.Target, module, ModuleLayers.Contracts);
 
     private bool IsFrameworkReferenceInDomain(ITypeDependency dependency) =>
         ModuleOf(dependency.Origin) is { } origin
