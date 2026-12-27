@@ -31,7 +31,7 @@ These instructions apply to coding assistants working in this repository. Runtim
 
 Apply these from the first production code. [ADR 0014](docs/adr/0014-module-structure.md) explains the layout.
 
-- Keep a method to 20 lines and one job. Pass at most four parameters. Beyond that, use a parameter object or a builder. Enforce both limits in the build.
+- Aim for methods of about 20 lines with one job. A longer method is fine when splitting it would hurt clarity. Pass at most four parameters. Beyond that, use a parameter object or a builder. Enforce only the parameter limit in the build.
 - Split a class that needs more than seven dependencies.
 - Follow SOLID, YAGNI and DRY. Build only what the current task needs. Extract shared code on its third use. Prefer duplication to coupling two modules.
 - Use a pattern such as builder, strategy or adapter only when it removes a real problem. Every port implementation is already an adapter.
@@ -40,7 +40,8 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
 - Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
 - Name anything the outside world fixes, such as URLs, paths, ports and vendor codes, as a constant or an option. Tests reference the constant.
-- Treat warnings as errors. Pin package versions centrally. Confirm a dependency still has a permissive license before each major upgrade.
+- Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.
+- Before adding a dependency or upgrading a major version, confirm its license allows commercial use and its maintainer is trustworthy. Ask the owner before adding code under GPL, AGPL or a source-available license.
 - In the UI, a feature imports only from `shared/` and from another feature’s `api/`. Enforce this with lint.
 - Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Merge tests that differ only in inputs into one theory. Use builders for entities with more than four inputs. A fake stands in for every model call.
 
@@ -57,6 +58,7 @@ This repository starts with documentation. No application build or test commands
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
 | UI | Type check, relevant component tests and a keyboard-accessible walkthrough including a rejected action |
+| Pull request with code | During the [security review trial](CONTRIBUTING.md#security-review), one diff review of the whole change, not one per commit. Report its result and cost, or that it did not run. |
 
 Run the narrow tests first and then the available suite. Report what passed, what was skipped and why. Never claim a live integration was exercised by a fake.
 
