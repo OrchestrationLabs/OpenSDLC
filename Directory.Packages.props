@@ -11,6 +11,11 @@
     <GlobalPackageReference Include="Meziantou.Analyzer" Version="[3.0.363]" />
   </ItemGroup>
 
+  <!-- Lets a module register its services without a host framework. -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="[10.0.16]" />
+  </ItemGroup>
+
   <!-- Persistence. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="[10.0.16]" />

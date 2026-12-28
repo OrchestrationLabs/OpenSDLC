@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <!-- Unit tests reach the module's internal types. No other project may. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenSDLC.UnitTests" />
+  </ItemGroup>
+
+</Project>

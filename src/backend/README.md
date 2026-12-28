@@ -44,7 +44,8 @@ src/backend/
         Ports/                interfaces that Infrastructure implements
       Infrastructure/         internal
         Persistence/          context, mappings, stores and Migrations/ in the module's own schema
-    Boards/ Workflows/ Agents/ Execution/ Governance/ Artifacts/    planned
+    Execution/                owns the agent port and the offline agent that implements it
+    Boards/ Workflows/ Agents/ Governance/ Artifacts/    planned
   Integrations/               planned: implements the ports that modules own
   OpenSDLC.AppHost/           local startup with Aspire: PostgreSQL, the API and the UI
   OpenSDLC.ServiceDefaults/   telemetry that every service sends the same way
@@ -75,6 +76,20 @@ Details:
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
+
+## Offline agent
+
+The Execution module plays a scripted agent in memory. It needs no account, network or Docker, and it writes nothing to the checkout. Run its scenarios from the repository root:
+
+```sh
+dotnet test --project tests/Unit --filter-namespace "OpenSDLC.UnitTests.Modules.Execution*"
+```
+
+- `IAgentRuntime` in `Application/Ports/AgentRuntime/` is the port. A live runtime implements the same assignments, events, answers and cancellation.
+- A plan assignment proposes a plan, asks one question and revises the plan after the answer. Only a patch assignment returns a patch, and it needs an approved plan.
+- Every event says that it is simulated.
+- The script is for the Phase 0 demo. Its attempts are gone after a restart.
+- No endpoint uses it yet. The [stage thread](../../openspec/changes/human-agent-collaboration/tasks.md) connects it.
 
 ## Migrations
 
@@ -120,9 +135,9 @@ Not checked yet: the rule that no module references `Integrations`, which waits 
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
 | Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. The Aspire packages carry no brackets, because Aspire's own tooling rejects a range. |
 | A module uses another module only through its `Contracts` | `ModuleBoundaryTests` |
-| Only the `Contracts` and the registration class of a module are public | `ModuleBoundaryTests` |
-| Inside its module, `Contracts` uses only `Contracts` | `ModuleBoundaryTests` |
-| Every type of a module sits under the namespace named after its assembly | `ModuleBoundaryTests`. The other module rules find a module by namespace, so this one closes the gap. |
+| Only the `Contracts` and the registration class of a module are public | `PublicSurfaceTests` |
+| Inside its module, `Contracts` uses only `Contracts` | `ContractsDependencyTests` |
+| Every type of a module sits under the namespace named after its assembly | `ModuleNamespaceTests`. The other module rules find a module by namespace, so this one closes the gap. |
 | `Domain` uses no framework type, only `System` and module types | `DomainDependencyTests` |
 | Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
 | Inside its module, `Application` never uses `Infrastructure` | `ApplicationDependencyTests` |

@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Modules/">
+    <Project Path="Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <Project Path="Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
   </Folder>
   <Folder Name="/Tests/">
