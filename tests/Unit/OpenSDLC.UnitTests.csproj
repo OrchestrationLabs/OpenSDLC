@@ -15,6 +15,7 @@
 
   <!-- Each module lets this project see its internal types. -->
   <ItemGroup>
+    <ProjectReference Include="../../src/backend/Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <ProjectReference Include="../../src/backend/Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
   </ItemGroup>
 

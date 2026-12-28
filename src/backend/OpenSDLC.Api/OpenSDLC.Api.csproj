@@ -2,6 +2,7 @@
 
   <!-- The host composes the modules. Reference each module project here. -->
   <ItemGroup>
+    <ProjectReference Include="../Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <ProjectReference Include="../Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
     <ProjectReference Include="../OpenSDLC.ServiceDefaults/OpenSDLC.ServiceDefaults.csproj" />
   </ItemGroup>
