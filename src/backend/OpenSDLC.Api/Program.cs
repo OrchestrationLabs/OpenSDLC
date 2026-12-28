@@ -1,14 +1,14 @@
 using OpenSDLC.Api;
 using OpenSDLC.Api.Health;
 using OpenSDLC.Api.Projects;
-using OpenSDLC.Modules.Execution;
+using OpenSDLC.Integrations.OfflineAgent;
 using OpenSDLC.Modules.Projects;
 using OpenSDLC.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-builder.Services.AddExecutionModule();
+builder.Services.AddOfflineAgent();
 builder.Services.AddProjectsModule(
     services => services.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionNames.Database));
 

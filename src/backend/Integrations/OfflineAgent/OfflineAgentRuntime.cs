@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
-namespace OpenSDLC.Modules.Execution.Infrastructure.OfflineAgent;
+namespace OpenSDLC.Integrations.OfflineAgent;
 
 /// <summary>Plays a fixed script in memory. It calls no model, opens no connection and writes no file.</summary>
 internal sealed class OfflineAgentRuntime : IAgentRuntime

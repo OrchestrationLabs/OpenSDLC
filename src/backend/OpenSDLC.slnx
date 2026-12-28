@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Integrations/">
+    <Project Path="Integrations/OfflineAgent/OpenSDLC.Integrations.OfflineAgent.csproj" />
+  </Folder>
   <Folder Name="/Modules/">
     <Project Path="Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <Project Path="Modules/Projects/OpenSDLC.Modules.Projects.csproj" />

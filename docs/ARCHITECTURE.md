@@ -118,7 +118,7 @@ src/
     OpenSDLC.AppHost/
     OpenSDLC.ServiceDefaults/
     Modules/{Projects,Boards,Workflows,Agents,Execution,Governance,Artifacts}/
-    Integrations/{Sandbox,OpenCode,Git,GitHub}/
+    Integrations/{OfflineAgent,Sandbox,OpenCode,Git,GitHub}/
     SharedKernel/
   frontend/src/{app,features,shared}/
 tests/{Unit,Integration,Architecture,EndToEnd}/

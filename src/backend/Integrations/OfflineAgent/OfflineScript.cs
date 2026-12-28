@@ -1,4 +1,4 @@
-namespace OpenSDLC.Modules.Execution.Infrastructure.OfflineAgent;
+namespace OpenSDLC.Integrations.OfflineAgent;
 
 /// <summary>What the offline agent says. The same input always gives the same text.</summary>
 internal static class OfflineScript

@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 
-namespace OpenSDLC.Modules.Execution.Infrastructure.OfflineAgent;
+namespace OpenSDLC.Integrations.OfflineAgent;
 
 /// <summary>Numbers and keeps the events of one attempt. Any number of readers can follow it from the start.</summary>
 internal sealed class EventLog

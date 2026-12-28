@@ -1,11 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- The unit tests and each integration that implements a port reach the module's internal types. No other project may. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
-  </ItemGroup>
-
-  <!-- Unit tests reach the module's internal types. No other project may. -->
-  <ItemGroup>
+    <InternalsVisibleTo Include="OpenSDLC.Integrations.OfflineAgent" />
     <InternalsVisibleTo Include="OpenSDLC.UnitTests" />
   </ItemGroup>
 
