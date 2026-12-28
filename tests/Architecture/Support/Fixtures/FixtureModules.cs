@@ -19,10 +19,14 @@ internal static class FixtureModules
     public static ModuleRules Rules() =>
         ModuleRules.Load([typeof(FixtureModules).Assembly], Roots, IntegrationsRoot);
 
-    public static ModuleRules StrayModuleRules()
+    /// <summary>Reads the StrayModule assembly as a module or as an integration.</summary>
+    public static ModuleRules StrayRules(bool isIntegration)
     {
         var assembly = typeof(InPlace).Assembly;
+        var name = assembly.GetName().Name!;
 
-        return ModuleRules.Load([assembly], [assembly.GetName().Name!], IntegrationsRoot);
+        return isIntegration
+            ? ModuleRules.Load([assembly], [], name)
+            : ModuleRules.Load([assembly], [name], IntegrationsRoot);
     }
 }

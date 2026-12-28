@@ -37,9 +37,9 @@ public sealed class HttpContractSnapshotTests(ApiFixture api)
     }
 
     [Fact]
-    public void TheSnapshotFollowsNestedFieldsListsAndRenamedFields() =>
+    public void TheSnapshotFollowsHowEachFieldIsSerialized() =>
         Assert.Equal(
-            "SampleThread { id: guid, sent_by: string?, parts: SamplePart { text: string }[], "
-            + "labels: map<int>, replies: SampleThread[]? }",
-            HttpContractDescriber.Shape(typeof(SampleThread), JsonSerializerOptions.Web));
+            "SampleThread { id: guid, sent_by: string?, parts: SamplePart { text: string }?[], tags: string?[], "
+            + "labels: map<int?>, required title: string, replies: SampleThread[]?, note?: string? }",
+            new JsonShapeDescriber(JsonSerializerOptions.Web).Describe(typeof(SampleThread)));
 }

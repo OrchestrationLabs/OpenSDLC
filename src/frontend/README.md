@@ -56,6 +56,7 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 
 | State | How to reach it | What the page shows |
 | --- | --- | --- |
+| Loading | Reload on a slow connection | **Loading…** from `index.html`, until the configuration arrives. |
 | Connected | Start with the API | **Connected**. |
 | Unavailable | Stop the API, or run `npm run dev` with no API running, then press **Check again** | **Unavailable**, the reason and a **Retry** button. |
 | Connected again | Start the API, then press **Retry** | **Connected**. |

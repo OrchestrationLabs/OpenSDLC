@@ -33,10 +33,10 @@ internal sealed class ModuleRules(
     public IReadOnlyList<string> InnerReferencesInContracts() => Describe(IsInnerReferenceInContracts);
 
     /// <summary>
-    /// Every type of a module assembly sits under the namespace named after the assembly.
-    /// The other rules find a module by namespace, so a type elsewhere would escape them.
+    /// Every type of a module or integration assembly sits under the namespace named after the assembly.
+    /// The other rules find both by namespace, so a type elsewhere would escape them.
     /// </summary>
-    public IReadOnlyList<string> TypesOutsideModuleNamespace() => Names(IsOutsideModuleNamespace);
+    public IReadOnlyList<string> TypesOutsideAssemblyNamespace() => Names(IsOutsideAssemblyNamespace);
 
     /// <summary>A domain may use only the base class library and module types.</summary>
     public IReadOnlyList<string> FrameworkReferencesInDomain() => Describe(IsFrameworkReferenceInDomain);
@@ -91,9 +91,10 @@ internal sealed class ModuleRules(
         && module.Equals(ModuleOf(dependency.Target), StringComparison.Ordinal)
         && !IsInLayer(dependency.Target, module, ModuleLayers.Contracts);
 
-    private bool IsOutsideModuleNamespace(IType type) =>
+    private bool IsOutsideAssemblyNamespace(IType type) =>
         !type.IsCompilerGenerated
-        && moduleRoots.Contains(type.Assembly.Name, StringComparer.Ordinal)
+        && (moduleRoots.Contains(type.Assembly.Name, StringComparer.Ordinal)
+            || Namespaces.IsWithin(type.Assembly.Name, integrationsRoot))
         && !Namespaces.IsWithin(type.Namespace.FullName, type.Assembly.Name);
 
     private bool IsOuterLayerReferenceInDomain(ITypeDependency dependency) =>
