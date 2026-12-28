@@ -1,4 +1,5 @@
-using OpenSDLC.ArchitectureTests.Support;
+using OpenSDLC.ArchitectureTests.Support.Rules;
+using OpenSDLC.ArchitectureTests.Support.Subjects;
 
 namespace OpenSDLC.ArchitectureTests.CodeRules;
 

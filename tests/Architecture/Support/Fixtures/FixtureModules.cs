@@ -1,4 +1,5 @@
 using OpenSDLC.ArchitectureTests.StrayModule.Domain;
+using OpenSDLC.ArchitectureTests.Support.Rules;
 
 namespace OpenSDLC.ArchitectureTests.Support.Fixtures;
 

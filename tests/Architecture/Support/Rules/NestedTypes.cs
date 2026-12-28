@@ -1,7 +1,7 @@
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace OpenSDLC.ArchitectureTests.Support;
+namespace OpenSDLC.ArchitectureTests.Support.Rules;
 
 /// <summary>Finds types declared inside another type. No adopted analyzer reports them.</summary>
 internal static class NestedTypes

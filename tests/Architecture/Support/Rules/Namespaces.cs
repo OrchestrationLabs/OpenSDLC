@@ -1,4 +1,4 @@
-namespace OpenSDLC.ArchitectureTests.Support;
+namespace OpenSDLC.ArchitectureTests.Support.Rules;
 
 internal static class Namespaces
 {

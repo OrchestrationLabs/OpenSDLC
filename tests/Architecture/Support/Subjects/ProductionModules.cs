@@ -1,6 +1,7 @@
 using System.Reflection;
+using OpenSDLC.ArchitectureTests.Support.Rules;
 
-namespace OpenSDLC.ArchitectureTests.Support;
+namespace OpenSDLC.ArchitectureTests.Support.Subjects;
 
 /// <summary>
 /// The module assemblies that the host ships. The test project references the host,

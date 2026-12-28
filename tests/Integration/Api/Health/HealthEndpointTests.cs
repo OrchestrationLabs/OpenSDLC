@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Mime;
 using System.Text.Json.Nodes;
-using Microsoft.AspNetCore.Mvc.Testing;
 using OpenSDLC.Api.Health;
+using OpenSDLC.IntegrationTests.Support.Fixtures;
 
 namespace OpenSDLC.IntegrationTests.Api.Health;
 
@@ -10,8 +10,7 @@ namespace OpenSDLC.IntegrationTests.Api.Health;
 /// Guards the contract shared with the UI. The contract values are written out here
 /// instead of read from the production constants, so that changing a constant fails a test.
 /// </summary>
-public sealed class HealthEndpointTests(WebApplicationFactory<Program> factory)
-    : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthEndpointTests(ApiFixture api)
 {
     private const string ContractPath = "/health";
 
@@ -24,7 +23,8 @@ public sealed class HealthEndpointTests(WebApplicationFactory<Program> factory)
     public async Task HealthAnswersOkWithTheHealthyStatusAsJson()
     {
         var cancellation = TestContext.Current.CancellationToken;
-        using var client = factory.CreateClient();
+        await using var host = api.StartApi();
+        using var client = host.CreateClient();
 
         using var response = await client.GetAsync(new Uri(HealthEndpoint.Path, UriKind.Relative), cancellation);
         var body = await response.Content.ReadAsStringAsync(cancellation);

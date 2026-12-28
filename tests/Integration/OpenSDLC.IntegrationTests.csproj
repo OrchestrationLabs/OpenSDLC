@@ -11,7 +11,13 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- The committed snapshot of every HTTP contract. The test reads the copy beside the test assembly. -->
+  <ItemGroup>
+    <None Update="Api/http-contracts.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

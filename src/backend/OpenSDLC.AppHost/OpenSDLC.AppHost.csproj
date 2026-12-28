@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Aspire keeps the generated database password in user secrets under this id, outside the repository. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <UserSecretsId>opensdlc-apphost-5d0e6c0e-6f3b-4d1a-9a5e-2c1b7f8a4e11</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
+    <PackageReference Include="Aspire.Hosting.JavaScript" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <!-- Referenced only to lift a vulnerable transitive version. Remove it when Aspire ships the fix. -->
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+
+</Project>

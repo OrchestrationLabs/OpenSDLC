@@ -37,15 +37,18 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Use a pattern such as builder, strategy or adapter only when it removes a real problem. Every port implementation is already an adapter.
 - In C#, put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
 - Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
+- Put each type where the [module layout](docs/ARCHITECTURE.md#module-layout) says it belongs. A small change is no reason to skip a layer or a result type.
+- Name a type for its role. A module's entry point is `I<Module>Api`. A storage port ends in `Store`. Avoid vague names such as `Catalog`, `Manager` and `Helper`.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
 - Keep XML and JSDoc comments to one or two lines that say what the member does or guarantees. Never justify the design, tell its history or address a reviewer there. Put reasons in the ADR or the PR. Delete a comment that only repeats the name.
 - Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
 - Name anything the outside world fixes, such as URLs, paths, ports and vendor codes, as a constant or an option. Tests reference the constant.
+- Put a constant with the code that owns the fact. A rule's value belongs in `Domain`. A connection name or an HTTP path belongs in the host.
 - Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.
 - Before adding a dependency or upgrading a major version, confirm its license allows commercial use and its maintainer is trustworthy. Ask the owner before adding code under GPL, AGPL or a source-available license.
 - In the UI, a feature imports only from `shared/` and from another feature’s `api/`. Enforce this with lint.
 - In the UI, put one component or hook in a file named after it. A feature keeps its API types in one `<feature>Types.ts` under `api/`. A type that only one file uses may stay in that file.
-- Mirror source folders in tests. Put shared fixtures under `Support/`. Name tests as short sentences without underscores. Use builders for entities with more than four inputs. A fake stands in for every model call.
+- Mirror source folders in tests. Put shared test code under `Support/`, grouped by kind, such as `Fakes/`, `Builders/` and `Fixtures/`. Name tests as short sentences without underscores. Use builders for entities with more than four inputs. A fake stands in for every model call.
 - Never copy a test to change its inputs. Write one theory with `InlineData`, or `MemberData` for objects. In the UI, use `test.each`. Keep separate tests only when the steps or the assertions differ.
 
 ## Verification
@@ -55,18 +58,18 @@ Run the backend commands from the repository root with the .NET 10 SDK. They wer
 ```sh
 dotnet build src/backend/OpenSDLC.slnx
 dotnet test --solution src/backend/OpenSDLC.slnx
-dotnet run --project src/backend/OpenSDLC.Api
+dotnet run --project src/backend/OpenSDLC.AppHost
 curl http://localhost:5000/health
 ```
 
-The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. Run the UI commands from `src/frontend` as its [README](src/frontend/README.md) lists them. For other projects, follow their checked-in toolchain and CI commands.
+The build fails on a warning or a broken [code rule](src/backend/README.md#code-rules-in-the-build). The integration tests and the third command need Docker running. That command [starts PostgreSQL, the API and the UI](src/backend/README.md#run-everything), and the UI needs Node.js 26. Run `curl` in a second terminal. It prints `{"status":"healthy"}`. Do not invent successful builds. Run the UI commands from `src/frontend` as its [README](src/frontend/README.md) lists them. For other projects, follow their checked-in toolchain and CI commands.
 
 | Change | Required evidence |
 |---|---|
 | OpenSpec | Run `openspec validate --all --strict`. Test the scenarios separately. Keep proposals out of current specs until verified and merged. |
 | Documentation | Run `python scripts/check_docs.py` for links, anchors, reachability and the ADR index. Check diagrams, examples and milestone claims by hand. |
 | Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs. Once wired, a [mutation run](#mutation-testing) on the changed code. |
-| Module boundary or port | Architecture tests for module references, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
+| Module boundary or port | Architecture tests for module references, layer direction, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
 | UI | Type check, relevant component tests and a keyboard-accessible walkthrough including a rejected action |

@@ -1,0 +1,3 @@
+# dotnet ef writes these files. The code rules skip generated code.
+[*.cs]
+generated_code = true

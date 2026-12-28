@@ -1,0 +1,9 @@
+GET /health
+  200 application/json HealthResponse { status: string }
+POST /projects
+  body application/json AddProjectRequest { name: string? }
+  201 application/json ProjectResponse { id: guid, name: string }
+  400 application/problem+json HttpValidationProblemDetails
+GET /projects/{id:guid}
+  200 application/json ProjectResponse { id: guid, name: string }
+  404

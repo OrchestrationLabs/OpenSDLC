@@ -1,0 +1,48 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using OpenSDLC.Modules.Projects.Contracts;
+
+namespace OpenSDLC.Api.Projects;
+
+/// <summary>Adds a project and reads it back.</summary>
+public static class ProjectEndpoints
+{
+    public const string Path = "/projects";
+
+    public const string NameField = "name";
+
+    internal static IEndpointRouteBuilder MapProjects(this IEndpointRouteBuilder endpoints)
+    {
+        endpoints.MapPost(Path, AddAsync);
+        endpoints.MapGet($"{Path}/{{id:guid}}", FindAsync);
+        return endpoints;
+    }
+
+    private static async Task<Results<Created<ProjectResponse>, ValidationProblem>> AddAsync(
+        AddProjectRequest request, IProjectsApi projects, CancellationToken cancellation)
+    {
+        var result = await projects.AddAsync(request.Name, cancellation);
+
+        return result.Project is { } project
+            ? TypedResults.Created($"{Path}/{project.Id.Value}", Describe(project))
+            : TypedResults.ValidationProblem(Problem(result.Refusal, projects.MaxNameLength));
+    }
+
+    private static async Task<Results<Ok<ProjectResponse>, NotFound>> FindAsync(
+        Guid id, IProjectsApi projects, CancellationToken cancellation)
+    {
+        var project = await projects.FindAsync(new ProjectId(id), cancellation);
+
+        return project is null ? TypedResults.NotFound() : TypedResults.Ok(Describe(project));
+    }
+
+    private static ProjectResponse Describe(ProjectDetails project) => new(project.Id.Value, project.Name);
+
+    private static Dictionary<string, string[]> Problem(AddProjectRefusal? refusal, int longestName) => refusal switch
+    {
+        AddProjectRefusal.NameNotAllowed => new(StringComparer.Ordinal)
+        {
+            [NameField] = [$"Give the project a name of 1 to {longestName} characters."],
+        },
+        _ => throw new InvalidOperationException($"No message for the refusal '{refusal}'."),
+    };
+}

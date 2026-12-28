@@ -51,16 +51,43 @@ Authenticate the [local operator](adr/0012-local-operator.md). Run OpenCode, too
 
 ```text
 Modules/<Module>/
-  Contracts/        public interface, commands and events
-  Domain/           entities, value objects and rules
-  Application/      one folder per use case
-  Infrastructure/   persistence in the module's own schema
+  <Module>Module.cs     registers the module, for the host only
+  Contracts/            entry point, commands, events and the plain data they carry
+  Domain/
+    Entities/  ValueObjects/  Rules/  Enums/
+  Application/
+    <Module>Api.cs      implements the entry point until Wolverine handlers replace it
+    <UseCase>/          one folder per use case, named verb then noun
+    Ports/              interfaces that Infrastructure or Integrations implement
+  Infrastructure/
+    Persistence/        context, mappings and stores in the module's own schema
+      Migrations/
 ```
 
-- Only `Contracts` is public. Mark the rest `internal` so the compiler enforces the boundary.
+| Place | Holds | Never holds |
+|---|---|---|
+| Module root | Only `<Module>Module.cs` | Anything another module needs |
+| `Contracts` | The entry point `I<Module>Api`, later commands, queries and events. Ids, plain data and result types. | A rule or its value. EF Core or DI types. A reference to another layer. |
+| `Domain` | Entities, value objects, rules and every value a rule uses, such as a limit | Framework types or storage |
+| `Application` | Use cases and the ports they need | A reference to `Infrastructure` |
+| `Infrastructure` | Implementations of the ports, EF Core mappings and migrations | Business rules |
+| Host | HTTP endpoints with their request and response types, connection names, configuration and the wording of errors | Business rules |
+
+- Only `Contracts` is public to other modules. One registration class at the module root, `<Module>Module`, is public for the host alone. Mark the rest `internal` so the compiler enforces the boundary.
 - A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them.
-- Add layers only where rules need protecting. Governance, Execution and Workflows use all four. Boards is a projection and Projects is mostly data.
+- A module that checks input or changes state has all four layers. Only a pure projection, such as Boards, may skip `Domain` and `Application`. Never skip a layer to keep a change small.
+- Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. A namespace follows its folder.
+- A use case commits once, inside one module. Never span modules with a transaction. Send a message instead. Add no unit-of-work type: the EF Core context is one. A store saves its own change until Wolverine dispatches the handlers. Then its middleware commits each handler with its outgoing messages, and stores stop saving.
 - In the UI, use `features/<name>/{api,components,hooks,pages}` beside `shared/` and `app/`.
+
+Code that several modules share has four homes. Create none of them before its third user.
+
+| Shared code | Home |
+|---|---|
+| Small framework-free types that the `Domain` or `Contracts` of several modules need | `SharedKernel/`. It references no module and no framework. |
+| Telemetry and health for every service | `OpenSDLC.ServiceDefaults/` |
+| HTTP behaviour for every endpoint, such as the error format, sign-in and request filters | `OpenSDLC.Api/` |
+| Test fakes, builders and fixtures | `Support/` in each test project |
 
 ## Decisions
 

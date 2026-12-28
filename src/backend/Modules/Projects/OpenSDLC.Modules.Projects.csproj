@@ -1,3 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup>
+    <!-- Named so that the provider and the design-time tools use one EF Core version. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <!-- Design-time only. It creates migrations and never ships. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- Unit tests reach the module's internal types. No other project may. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenSDLC.UnitTests" />
+  </ItemGroup>
+
 </Project>
