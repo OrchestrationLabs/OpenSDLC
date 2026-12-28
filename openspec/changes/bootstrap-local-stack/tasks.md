@@ -32,7 +32,7 @@ After API and UI, work on startup and CI in parallel.
 
 Add each check with the task that first needs it.
 
-- [ ] 5.1 Before the first timeout or deadline, add an architecture test that fails when code reads the system clock directly. Time comes from an injected `TimeProvider`. Include a deliberate violation and add the rule to the [code rules](../../../AGENTS.md#code-rules).
+- [x] 5.1 Before the first timeout or deadline, add an architecture test that fails when code reads the system clock directly. Time comes from an injected `TimeProvider`. Include a deliberate violation and add the rule to the [code rules](../../../AGENTS.md#code-rules).
 - [x] 5.2 With the first contract beyond health, commit a snapshot of every HTTP contract. A changed contract fails a test until the snapshot is regenerated, and the diff lists what to check in the UI types. Retire it once the UI types are generated from the API.
 - [x] 5.3 Check in the documentation checks that 4.1 runs: relative links and anchors resolve, every ADR file has one index row and ADR numbers are unique. Prove each with a deliberate break.
 - [x] 5.4 With 3.1, run the integration tests against one shared PostgreSQL container per run. Start the real host in memory and replace only outside transports with stubs. Document that Docker must be running.

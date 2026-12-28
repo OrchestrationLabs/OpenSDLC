@@ -117,6 +117,7 @@ Not checked yet: the rule that no module references `Integrations`, which waits 
 | A class has at most seven dependencies | `AV1561` allows a constructor seven parameters. |
 | One type per file, named after it | `MA0048` |
 | No nested types | `NestedTypeTests`. No adopted analyzer reports every nested type. |
+| Production code takes time from an injected `TimeProvider` | `ClockReadTests`. It reports clock properties, `Stopwatch`, `Environment.TickCount`, `Thread.Sleep`, and delays, timers and timeouts without a provider. It always reports `CancelAfter`, because the call does not show its clock. Pass the delay and the provider to the `CancellationTokenSource` constructor instead. Aliases and static usings are resolved. It does not see reflection, SQL, other library calls that use a clock inside, such as `Guid.CreateVersion7()`, `HttpClient.Timeout` or `SemaphoreSlim.Wait`, or a delay whose argument type is unknown to the test, such as an Aspire type in the AppHost. |
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
 | Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. The Aspire packages carry no brackets, because Aspire's own tooling rejects a range. |
 | A module uses another module only through its `Contracts` | `ModuleBoundaryTests` |
@@ -144,7 +145,7 @@ Versions are in `../../Directory.Packages.props`. Each license was read from the
 | [xunit.v3](https://github.com/xunit/xunit) | Apache-2.0 | Test framework |
 | [Microsoft.AspNetCore.Mvc.Testing](https://github.com/dotnet/aspnetcore) | MIT | In-memory host for the integration tests |
 | [TngTech.ArchUnitNET](https://github.com/TNG/ArchUnitNET) | Apache-2.0 | Type dependencies for the architecture tests |
-| [Microsoft.CodeAnalysis.CSharp](https://github.com/dotnet/roslyn) | MIT | Parser for the nested type test |
+| [Microsoft.CodeAnalysis.CSharp](https://github.com/dotnet/roslyn) | MIT | Parser and symbol lookup for the nested type and clock tests |
 | [Microsoft.EntityFrameworkCore](https://github.com/dotnet/efcore) | MIT | Persistence, migrations and the `dotnet-ef` tool |
 | [Npgsql.EntityFrameworkCore.PostgreSQL](https://github.com/npgsql/efcore.pg) | PostgreSQL | EF Core provider for PostgreSQL. The license is permissive, like MIT. |
 | [Aspire.Hosting](https://github.com/microsoft/aspire) | MIT | Local startup. Four packages: AppHost, Dotnet, JavaScript and PostgreSQL. |
