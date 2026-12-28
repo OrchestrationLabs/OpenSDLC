@@ -26,12 +26,31 @@ The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healt
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `VITE_API_CLIENT` | `http` | `http` calls the API. `stub` answers connected without a request. Any other value means `http`. |
-| `VITE_API_BASE_URL` | `/api` | Prefix for API requests. The browser asks for `/api/health`. |
 | `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. The AppHost sets it to the API it started. |
 
-- Set a variable on the command line or in an untracked `.env.development.local`. The `VITE_` variables are fixed at build time.
-- The proxy keeps requests on one origin, so the API needs no CORS change. A deployment must route `/api` to the API or build with an absolute `VITE_API_BASE_URL`, which does need CORS.
+- Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time.
+- The proxy keeps requests on one origin, so the API needs no CORS change.
 - The defaults live in [`apiDefaults.ts`](src/shared/config/apiDefaults.ts) and [`vite.config.ts`](vite.config.ts).
+
+### API address
+
+The UI reads the API address from `/config.json` each time the page loads, so one build serves any environment. The build copies the file from [`public/config.json`](public/config.json). For another environment, edit `dist/config.json`. No rebuild is needed.
+
+```json
+{
+  "apiBaseUrl": "/api"
+}
+```
+
+- **Valid** — A path on the same origin such as `/api`, or an `http` or `https` URL. The browser then asks for `/api/health`. Trailing slashes are ignored.
+- **Not valid** — Anything else, including credentials, a query, a fragment or whitespace. A missing file or setting counts too: there is no hidden fallback. The page shows **Configuration error** and does not call the API.
+- `/api` needs a server that routes it to the API without the prefix. A URL on another origin needs CORS in the API, which it does not allow yet.
+- Every visitor can read this file. Never put a secret in it.
+- For local development keep `/api` and set `API_PROXY_TARGET`.
+
+## Build artifact
+
+After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` for seven days as the workflow artifact `opensdlc-ui-<version>`. `version.txt` inside holds the version, which names the commit. The [API artifact](../backend/README.md#build-artifact) of the same run carries the same version.
 
 ## See both states
 
@@ -40,6 +59,7 @@ The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healt
 | Connected | Start with the API | **Connected**. |
 | Unavailable | Stop the API, or run `npm run dev` with no API running, then press **Check again** | **Unavailable**, the reason and a **Retry** button. |
 | Connected again | Start the API, then press **Retry** | **Connected**. |
+| Configuration error | Set `apiBaseUrl` in `public/config.json` to `localhost:5000`, then reload | **Configuration error** and how to fix it. Undo the edit afterwards. |
 | Connected, stub | `VITE_API_CLIENT=stub npm run dev` | **Connected (stub)** and a note that no request reached the API. |
 
 - The result sits in a `role="status"` region, so a screen reader announces each change.

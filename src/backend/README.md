@@ -25,6 +25,19 @@ dotnet run --project src/backend/OpenSDLC.AppHost
 - Stop with Ctrl+C. That also removes the database container.
 - [`LocalStack.cs`](OpenSDLC.AppHost/LocalStack.cs) holds the names, paths and the UI port.
 
+## Build artifact
+
+After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) publishes the API and keeps it for seven days as the workflow artifact `opensdlc-api-<version>`. The version is `0.0.0-g` and the first 12 characters of the commit. The [UI artifact](../frontend/README.md#build-artifact) of the same run carries the same version.
+
+- `OpenSDLC.Api.dll` holds the version followed by `+` and the full commit as its informational version.
+- To make the same build, run this from the repository root. A build without `Version` reports `1.0.0`.
+
+```sh
+dotnet publish src/backend/OpenSDLC.Api --configuration Release --output artifacts/api -p:Version=0.0.0-g$(git rev-parse --short=12 HEAD)
+```
+
+- Start it with `dotnet OpenSDLC.Api.dll` from its folder. It needs the ASP.NET Core 10 runtime and the connection string `ConnectionStrings__opensdlc`.
+
 ## Layout
 
 Folders marked planned do not exist yet. Create each one with the task that needs it. The [architecture guide](../../docs/ARCHITECTURE.md#module-layout) is the authority.

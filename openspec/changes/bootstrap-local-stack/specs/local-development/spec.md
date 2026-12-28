@@ -27,3 +27,17 @@ The build SHALL validate changes without deployment or a paid provider.
 
 - **WHEN** all checks pass on main
 - **THEN** versioned API and web artifacts are available without deployment
+
+### Requirement: One UI build for every environment
+
+The UI SHALL read the API address when it starts and SHALL validate it before use.
+
+#### Scenario: Another environment
+
+- **WHEN** the same build is served with a different valid API address
+- **THEN** the UI calls that address without a rebuild
+
+#### Scenario: Invalid address
+
+- **WHEN** the API address is missing or not valid
+- **THEN** the UI shows a configuration error and does not call the API

@@ -1,9 +1,10 @@
+import { useMemo } from 'react';
 import { createHealthClient } from '../features/health/api';
 import { ConnectivityPage } from '../features/health/pages/ConnectivityPage';
-import { readApiConfig } from '../shared/config/readApiConfig';
+import type { ApiConfig } from '../shared/config/ApiConfig';
+import { ConfigurationError } from './ConfigurationError';
 
-const healthClient = createHealthClient(readApiConfig(import.meta.env));
-
-export function App() {
-  return <ConnectivityPage client={healthClient} />;
+export function App({ config }: { config: ApiConfig | undefined }) {
+  const healthClient = useMemo(() => config && createHealthClient(config), [config]);
+  return healthClient ? <ConnectivityPage client={healthClient} /> : <ConfigurationError />;
 }

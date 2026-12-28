@@ -47,6 +47,7 @@ Every pull request and every push to `main` runs the [CI workflow](.github/workf
 | Backend | The build and test [commands](AGENTS.md#verification) |
 | Frontend | `npm ci`, type check, lint, tests and build from the [UI README](src/frontend/README.md#commands) |
 | Documentation | `python scripts/check_docs.py`, its own tests and `openspec validate --all --strict` |
+| Build artifacts | Only on a push to `main`, after the other jobs pass: a published [API](src/backend/README.md#build-artifact) and a [UI build](src/frontend/README.md#build-artifact), kept for seven days |
 
 - Run the same commands locally before you push.
 - Pin every action to a commit and write its version beside it. Give the workflow read access only.
