@@ -1,5 +1,4 @@
-import type { HealthStatus } from './HealthStatus';
-import type { UnavailableReason } from './UnavailableReason';
+import type { HealthStatus, UnavailableReason } from './healthTypes';
 
 export const CONNECTED: HealthStatus = { kind: 'connected' };
 

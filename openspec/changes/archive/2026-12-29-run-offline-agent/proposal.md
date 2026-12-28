@@ -18,4 +18,4 @@ Run a scripted two-stage assignment through the local UI and a test harness with
 
 ## Impact
 
-[Roadmap](../../../docs/ROADMAP.md) · [ADR 0001](../../../docs/adr/0001-modular-monolith.md) · [ADR 0004](../../../docs/adr/0004-provider-agnostic-agent-runtime.md)
+[Roadmap](../../../../docs/ROADMAP.md) · [ADR 0001](../../../../docs/adr/0001-modular-monolith.md) · [ADR 0004](../../../../docs/adr/0004-provider-agnostic-agent-runtime.md)

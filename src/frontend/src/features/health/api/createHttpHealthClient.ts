@@ -1,6 +1,4 @@
-import type { HealthClient } from './HealthClient';
-import type { HealthStatus } from './HealthStatus';
-import type { HttpHealthClientOptions } from './HttpHealthClientOptions';
+import type { HealthClient, HealthStatus, HttpHealthClientOptions } from './healthTypes';
 import { HEALTH_OK_STATUS, HEALTH_PATH, HEALTH_TIMEOUT_MS, HEALTHY_STATUS } from './healthEndpoint';
 import { CONNECTED, unavailable } from './healthStatuses';
 

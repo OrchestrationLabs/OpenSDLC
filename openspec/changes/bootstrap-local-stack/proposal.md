@@ -18,4 +18,4 @@ Start the API and UI in parallel. Connect them through Aspire and verify the bui
 
 ## Impact
 
-[Phase 0](../../../docs/ROADMAP.md#phase-0) · [Module boundaries](../../../docs/adr/0001-modular-monolith.md) · [Module structure](../../../docs/adr/0014-module-structure.md) · [Offline agent](../run-offline-agent/proposal.md)
+[Phase 0](../../../docs/ROADMAP.md#phase-0) · [Module boundaries](../../../docs/adr/0001-modular-monolith.md) · [Module structure](../../../docs/adr/0014-module-structure.md) · [Offline agent](../../specs/offline-agent/spec.md)

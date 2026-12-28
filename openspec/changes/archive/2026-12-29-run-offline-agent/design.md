@@ -2,7 +2,7 @@
 
 ## Context
 
-[ADR 0001](../../../docs/adr/0001-modular-monolith.md) · [ADR 0004](../../../docs/adr/0004-provider-agnostic-agent-runtime.md) · [Architecture](../../../docs/ARCHITECTURE.md)
+[ADR 0001](../../../../docs/adr/0001-modular-monolith.md) · [ADR 0004](../../../../docs/adr/0004-provider-agnostic-agent-runtime.md) · [Architecture](../../../../docs/ARCHITECTURE.md)
 
 ## Decisions
 
@@ -11,7 +11,7 @@
 
 ## Optional example
 
-[PAY-42](../../../docs/PRODUCT.md#walkthrough) illustrates an independent patch check. The faulty fixture sends two notifications for two deliveries of event A. Apply the patch to a clean copy and replay A, A, B. Expect one notification for A and one for B. Any comparable synthetic bug works.
+[PAY-42](../../../../docs/PRODUCT.md#walkthrough) illustrates an independent patch check. The faulty fixture sends two notifications for two deliveries of event A. Apply the patch to a clean copy and replay A, A, B. Expect one notification for A and one for B. Any comparable synthetic bug works.
 
 ## Phase 0 thread
 

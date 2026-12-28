@@ -14,18 +14,16 @@ internal static class ProductionModules
     /// <summary>The namespace of every project under the integrations folder.</summary>
     public const string IntegrationsRoot = "OpenSDLC.Integrations";
 
-    public static IReadOnlyList<Assembly> Assemblies { get; } =
-    [
-        .. Directory.EnumerateFiles(AppContext.BaseDirectory, $"{AssemblyPrefix}*.dll")
-            .Order(StringComparer.Ordinal)
-            .Select(Assembly.LoadFrom),
-    ];
+    public static IReadOnlyList<Assembly> Assemblies { get; } = Load(AssemblyPrefix);
+
+    /// <summary>The integration assemblies that the host ships.</summary>
+    public static IReadOnlyList<Assembly> Integrations { get; } = Load($"{IntegrationsRoot}.");
 
     /// <summary>A module's root namespace is its assembly name.</summary>
     public static IReadOnlyList<string> Roots { get; } =
         [.. Assemblies.Select(assembly => assembly.GetName().Name!)];
 
-    public static ModuleRules Rules() => ModuleRules.Load(Assemblies, Roots);
+    public static ModuleRules Rules() => ModuleRules.Load([.. Assemblies, .. Integrations], Roots, IntegrationsRoot);
 
     /// <summary>
     /// The module projects that the host does not ship. The rules never see them,
@@ -33,4 +31,11 @@ internal static class ProductionModules
     /// </summary>
     public static IReadOnlyList<string> NotShipped(IEnumerable<string> projectNames) =>
         [.. projectNames.Except(Roots, StringComparer.Ordinal)];
+
+    private static IReadOnlyList<Assembly> Load(string prefix) =>
+    [
+        .. Directory.EnumerateFiles(AppContext.BaseDirectory, $"{prefix}*.dll")
+            .Order(StringComparer.Ordinal)
+            .Select(Assembly.LoadFrom),
+    ];
 }

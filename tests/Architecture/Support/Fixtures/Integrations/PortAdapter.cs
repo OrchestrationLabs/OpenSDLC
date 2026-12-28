@@ -1,4 +1,10 @@
+using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner.Application.Ports;
+using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner.Domain.ValueObjects;
+
 namespace OpenSDLC.ArchitectureTests.Support.Fixtures.Integrations;
 
-/// <summary>A stand-in for an integration that implements a port.</summary>
-internal sealed class PortAdapter;
+/// <summary>Allowed. It implements a port with the value object the port carries.</summary>
+internal sealed class PortAdapter : IOwnerPort
+{
+    public OwnerId Id => new(1);
+}

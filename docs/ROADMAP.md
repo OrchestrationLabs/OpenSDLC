@@ -4,7 +4,7 @@
 
 ## Phase 0
 
-**Proposed · First demo.** Build the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/changes/run-offline-agent/tasks.md). Show one card in two columns, Planning and Implementation.
+**Proposed · First demo.** Build the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/specs/offline-agent/spec.md). Show one card in two columns, Planning and Implementation.
 
 **Order** — Build the [API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Add [local startup and CI](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup). Once the API exists, add the fake agent and the stage thread. Finish with the walkthrough.
 
@@ -23,7 +23,7 @@
 **Order** — Each step lists changes, not tasks.
 
 1. Run the three experiments in parallel with [operator authentication](../openspec/changes/authenticate-local-operator/tasks.md).
-2. After isolation passes, add [checks and artifacts](../openspec/changes/define-checks-and-artifacts/tasks.md) and the [OpenCode adapter](../openspec/changes/integrate-opencode-runtime/tasks.md).
+2. After isolation passes, add [checks and artifacts](../openspec/changes/define-checks-and-artifacts/tasks.md) and the [OpenCode adapter](../openspec/changes/integrate-opencode-runtime/tasks.md). Start no live agent from the app before operator authentication works.
 3. After the run saga passes, add [board projection](../openspec/changes/project-board-from-runs/tasks.md) and [result reuse](../openspec/changes/reuse-stage-results/tasks.md).
 4. After checks and authentication, add [risk rules](../openspec/changes/classify-risk/tasks.md).
 5. After waits and OpenCode pass, add [interrupted-work recovery](../openspec/changes/recover-interrupted-execution/tasks.md).

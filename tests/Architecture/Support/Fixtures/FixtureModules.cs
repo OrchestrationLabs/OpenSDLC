@@ -12,17 +12,21 @@ internal static class FixtureModules
 {
     private static readonly string Root = typeof(FixtureModules).Namespace!;
 
+    private static readonly string IntegrationsRoot = $"{Root}.Integrations";
+
     public static IReadOnlyList<string> Roots { get; } = [$"{Root}.Owner", $"{Root}.Trespasser"];
 
-    public static string IntegrationsRoot { get; } = $"{Root}.Integrations";
-
     public static ModuleRules Rules() =>
-        ModuleRules.Load([typeof(FixtureModules).Assembly], Roots);
+        ModuleRules.Load([typeof(FixtureModules).Assembly], Roots, IntegrationsRoot);
 
-    public static ModuleRules StrayModuleRules()
+    /// <summary>Reads the StrayModule assembly as a module or as an integration.</summary>
+    public static ModuleRules StrayRules(bool isIntegration)
     {
         var assembly = typeof(InPlace).Assembly;
+        var name = assembly.GetName().Name!;
 
-        return ModuleRules.Load([assembly], [assembly.GetName().Name!]);
+        return isIntegration
+            ? ModuleRules.Load([assembly], [], name)
+            : ModuleRules.Load([assembly], [name], IntegrationsRoot);
     }
 }

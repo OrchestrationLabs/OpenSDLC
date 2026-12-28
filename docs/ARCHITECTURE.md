@@ -10,7 +10,7 @@
 
 - Build the [.NET API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [React UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Show whether the API is reachable.
 - Use [Aspire](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup) to start both with PostgreSQL. Verify saved data survives a restart.
-- Run a [fake agent](../openspec/changes/run-offline-agent/proposal.md) in [CI](../openspec/changes/bootstrap-local-stack/tasks.md#ci). No model account is needed.
+- Run a [fake agent](../openspec/specs/offline-agent/spec.md) in [CI](../openspec/changes/bootstrap-local-stack/tasks.md#ci). No model account is needed.
 
 ## Workflow rules
 
@@ -74,7 +74,8 @@ Modules/<Module>/
 | Host | HTTP endpoints with their request and response types, connection names, configuration and the wording of errors | Business rules |
 
 - Only `Contracts` is public to other modules. One registration class at the module root, `<Module>Module`, is public for the host alone. Mark the rest `internal` so the compiler enforces the boundary.
-- A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them.
+- A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them, with one project per external system.
+- An integration has one public class, `<Name>Integration`, that registers it for the host. The module lets that project see its internal port. The integration uses only the port and the types the port carries.
 - A module that checks input or changes state has all four layers. Only a pure projection, such as Boards, may skip `Domain` and `Application`. Never skip a layer to keep a change small.
 - Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. A namespace follows its folder.
 - A use case commits once, inside one module. Never span modules with a transaction. Send a message instead. Add no unit-of-work type: the EF Core context is one. A store saves its own change until Wolverine dispatches the handlers. Then its middleware commits each handler with its outgoing messages, and stores stop saving.

@@ -1,7 +1,6 @@
+using OpenSDLC.Integrations.OfflineAgent;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
-
-using OpenSDLC.Integrations.OfflineAgent;
 
 namespace OpenSDLC.UnitTests.Integrations.OfflineAgent;
 
@@ -171,6 +170,38 @@ public sealed class OfflineAgentRuntimeTests
 
         Assert.True(await next);
         Assert.IsType<PlanProposed>(reader.Current);
+    }
+
+    [Fact]
+    public async Task ACancelledRequestChangesNothing()
+    {
+        var question = await AskAsync(NewOperation());
+        var unstarted = PatchFor(NewOperation());
+        var cancelled = new CancellationToken(canceled: true);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => _runtime.StartAsync(unstarted, cancelled));
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => _runtime.AnswerAsync(AnswerTo(question), cancelled));
+        await Assert.ThrowsAsync<OperationCanceledException>(
+            () => _runtime.CancelAsync(question.Operation, cancelled));
+
+        Assert.Equal(CancelOutcome.UnknownOperation, await _runtime.CancelAsync(unstarted.Operation, Token));
+        Assert.Equal(AnswerOutcome.Accepted, await _runtime.AnswerAsync(AnswerTo(question), Token));
+    }
+
+    [Fact]
+    public async Task AReaderThatIsCancelledGetsNoMoreStoredEvents()
+    {
+        var finished = PatchFor(NewOperation());
+        await _runtime.StartAsync(finished, Token);
+        using var connection = new CancellationTokenSource();
+        await using var reader = _runtime
+            .ReadEventsAsync(finished.Operation, connection.Token).GetAsyncEnumerator(Token);
+        Assert.True(await reader.MoveNextAsync());
+
+        await connection.CancelAsync();
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => reader.MoveNextAsync().AsTask());
     }
 
     private static OperationId NewOperation() => new(Guid.NewGuid());

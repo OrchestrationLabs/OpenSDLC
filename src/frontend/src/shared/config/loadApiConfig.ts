@@ -8,7 +8,7 @@ import {
   DEFAULT_API_CLIENT_MODE,
   RUNTIME_CONFIG_PATH,
   RUNTIME_CONFIG_TIMEOUT_MS,
-} from './apiDefaults';
+} from './apiSettings';
 import { parseApiBaseUrl } from './parseApiBaseUrl';
 
 function readClientMode(value: string | undefined): ApiClientMode {

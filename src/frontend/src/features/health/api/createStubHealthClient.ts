@@ -1,5 +1,4 @@
-import type { HealthClient } from './HealthClient';
-import type { HealthStatus } from './HealthStatus';
+import type { HealthClient, HealthStatus } from './healthTypes';
 import { CONNECTED } from './healthStatuses';
 
 /**

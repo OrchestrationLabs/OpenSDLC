@@ -18,7 +18,8 @@ public sealed class ProjectNameTests
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("\t\n")]
-    public void AMissingNameIsRefused(string? text) => Assert.Null(ProjectName.From(text));
+    [InlineData("Bill\0ing")]
+    public void AMissingOrUnreadableNameIsRefused(string? text) => Assert.Null(ProjectName.From(text));
 
     [Theory]
     [InlineData(LongestAllowed, true)]

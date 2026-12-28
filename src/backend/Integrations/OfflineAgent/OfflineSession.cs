@@ -8,7 +8,7 @@ namespace OpenSDLC.Integrations.OfflineAgent;
 internal sealed class OfflineSession
 {
     private readonly Lock _gate = new();
-    private readonly EventLog _events = new();
+    private readonly AttemptEvents _events = new();
     private readonly QuestionId _question = new(Guid.NewGuid());
     private bool _isAnswered;
 

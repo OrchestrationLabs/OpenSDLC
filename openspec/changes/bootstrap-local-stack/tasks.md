@@ -25,8 +25,8 @@ After API and UI, work on startup and CI in parallel.
 ## CI
 
 - [ ] 4.1 Run backend tests, frontend type checks, both builds, documentation checks and strict OpenSpec validation on PRs. Verify a passing run and a deliberately failing check.
-- [ ] 4.2 Produce versioned build artifacts on main without deploying or calling paid providers.
-- [ ] 4.3 Add the [offline smoke test](../run-offline-agent/tasks.md) when available. Run it without credentials.
+- [x] 4.2 Produce versioned build artifacts on main without deploying or calling paid providers.
+- [x] 4.3 Add the [offline smoke test](../../specs/offline-agent/spec.md) when available. Run it without credentials. The backend job runs it with the unit tests.
 
 ## Test suite
 

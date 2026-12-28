@@ -8,7 +8,7 @@ A developer needs to follow one card from report to evidence without publishing 
 
 ## What Changes
 
-First demonstrate two columns and a simulated patch with the [offline agent](../run-offline-agent/proposal.md). In v0.1 connect the [board](../../../docs/PRODUCT.md) to a single repository and one agent per automated stage. Exclude remote branches, PRs and merges.
+First demonstrate two columns and a simulated patch with the [offline agent](../../specs/offline-agent/spec.md). In v0.1 connect the [board](../../../docs/PRODUCT.md) to a single repository and one agent per automated stage. Exclude remote branches, PRs and merges.
 
 ## Capabilities
 

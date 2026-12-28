@@ -1,5 +1,5 @@
 import type { ApiConfig } from '../../../shared/config/ApiConfig';
-import type { HealthClient } from './HealthClient';
+import type { HealthClient } from './healthTypes';
 import { createHttpHealthClient } from './createHttpHealthClient';
 import { createStubHealthClient } from './createStubHealthClient';
 
