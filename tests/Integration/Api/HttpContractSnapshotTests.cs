@@ -1,5 +1,8 @@
+using System.Text.Json;
+using Microsoft.AspNetCore.Http.Json;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 using OpenSDLC.IntegrationTests.Support.Snapshots;
 
@@ -20,7 +23,9 @@ public sealed class HttpContractSnapshotTests(ApiFixture api)
     {
         var cancellation = TestContext.Current.CancellationToken;
         await using var host = api.StartApi();
-        var actual = HttpContractDescriber.Describe(host.Services.GetRequiredService<EndpointDataSource>());
+        var actual = HttpContractDescriber.Describe(
+            host.Services.GetRequiredService<EndpointDataSource>(),
+            host.Services.GetRequiredService<IOptions<JsonOptions>>().Value.SerializerOptions);
         var actualPath = Path.Combine(AppContext.BaseDirectory, ActualFile);
         await File.WriteAllTextAsync(actualPath, actual, cancellation);
 
@@ -30,4 +35,11 @@ public sealed class HttpContractSnapshotTests(ApiFixture api)
             string.Equals(snapshot.ReplaceLineEndings("\n"), actual, StringComparison.Ordinal),
             $"The HTTP contracts changed. Compare {actualPath} with tests/Integration/{SnapshotFile}.\n\n{actual}");
     }
+
+    [Fact]
+    public void TheSnapshotFollowsNestedFieldsListsAndRenamedFields() =>
+        Assert.Equal(
+            "SampleThread { id: guid, sent_by: string?, parts: SamplePart { text: string }[], "
+            + "labels: map<int>, replies: SampleThread[]? }",
+            HttpContractDescriber.Shape(typeof(SampleThread), JsonSerializerOptions.Web));
 }

@@ -30,7 +30,7 @@ The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healt
 
 - Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time.
 - The proxy keeps requests on one origin, so the API needs no CORS change.
-- The defaults live in [`apiDefaults.ts`](src/shared/config/apiDefaults.ts) and [`vite.config.ts`](vite.config.ts).
+- The defaults live in [`apiSettings.ts`](src/shared/config/apiSettings.ts) and [`vite.config.ts`](vite.config.ts).
 
 ### API address
 
@@ -52,7 +52,7 @@ The UI reads the API address from `/config.json` each time the page loads, so on
 
 After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` for seven days as the workflow artifact `opensdlc-ui-<version>`. `version.txt` inside holds the version, which names the commit. The [API artifact](../backend/README.md#build-artifact) of the same run carries the same version.
 
-## See both states
+## See each state
 
 | State | How to reach it | What the page shows |
 | --- | --- | --- |

@@ -5,7 +5,7 @@ import {
   API_BASE_URL_SETTING,
   DEFAULT_API_BASE_URL,
   RUNTIME_CONFIG_PATH,
-} from '../../src/shared/config/apiDefaults';
+} from '../../src/shared/config/apiSettings';
 
 test('checks the API when the configuration is valid', async () => {
   render(<App config={{ baseUrl: DEFAULT_API_BASE_URL, clientMode: 'stub' }} />);

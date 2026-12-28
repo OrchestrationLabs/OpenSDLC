@@ -1,5 +1,5 @@
-using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Http.Metadata;
 using Microsoft.AspNetCore.Routing;
 
@@ -18,48 +18,59 @@ internal static class HttpContractDescriber
         [typeof(bool)] = "bool",
     };
 
-    public static string Describe(EndpointDataSource source) =>
+    public static string Describe(EndpointDataSource source, JsonSerializerOptions json) =>
         string.Concat(source.Endpoints.OfType<RouteEndpoint>()
             .OrderBy(endpoint => endpoint.RoutePattern.RawText, StringComparer.Ordinal)
             .ThenBy(Methods, StringComparer.Ordinal)
-            .SelectMany(Lines)
+            .SelectMany(endpoint => Lines(endpoint, json))
             .Select(line => line + "\n"));
 
-    private static IEnumerable<string> Lines(RouteEndpoint endpoint) =>
+    private static IEnumerable<string> Lines(RouteEndpoint endpoint, JsonSerializerOptions json) =>
     [
         $"{Methods(endpoint)} {endpoint.RoutePattern.RawText}",
         .. endpoint.Metadata.GetOrderedMetadata<IAcceptsMetadata>()
-            .Select(body => Line("body", body.ContentTypes, body.RequestType)),
+            .Select(body => Line("body", body.ContentTypes, ShapeOrNothing(body.RequestType, json))),
         .. endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
             .OrderBy(response => response.StatusCode)
-            .Select(response => Line($"{response.StatusCode}", response.ContentTypes, response.Type)),
+            .Select(response => Line($"{response.StatusCode}", response.ContentTypes, ShapeOrNothing(response.Type, json))),
     ];
 
     private static string Methods(RouteEndpoint endpoint) =>
         string.Join(',', endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? []);
 
-    private static string Line(string label, IEnumerable<string> contentTypes, Type? type) =>
-        "  " + string.Join(' ', new[] { label, string.Join(',', contentTypes), Shape(type) }.Where(part => part.Length > 0));
+    private static string Line(string label, IEnumerable<string> contentTypes, string shape) =>
+        "  " + string.Join(' ', new[] { label, string.Join(',', contentTypes), shape }.Where(part => part.Length > 0));
 
-    private static string Shape(Type? type)
+    private static string ShapeOrNothing(Type? type, JsonSerializerOptions json) =>
+        type is null || type == typeof(void) ? string.Empty : Shape(type, json);
+
+    /// <summary>Describes a type as the serializer writes it. A type inside itself is named, not repeated.</summary>
+    public static string Shape(Type type, JsonSerializerOptions json, params Type[] outer)
     {
-        if (type is null || type == typeof(void))
+        if (Nullable.GetUnderlyingType(type) is { } value)
         {
-            return string.Empty;
+            return Shape(value, json, outer);
         }
 
-        return type.Namespace?.StartsWith(OwnNamespace, StringComparison.Ordinal) == true
-            ? $"{type.Name} {{ {string.Join(", ", type.GetProperties().Select(Field))} }}"
-            : type.Name;
+        var info = json.GetTypeInfo(type);
+
+        return info.Kind switch
+        {
+            JsonTypeInfoKind.Enumerable => $"{Shape(info.ElementType!, json, outer)}[]",
+            JsonTypeInfoKind.Dictionary => $"map<{Shape(info.ElementType!, json, outer)}>",
+            JsonTypeInfoKind.Object when IsOwn(type) && !outer.Contains(type) =>
+                $"{type.Name} {{ {string.Join(", ", info.Properties.Select(field => Field(field, json, [.. outer, type])))} }}",
+            _ => JsonNames.GetValueOrDefault(type, type.Name),
+        };
     }
 
-    private static string Field(PropertyInfo property)
+    private static string Field(JsonPropertyInfo field, JsonSerializerOptions json, Type[] outer)
     {
-        var name = JsonNamingPolicy.CamelCase.ConvertName(property.Name);
-        var type = Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType;
-        var optional = type != property.PropertyType
-            || new NullabilityInfoContext().Create(property).ReadState == NullabilityState.Nullable;
+        var optional = field.IsGetNullable || Nullable.GetUnderlyingType(field.PropertyType) is not null;
 
-        return $"{name}: {JsonNames.GetValueOrDefault(type, type.Name)}{(optional ? "?" : string.Empty)}";
+        return $"{field.Name}: {Shape(field.PropertyType, json, outer)}{(optional ? "?" : string.Empty)}";
     }
+
+    private static bool IsOwn(Type type) =>
+        type.Namespace?.StartsWith(OwnNamespace, StringComparison.Ordinal) == true;
 }

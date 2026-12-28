@@ -5,7 +5,7 @@ using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 namespace OpenSDLC.Integrations.OfflineAgent;
 
 /// <summary>Numbers and keeps the events of one attempt. Any number of readers can follow it from the start.</summary>
-internal sealed class EventLog
+internal sealed class AttemptEvents
 {
     private readonly Lock _gate = new();
     private ImmutableList<AgentEvent> _events = [];
@@ -42,6 +42,7 @@ internal sealed class EventLog
 
             for (; read < events.Count; read++)
             {
+                cancellation.ThrowIfCancellationRequested();
                 yield return events[read];
             }
 

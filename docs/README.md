@@ -3,8 +3,9 @@
 [Project overview](../README.md) · [Coding instructions](../AGENTS.md)
 
 - **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
-- **Status** — Design phase. No working release yet.
-- **Build first** — [.NET API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [React app](../openspec/changes/bootstrap-local-stack/tasks.md#ui), then [local startup and CI](ROADMAP.md#phase-0).
+- **Status** — Early development. No release yet.
+- **Built** — [API, UI, database and CI](../src/backend/README.md#run-everything), and an [offline agent](../src/backend/README.md#offline-agent) that no screen uses yet.
+- **Build next** — The [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), then the [two-column demo](../openspec/changes/review-local-change/tasks.md).
 - **Phase 0 exit** — Answer a question, approve a plan and see a fake patch.
 - **v0.1 goal** — A tested local patch. No push, pull request, merge or production access in v0.1.
 
@@ -34,12 +35,12 @@ SDLC means software development life cycle. Through v0.5 the scope is code chang
 
 ## Proposals
 
-Use OpenSpec as the internal backlog. Each proposal links to its design, scenarios and tasks. All work below is planned.
+Use OpenSpec as the internal backlog. Each proposal links to its design, scenarios and tasks. A ticked task is built. Everything else below is planned.
 
 | Milestone | Change |
 | --- | --- |
 | Phase 0 | [Start the local stack](../openspec/changes/bootstrap-local-stack/proposal.md) · [API, UI, Aspire and CI tasks](../openspec/changes/bootstrap-local-stack/tasks.md) |
-| Phase 0 | [Run a fake agent offline](../openspec/changes/run-offline-agent/proposal.md) |
+| Phase 0 | Built: [offline agent](../openspec/specs/offline-agent/spec.md) · [archived change](../openspec/changes/archive/2026-12-29-run-offline-agent/proposal.md) |
 | Phase 0 → v0.1 | [Review a local change](../openspec/changes/review-local-change/proposal.md) |
 | Phase 0 → v0.1 | [Give feedback from the card](../openspec/changes/human-agent-collaboration/proposal.md) |
 | v0.1 | [Authenticate the local operator](../openspec/changes/authenticate-local-operator/proposal.md) |

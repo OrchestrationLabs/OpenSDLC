@@ -32,14 +32,14 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
         var found = await client.GetFromJsonAsync<ProjectResponse>(added.Headers.Location, cancellation);
 
         Assert.Equal(HttpStatusCode.Created, added.StatusCode);
-        Assert.Equal(new Uri($"{ContractPath}/{project!.Id}", UriKind.Relative), added.Headers.Location);
-        Assert.Equal(new ProjectResponse(project.Id, "Billing"), found);
+        Assert.Equal(new ProjectResponse(project!.Id, "Billing"), found);
     }
 
     [Theory]
     [InlineData(null)]
     [InlineData("")]
     [InlineData("   ")]
+    [InlineData("Bill\0ing")]
     [InlineData(LongestName + 1)]
     public async Task ANameThatIsNotAllowedIsRefused(object? name)
     {
@@ -62,6 +62,23 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
         using var response = await AddAsync(host, new string('n', LongestName), TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Theory]
+    [InlineData("http://localhost:5000", "")]
+    [InlineData("http://localhost:5173", "/api")]
+    public async Task TheLocationOfAnAddedProjectAlsoResolvesBehindAProxyPrefix(string origin, string prefix)
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        await using var host = api.StartApi();
+
+        using var response = await AddAsync(host, "Billing", cancellation);
+        var project = await response.Content.ReadFromJsonAsync<ProjectResponse>(cancellation);
+
+        var requested = new Uri($"{origin}{prefix}{ContractPath}");
+        Assert.Equal(
+            new Uri($"{origin}{prefix}{ContractPath}/{project!.Id}"),
+            new Uri(requested, response.Headers.Location!));
     }
 
     [Fact]

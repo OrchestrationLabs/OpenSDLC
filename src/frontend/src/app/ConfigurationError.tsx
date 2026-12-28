@@ -1,4 +1,4 @@
-import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH } from '../shared/config/apiDefaults';
+import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH } from '../shared/config/apiSettings';
 
 export function ConfigurationError() {
   return (

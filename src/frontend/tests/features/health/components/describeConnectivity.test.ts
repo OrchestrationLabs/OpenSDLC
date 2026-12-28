@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { CONNECTED, unavailable } from '../../../../src/features/health/api';
 import { describeConnectivity } from '../../../../src/features/health/components/describeConnectivity';
-import { API_CLIENT_VARIABLE } from '../../../../src/shared/config/apiDefaults';
+import { API_CLIENT_VARIABLE } from '../../../../src/shared/config/apiSettings';
 
 test.each([
   [{ kind: 'checking' } as const, 'Checking'],

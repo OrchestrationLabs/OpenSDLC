@@ -1,5 +1,5 @@
 import type { ApiClientMode } from '../../../shared/config/ApiClientMode';
-import { API_CLIENT_VARIABLE } from '../../../shared/config/apiDefaults';
+import { API_CLIENT_VARIABLE } from '../../../shared/config/apiSettings';
 import { HEALTH_TIMEOUT_MS, type UnavailableReason } from '../api';
 import type { HealthCheckState } from '../hooks/HealthCheckState';
 import type { ConnectivityMessage } from './ConnectivityMessage';

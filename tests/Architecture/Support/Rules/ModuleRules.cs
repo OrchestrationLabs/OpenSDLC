@@ -10,17 +10,21 @@ namespace OpenSDLC.ArchitectureTests.Support.Rules;
 /// A module is every type under one root namespace. For a module assembly,
 /// that root is the assembly name.
 /// </summary>
-internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection<string> moduleRoots)
+internal sealed class ModuleRules(
+    Architecture architecture, IReadOnlyCollection<string> moduleRoots, string integrationsRoot)
 {
-    public static ModuleRules Load(IEnumerable<Assembly> assemblies, IReadOnlyCollection<string> moduleRoots) =>
-        new(new ArchLoader().LoadAssemblies([.. assemblies]).Build(), moduleRoots);
+    public static ModuleRules Load(
+        IEnumerable<Assembly> assemblies, IReadOnlyCollection<string> moduleRoots, string integrationsRoot) =>
+        new(new ArchLoader().LoadAssemblies([.. assemblies]).Build(), moduleRoots, integrationsRoot);
 
     /// <summary>A module may use another module only through its contracts.</summary>
     public IReadOnlyList<string> ReferencesPastContracts() => Describe(IsPastContracts);
 
     /// <summary>A module declares a port and never uses the integration that implements it.</summary>
-    public IReadOnlyList<string> ReferencesToIntegrations(string integrationsRoot) =>
-        Describe(dependency => IsReferenceToIntegration(dependency, integrationsRoot));
+    public IReadOnlyList<string> ReferencesToIntegrations() => Describe(IsReferenceToIntegration);
+
+    /// <summary>An integration may use only a module's ports, value objects and contracts.</summary>
+    public IReadOnlyList<string> IntegrationReferencesPastPorts() => Describe(IsIntegrationPastPorts);
 
     /// <summary>Only the contracts and the registration class of a module may be public.</summary>
     public IReadOnlyList<string> UnexpectedPublicTypes() => Names(IsUnexpectedPublic);
@@ -67,9 +71,13 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
             && !IsInLayer(dependency.Target, target, ModuleLayers.Contracts);
     }
 
-    private bool IsReferenceToIntegration(ITypeDependency dependency, string integrationsRoot) =>
-        ModuleOf(dependency.Origin) is not null
-        && Namespaces.IsWithin(dependency.Target.Namespace.FullName, integrationsRoot);
+    private bool IsReferenceToIntegration(ITypeDependency dependency) =>
+        ModuleOf(dependency.Origin) is not null && IsIntegration(dependency.Target);
+
+    private bool IsIntegrationPastPorts(ITypeDependency dependency) =>
+        IsIntegration(dependency.Origin)
+        && ModuleOf(dependency.Target) is { } module
+        && !ModuleLayers.OpenToIntegrations.Any(layer => IsInLayer(dependency.Target, module, layer));
 
     private bool IsUnexpectedPublic(IType type) =>
         type.Visibility == Visibility.Public
@@ -108,6 +116,8 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
 
     private string? ModuleOf(IType type) =>
         moduleRoots.FirstOrDefault(root => Namespaces.IsWithin(type.Namespace.FullName, root));
+
+    private bool IsIntegration(IType type) => Namespaces.IsWithin(type.Namespace.FullName, integrationsRoot);
 
     private static bool IsRegistration(IType type, string moduleRoot) =>
         string.Equals(type.Namespace.FullName, moduleRoot, StringComparison.Ordinal)

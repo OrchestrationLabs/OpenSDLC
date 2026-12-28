@@ -11,6 +11,7 @@ internal sealed class OfflineAgentRuntime : IAgentRuntime
 
     public Task StartAsync(AgentAssignment assignment, CancellationToken cancellation)
     {
+        cancellation.ThrowIfCancellationRequested();
         var session = _sessions.GetOrAdd(assignment.Operation, _ => new OfflineSession(assignment));
 
         return session.Assignment == assignment
@@ -23,13 +24,21 @@ internal sealed class OfflineAgentRuntime : IAgentRuntime
             ? session.ReadEventsAsync(cancellation)
             : throw new InvalidOperationException($"{operation} was not started.");
 
-    public Task<AnswerOutcome> AnswerAsync(AgentAnswer answer, CancellationToken cancellation) =>
-        Task.FromResult(_sessions.TryGetValue(answer.Operation, out var session)
+    public Task<AnswerOutcome> AnswerAsync(AgentAnswer answer, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+
+        return Task.FromResult(_sessions.TryGetValue(answer.Operation, out var session)
             ? session.Answer(answer)
             : AnswerOutcome.NoOpenQuestion);
+    }
 
-    public Task<CancelOutcome> CancelAsync(OperationId operation, CancellationToken cancellation) =>
-        Task.FromResult(_sessions.TryGetValue(operation, out var session)
+    public Task<CancelOutcome> CancelAsync(OperationId operation, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+
+        return Task.FromResult(_sessions.TryGetValue(operation, out var session)
             ? session.Cancel()
             : CancelOutcome.UnknownOperation);
+    }
 }

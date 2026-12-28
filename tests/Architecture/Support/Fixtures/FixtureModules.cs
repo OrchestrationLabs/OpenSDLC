@@ -14,15 +14,15 @@ internal static class FixtureModules
 
     public static IReadOnlyList<string> Roots { get; } = [$"{Root}.Owner", $"{Root}.Trespasser"];
 
-    public static string IntegrationsRoot { get; } = $"{Root}.Integrations";
+    private static readonly string IntegrationsRoot = $"{Root}.Integrations";
 
     public static ModuleRules Rules() =>
-        ModuleRules.Load([typeof(FixtureModules).Assembly], Roots);
+        ModuleRules.Load([typeof(FixtureModules).Assembly], Roots, IntegrationsRoot);
 
     public static ModuleRules StrayModuleRules()
     {
         var assembly = typeof(InPlace).Assembly;
 
-        return ModuleRules.Load([assembly], [assembly.GetName().Name!]);
+        return ModuleRules.Load([assembly], [assembly.GetName().Name!], IntegrationsRoot);
     }
 }

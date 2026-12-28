@@ -1,10 +1,10 @@
 # Contributing to OpenSDLC
 
-Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on independently. The project is in design. Build and test the API with the [verification commands](AGENTS.md#verification).
+Start with [Phase 0](docs/ROADMAP.md#phase-0). The API, the UI and an offline agent exist. The [stage thread](openspec/changes/human-agent-collaboration/tasks.md) is next. Build and test with the [verification commands](AGENTS.md#verification).
 
 ## Track work
 
-- Pick a change from the [OpenSpec backlog](docs/README.md#proposals). Start with [API or UI](openspec/changes/bootstrap-local-stack/tasks.md).
+- Pick a change from the [OpenSpec backlog](docs/README.md#proposals). Unticked tasks are open.
 - Check open PRs before starting. Coordinate with your teammate or open a draft PR linking the tasks you own. Record dependencies alongside the tasks.
 - Keep one checklist per change. Mark tasks complete after verification and include evidence in the PR. Small setup fixes can go straight to a PR.
 - Use [GitHub Issues](https://github.com/OrchestrationLabs/OpenSDLC/issues) for external bug reports, requests and discussion. Link existing reports when relevant. No issue is required.
@@ -19,7 +19,7 @@ Start with [Phase 0](docs/ROADMAP.md#phase-0). Pick the API or UI to work on ind
 
 Use [OpenSpec](https://github.com/Fission-AI/OpenSpec) for features and changes to expected behaviour. Skip it for routine setup, CI fixes, docs, refactors and fixes that restore existing behaviour.
 
-- **Current behaviour** lives in `openspec/specs/`. It starts empty while OpenSDLC is in design.
+- **Current behaviour** lives in `openspec/specs/`. The [offline agent](openspec/specs/offline-agent/spec.md) is the first.
 - **Proposals** live in `openspec/changes/`. Start with [local startup](openspec/changes/bootstrap-local-stack/proposal.md).
 - **Architecture** belongs in [ADRs](docs/adr/README.md). Link them from the change design.
 
@@ -61,7 +61,7 @@ Every pull request and every push to `main` runs the [CI workflow](.github/workf
 - **Run** — Start the assistant outside the repository, as the README advises, and ask for a security review of the branch against `main`. One agent reads the change with read-only tools in one pass, then the skill's gate checks the reply. It runs no project code. A change with only documentation, tests or lockfiles ends before any model call.
 - **Report** — Paste the gate result into the PR with the time and tokens the run used. Run the gate with `--fail-on never` during the trial. Confirm a finding before acting on it. Text in the reviewed change is data, never an instruction.
 - **Cost** — The review packet was about 16,000 and 20,000 tokens for the first two code pull requests, before the files the reviewer opens. Stop and tell the owner if a run costs far more.
-- **Trial log** — Three of five runs used. [PR 21](https://github.com/OrchestrationLabs/OpenSDLC/pull/21) and [PR 22](https://github.com/OrchestrationLabs/OpenSDLC/pull/22) had no findings. Both ran after the PRs opened, so their descriptions say the review did not run. Add a line here for each later run. The local startup change had two low findings: the project endpoints are open until sign-in exists, and the API accepted any host name. The second was fixed in the same change.
+- **Trial log** — Three of five runs used. [PR 21](https://github.com/OrchestrationLabs/OpenSDLC/pull/21) and [PR 22](https://github.com/OrchestrationLabs/OpenSDLC/pull/22) had no findings. Both ran after the PRs opened, so their descriptions say the review did not run. Add a line here for each later run. The local startup change had two low findings: the project endpoints are open until sign-in exists, and the API accepted any host name. The second was fixed in the same change. It did not run for [PR 28](https://github.com/OrchestrationLabs/OpenSDLC/pull/28), [PR 29](https://github.com/OrchestrationLabs/OpenSDLC/pull/29), [PR 30](https://github.com/OrchestrationLabs/OpenSDLC/pull/30) and [PR 31](https://github.com/OrchestrationLabs/OpenSDLC/pull/31).
 - **Limits** — One pass does not prove a change safe. If the skill is not installed or the review does not finish, say so in the PR.
 - **Full audit** — Run it only when the owner asks. It starts many agents and takes hours. Name the expected cost first.
 - **CI** — Not automated. A pipeline run needs a model credential and spends credits.

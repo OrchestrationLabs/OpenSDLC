@@ -23,7 +23,7 @@ public static class ProjectEndpoints
         var result = await projects.AddAsync(request.Name, cancellation);
 
         return result.Project is { } project
-            ? TypedResults.Created($"{Path}/{project.Id.Value}", Describe(project))
+            ? TypedResults.Created(Location(project.Id), Describe(project))
             : TypedResults.ValidationProblem(Problem(result.Refusal, projects.MaxNameLength));
     }
 
@@ -35,13 +35,16 @@ public static class ProjectEndpoints
         return project is null ? TypedResults.NotFound() : TypedResults.Ok(Describe(project));
     }
 
+    /// <summary>Relative to the request, so it also resolves behind a proxy that adds a path prefix.</summary>
+    private static string Location(ProjectId id) => $"{Path[1..]}/{id.Value}";
+
     private static ProjectResponse Describe(ProjectDetails project) => new(project.Id.Value, project.Name);
 
     private static Dictionary<string, string[]> Problem(AddProjectRefusal? refusal, int longestName) => refusal switch
     {
         AddProjectRefusal.NameNotAllowed => new(StringComparer.Ordinal)
         {
-            [NameField] = [$"Give the project a name of 1 to {longestName} characters."],
+            [NameField] = [$"Give the project a name of 1 to {longestName} characters, without a NUL character."],
         },
         _ => throw new InvalidOperationException($"No message for the refusal '{refusal}'."),
     };

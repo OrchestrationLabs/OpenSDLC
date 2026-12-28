@@ -10,13 +10,14 @@
 - Follow a card from the first requirement to a tested change.
 - Inspect the plan, patch and checks before approving the next action.
 
-> **Design phase.** The board is a concept. No runnable release yet.
+> **Early development.** The API, the UI and the database start locally. The board is still a concept and there is no release.
 
 ![Board concept. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
 
 **Proposed v0.1 example** — PAY-42 is a fictional bug. A payment event arrives twice. Research reproduces the bug. In Planning you approve the proposed fix, the coding agent edits a temporary copy and a test checks that only one notification goes out.
 
-- **Start here** — Build the [.NET API](openspec/changes/bootstrap-local-stack/tasks.md#api) and [React app](openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. See [Phase 0](docs/ROADMAP.md#phase-0).
+- **Works today** — [Start everything with one command](src/backend/README.md#run-everything). The page shows whether the API answers. A [scripted agent](src/backend/README.md#offline-agent) runs in tests only.
+- **Next** — Show that agent's plan and question in a [stage thread](openspec/changes/human-agent-collaboration/tasks.md). See [Phase 0](docs/ROADMAP.md#phase-0).
 - **First demo** — Answer a fake agent’s question, approve its plan and see a simulated patch. No external runtime required.
 - **Later** — Coordinate multiple agents, connect assistants over MCP and open draft pull requests.
 - **Provider choice** — Evaluate OpenCode after the offline demo. Keep the workflow independent of the model provider.

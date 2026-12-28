@@ -13,6 +13,8 @@ internal static class SourceFiles
 
     private static readonly string ModulesFolder = Path.Combine("src", "backend", "Modules");
 
+    private static readonly string IntegrationsFolder = Path.Combine("src", "backend", "Integrations");
+
     public static string RepositoryRoot { get; } = FindRoot(new DirectoryInfo(AppContext.BaseDirectory));
 
     public static IReadOnlyList<string> CSharp() =>
@@ -30,10 +32,15 @@ internal static class SourceFiles
         [.. CSharp().Where(file => file.StartsWith(ProductionFolder, StringComparison.Ordinal))];
 
     /// <summary>The name of every project under the modules folder, whether the host references it or not.</summary>
-    public static IReadOnlyList<string> ModuleProjectNames() =>
+    public static IReadOnlyList<string> ModuleProjectNames() => ProjectNames(ModulesFolder);
+
+    /// <summary>The name of every project under the integrations folder.</summary>
+    public static IReadOnlyList<string> IntegrationProjectNames() => ProjectNames(IntegrationsFolder);
+
+    private static IReadOnlyList<string> ProjectNames(string folder) =>
     [
         .. Directory
-            .EnumerateFiles(Path.Combine(RepositoryRoot, ModulesFolder), "*.csproj", SearchOption.AllDirectories)
+            .EnumerateFiles(Path.Combine(RepositoryRoot, folder), "*.csproj", SearchOption.AllDirectories)
             .Select(Path.GetFileNameWithoutExtension)
             .OfType<string>()
             .Order(StringComparer.Ordinal),

@@ -1,7 +1,9 @@
-export type { HealthClient } from './HealthClient';
-export type { HealthStatus } from './HealthStatus';
-export type { HttpHealthClientOptions } from './HttpHealthClientOptions';
-export type { UnavailableReason } from './UnavailableReason';
+export type {
+  HealthClient,
+  HealthStatus,
+  HttpHealthClientOptions,
+  UnavailableReason,
+} from './healthTypes';
 export { createHealthClient } from './createHealthClient';
 export { createHttpHealthClient } from './createHttpHealthClient';
 export { createStubHealthClient } from './createStubHealthClient';

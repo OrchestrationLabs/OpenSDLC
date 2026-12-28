@@ -6,7 +6,7 @@ import {
   DEFAULT_API_BASE_URL,
   DEFAULT_API_CLIENT_MODE,
   RUNTIME_CONFIG_PATH,
-} from '../../../src/shared/config/apiDefaults';
+} from '../../../src/shared/config/apiSettings';
 import { loadApiConfig } from '../../../src/shared/config/loadApiConfig';
 import { fetchAnswering, fetchFailing } from '../../support/fakeFetch';
 
