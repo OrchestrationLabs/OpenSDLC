@@ -1,4 +1,4 @@
-namespace OpenSDLC.ArchitectureTests.Support.Sources;
+namespace OpenSDLC.ArchitectureTests.Support.Subjects;
 
 /// <summary>The hand-written C# files of the repository.</summary>
 internal static class SourceFiles

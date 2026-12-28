@@ -1,5 +1,5 @@
 using OpenSDLC.ArchitectureTests.Support.Rules;
-using OpenSDLC.ArchitectureTests.Support.Sources;
+using OpenSDLC.ArchitectureTests.Support.Subjects;
 
 namespace OpenSDLC.ArchitectureTests.Modules;
 

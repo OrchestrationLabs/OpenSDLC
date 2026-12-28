@@ -56,6 +56,7 @@ Modules/<Module>/
   Domain/
     Entities/  ValueObjects/  Rules/  Enums/
   Application/
+    <Module>Api.cs      implements the entry point until Wolverine handlers replace it
     <UseCase>/          one folder per use case, named verb then noun
     Ports/              interfaces that Infrastructure or Integrations implement
   Infrastructure/

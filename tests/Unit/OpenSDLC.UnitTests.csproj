@@ -13,7 +13,7 @@
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
-  <!-- Each module lets this project see its internal domain. -->
+  <!-- Each module lets this project see its internal types. -->
   <ItemGroup>
     <ProjectReference Include="../../src/backend/Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
   </ItemGroup>

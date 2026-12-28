@@ -50,7 +50,7 @@ src/backend/
   OpenSDLC.ServiceDefaults/   telemetry that every service sends the same way
 tests/
   Architecture/               module and code rules, with deliberate violations
-    Support/{Rules,Sources,Fixtures}/
+    Support/{Rules,Subjects,Fixtures}/
   Integration/                runs the host in memory against PostgreSQL in a container
     Support/{Fixtures,Snapshots,Telemetry}/
   Unit/                       domain rules and use cases of each module

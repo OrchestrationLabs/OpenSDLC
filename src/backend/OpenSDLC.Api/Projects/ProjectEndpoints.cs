@@ -3,7 +3,7 @@ using OpenSDLC.Modules.Projects.Contracts;
 
 namespace OpenSDLC.Api.Projects;
 
-/// <summary>Adds a project and reads it back. The first record the API stores.</summary>
+/// <summary>Adds a project and reads it back.</summary>
 public static class ProjectEndpoints
 {
     public const string Path = "/projects";

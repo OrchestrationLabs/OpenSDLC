@@ -1,7 +1,7 @@
-using OpenSDLC.ArchitectureTests.Support.Rules;
-using OpenSDLC.ArchitectureTests.Support.Sources;
 using OpenSDLC.ArchitectureTests.Support.Fixtures;
 using OpenSDLC.ArchitectureTests.Support.Fixtures.Trespasser.Infrastructure;
+using OpenSDLC.ArchitectureTests.Support.Rules;
+using OpenSDLC.ArchitectureTests.Support.Subjects;
 
 namespace OpenSDLC.ArchitectureTests.Modules;
 

@@ -22,7 +22,7 @@ public sealed class SqlTelemetryTests(ApiFixture api)
         await ReadAProjectAsync(host);
         host.Services.GetRequiredService<TracerProvider>().ForceFlush();
 
-        Assert.Contains(ServiceDefaultsExtensions.SqlTelemetry, spans.Sources);
+        Assert.Contains(ServiceTelemetry.SqlSourceName, spans.Sources);
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class SqlTelemetryTests(ApiFixture api)
         host.Services.GetRequiredService<MeterProvider>().ForceFlush();
 
         Assert.Contains(
-            metrics.Metrics, metric => metric.StartsWith($"{ServiceDefaultsExtensions.SqlTelemetry}/", StringComparison.Ordinal));
+            metrics.Metrics, metric => metric.StartsWith($"{ServiceTelemetry.SqlSourceName}/", StringComparison.Ordinal));
     }
 
     private static async Task ReadAProjectAsync(WebApplicationFactory<Program> host)
