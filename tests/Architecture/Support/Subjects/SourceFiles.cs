@@ -5,7 +5,9 @@ internal static class SourceFiles
 {
     private const string RootMarker = "Directory.Packages.props";
 
-    private static readonly string[] SourceFolders = [Path.Combine("src", "backend"), "tests"];
+    private static readonly string ProductionFolder = Path.Combine("src", "backend");
+
+    private static readonly string[] SourceFolders = [ProductionFolder, "tests"];
 
     private static readonly string[] BuildFolders = ["bin", "obj"];
 
@@ -22,6 +24,10 @@ internal static class SourceFiles
             .Where(path => !path.Split(Path.DirectorySeparatorChar).Intersect(BuildFolders).Any())
             .Order(StringComparer.Ordinal),
     ];
+
+    /// <summary>The same files without the tests.</summary>
+    public static IReadOnlyList<string> ProductionCSharp() =>
+        [.. CSharp().Where(file => file.StartsWith(ProductionFolder, StringComparison.Ordinal))];
 
     /// <summary>The name of every project under the modules folder, whether the host references it or not.</summary>
     public static IReadOnlyList<string> ModuleProjectNames() =>

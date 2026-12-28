@@ -39,6 +39,7 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
 - Put each type where the [module layout](docs/ARCHITECTURE.md#module-layout) says it belongs. A small change is no reason to skip a layer or a result type.
 - Name a type for its role. A module's entry point is `I<Module>Api`. A storage port ends in `Store`. Avoid vague names such as `Catalog`, `Manager` and `Helper`.
+- In production code, take time from an injected `TimeProvider`, and pass it to every delay, timer and timeout. Only `Program.cs` of the API host may name `TimeProvider.System`.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
 - Keep XML and JSDoc comments to one or two lines that say what the member does or guarantees. Never justify the design, tell its history or address a reviewer there. Put reasons in the ADR or the PR. Delete a comment that only repeats the name.
 - Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
