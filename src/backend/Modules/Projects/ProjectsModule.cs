@@ -1,8 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using OpenSDLC.Modules.Projects.Application;
+using OpenSDLC.Modules.Projects.Application.Ports;
 using OpenSDLC.Modules.Projects.Contracts;
-using OpenSDLC.Modules.Projects.Infrastructure;
+using OpenSDLC.Modules.Projects.Infrastructure.Persistence;
 
 namespace OpenSDLC.Modules.Projects;
 

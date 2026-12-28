@@ -24,7 +24,7 @@ public static class ProjectEndpoints
 
         return result.Project is { } project
             ? TypedResults.Created($"{Path}/{project.Id.Value}", Describe(project))
-            : TypedResults.ValidationProblem(Problem(result.Refusal));
+            : TypedResults.ValidationProblem(Problem(result.Refusal, projects.MaxNameLength));
     }
 
     private static async Task<Results<Ok<ProjectResponse>, NotFound>> FindAsync(
@@ -37,11 +37,11 @@ public static class ProjectEndpoints
 
     private static ProjectResponse Describe(ProjectDetails project) => new(project.Id.Value, project.Name);
 
-    private static Dictionary<string, string[]> Problem(AddProjectRefusal? refusal) => refusal switch
+    private static Dictionary<string, string[]> Problem(AddProjectRefusal? refusal, int longestName) => refusal switch
     {
         AddProjectRefusal.NameNotAllowed => new(StringComparer.Ordinal)
         {
-            [NameField] = [$"Give the project a name of 1 to {ProjectLimits.MaxNameLength} characters."],
+            [NameField] = [$"Give the project a name of 1 to {longestName} characters."],
         },
         _ => throw new InvalidOperationException($"No message for the refusal '{refusal}'."),
     };

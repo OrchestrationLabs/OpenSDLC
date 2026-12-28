@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Mime;
 using System.Text.Json.Nodes;
 using OpenSDLC.Api.Health;
-using OpenSDLC.IntegrationTests.Support;
+using OpenSDLC.IntegrationTests.Support.Fixtures;
 
 namespace OpenSDLC.IntegrationTests.Api.Health;
 

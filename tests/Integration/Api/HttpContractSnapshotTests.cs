@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
-using OpenSDLC.IntegrationTests.Support;
+using OpenSDLC.IntegrationTests.Support.Fixtures;
+using OpenSDLC.IntegrationTests.Support.Snapshots;
 
 namespace OpenSDLC.IntegrationTests.Api;
 

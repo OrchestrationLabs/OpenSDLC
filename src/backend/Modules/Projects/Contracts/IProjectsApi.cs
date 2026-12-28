@@ -3,6 +3,9 @@ namespace OpenSDLC.Modules.Projects.Contracts;
 /// <summary>The module's entry point. The host and other modules add and find projects through it.</summary>
 public interface IProjectsApi
 {
+    /// <summary>The longest name a project may have.</summary>
+    int MaxNameLength { get; }
+
     /// <summary>Adds a project, or says why it was refused.</summary>
     Task<AddProjectResult> AddAsync(string? name, CancellationToken cancellation);
 

@@ -1,11 +1,15 @@
+using OpenSDLC.Modules.Projects.Application.Ports;
 using OpenSDLC.Modules.Projects.Contracts;
-using OpenSDLC.Modules.Projects.Domain;
+using OpenSDLC.Modules.Projects.Domain.Entities;
+using OpenSDLC.Modules.Projects.Domain.ValueObjects;
 
 namespace OpenSDLC.Modules.Projects.Application;
 
 /// <summary>Adds and finds projects. It applies the name rule and leaves storage to the store.</summary>
 internal sealed class ProjectsApi(IProjectStore store) : IProjectsApi
 {
+    public int MaxNameLength => ProjectName.MaxLength;
+
     public async Task<AddProjectResult> AddAsync(string? name, CancellationToken cancellation)
     {
         if (ProjectName.From(name) is not { } allowed)

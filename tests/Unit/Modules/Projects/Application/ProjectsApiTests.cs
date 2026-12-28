@@ -1,6 +1,7 @@
 using OpenSDLC.Modules.Projects.Application;
 using OpenSDLC.Modules.Projects.Contracts;
-using OpenSDLC.UnitTests.Support;
+using OpenSDLC.Modules.Projects.Domain.ValueObjects;
+using OpenSDLC.UnitTests.Support.Fakes;
 
 namespace OpenSDLC.UnitTests.Modules.Projects.Application;
 
@@ -45,6 +46,10 @@ public sealed class ProjectsApiTests
     [Fact]
     public async Task AnUnknownIdFindsNothing() =>
         Assert.Null(await Api().FindAsync(new ProjectId(Guid.Empty), TestContext.Current.CancellationToken));
+
+    [Fact]
+    public void TheNameLimitItPublishesIsTheDomainLimit() =>
+        Assert.Equal(ProjectName.MaxLength, Api().MaxNameLength);
 
     private ProjectsApi Api() => new(_store);
 }

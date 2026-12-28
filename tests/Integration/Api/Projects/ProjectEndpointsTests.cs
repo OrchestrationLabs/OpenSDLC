@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using OpenSDLC.Api.Projects;
-using OpenSDLC.IntegrationTests.Support;
+using OpenSDLC.IntegrationTests.Support.Fixtures;
 
 namespace OpenSDLC.IntegrationTests.Api.Projects;
 

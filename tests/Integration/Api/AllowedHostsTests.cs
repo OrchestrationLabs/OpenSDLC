@@ -1,6 +1,6 @@
 using System.Net;
 using OpenSDLC.Api.Health;
-using OpenSDLC.IntegrationTests.Support;
+using OpenSDLC.IntegrationTests.Support.Fixtures;
 
 namespace OpenSDLC.IntegrationTests.Api;
 

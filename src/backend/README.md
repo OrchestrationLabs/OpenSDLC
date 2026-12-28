@@ -38,17 +38,23 @@ src/backend/
     Projects/                 one project per module
       ProjectsModule.cs       public: registers the module, for the host only
       Contracts/              public: the only types another module may use
-      Domain/                 internal: entities and rules, no framework types
-      Application/            internal: use cases, and the ports they need
-      Infrastructure/         internal: persistence in the module's own schema, with its migrations
+      Domain/                 internal: no framework types
+        Entities/ ValueObjects/
+      Application/            internal: use cases
+        Ports/                interfaces that Infrastructure implements
+      Infrastructure/         internal
+        Persistence/          context, mappings, stores and Migrations/ in the module's own schema
     Boards/ Workflows/ Agents/ Execution/ Governance/ Artifacts/    planned
   Integrations/               planned: implements the ports that modules own
   OpenSDLC.AppHost/           local startup with Aspire: PostgreSQL, the API and the UI
   OpenSDLC.ServiceDefaults/   telemetry that every service sends the same way
 tests/
   Architecture/               module and code rules, with deliberate violations
+    Support/{Rules,Sources,Fixtures}/
   Integration/                runs the host in memory against PostgreSQL in a container
-  Unit/                       domain rules of each module
+    Support/{Fixtures,Snapshots,Telemetry}/
+  Unit/                       domain rules and use cases of each module
+    Support/Fakes/
   EndToEnd/                   planned
 ```
 
@@ -65,6 +71,7 @@ Details:
 - `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
 - `Modules/<Module>/` holds one project per module. Only `Contracts` and the registration class at the module root, `<Module>Module.cs`, are public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectsApi`, the module's entry point. Its implementation in `Application` applies the name rule and saves through `IProjectStore`. A refused name comes back as a result that says why. It is not a repository: it takes and returns plain data, never the `Project` entity.
 - `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/http-contracts.txt) is a snapshot of every route, body, status and field. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules and use cases with a fake store, and needs nothing running. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
+- `OpenSDLC.ServiceDefaults/` sends logs, metrics and traces for incoming HTTP and SQL, and metrics for the runtime: CPU time, memory, garbage collection and the thread pool. SQL needs no package: Npgsql publishes a meter and a trace source, and the defaults subscribe by name. Add a signal with the thing it measures: messages with Wolverine, outgoing HTTP with the first adapter that calls out.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
@@ -75,7 +82,7 @@ Each module keeps its migrations and its migration history table in its own sche
 
 ```sh
 dotnet tool restore
-dotnet ef migrations add <Name> --project src/backend/Modules/Projects --startup-project src/backend/Modules/Projects --output-dir Infrastructure/Migrations
+dotnet ef migrations add <Name> --project src/backend/Modules/Projects --startup-project src/backend/Modules/Projects --output-dir Infrastructure/Persistence/Migrations
 ```
 
 - The command needs no database. Review the generated file before you commit it.
