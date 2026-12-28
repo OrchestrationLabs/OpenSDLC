@@ -5,7 +5,7 @@ internal sealed record ProjectName
 {
     public const int MaxLength = 200;
 
-    /// <summary>PostgreSQL text cannot hold this character.</summary>
+    /// <summary>Never part of a readable name.</summary>
     private const char Nul = '\0';
 
     private ProjectName(string value) => Value = value;

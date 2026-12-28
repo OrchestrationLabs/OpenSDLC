@@ -25,25 +25,6 @@ internal static class HttpContractDescriber
             .SelectMany(endpoint => Lines(endpoint, json))
             .Select(line => line + "\n"));
 
-    private static IEnumerable<string> Lines(RouteEndpoint endpoint, JsonSerializerOptions json) =>
-    [
-        $"{Methods(endpoint)} {endpoint.RoutePattern.RawText}",
-        .. endpoint.Metadata.GetOrderedMetadata<IAcceptsMetadata>()
-            .Select(body => Line("body", body.ContentTypes, ShapeOrNothing(body.RequestType, json))),
-        .. endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
-            .OrderBy(response => response.StatusCode)
-            .Select(response => Line($"{response.StatusCode}", response.ContentTypes, ShapeOrNothing(response.Type, json))),
-    ];
-
-    private static string Methods(RouteEndpoint endpoint) =>
-        string.Join(',', endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? []);
-
-    private static string Line(string label, IEnumerable<string> contentTypes, string shape) =>
-        "  " + string.Join(' ', new[] { label, string.Join(',', contentTypes), shape }.Where(part => part.Length > 0));
-
-    private static string ShapeOrNothing(Type? type, JsonSerializerOptions json) =>
-        type is null || type == typeof(void) ? string.Empty : Shape(type, json);
-
     /// <summary>Describes a type as the serializer writes it. A type inside itself is named, not repeated.</summary>
     public static string Shape(Type type, JsonSerializerOptions json, params Type[] outer)
     {
@@ -63,6 +44,25 @@ internal static class HttpContractDescriber
             _ => JsonNames.GetValueOrDefault(type, type.Name),
         };
     }
+
+    private static IEnumerable<string> Lines(RouteEndpoint endpoint, JsonSerializerOptions json) =>
+    [
+        $"{Methods(endpoint)} {endpoint.RoutePattern.RawText}",
+        .. endpoint.Metadata.GetOrderedMetadata<IAcceptsMetadata>()
+            .Select(body => Line("body", body.ContentTypes, ShapeOrNothing(body.RequestType, json))),
+        .. endpoint.Metadata.GetOrderedMetadata<IProducesResponseTypeMetadata>()
+            .OrderBy(response => response.StatusCode)
+            .Select(response => Line($"{response.StatusCode}", response.ContentTypes, ShapeOrNothing(response.Type, json))),
+    ];
+
+    private static string Methods(RouteEndpoint endpoint) =>
+        string.Join(',', endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? []);
+
+    private static string Line(string label, IEnumerable<string> contentTypes, string shape) =>
+        "  " + string.Join(' ', new[] { label, string.Join(',', contentTypes), shape }.Where(part => part.Length > 0));
+
+    private static string ShapeOrNothing(Type? type, JsonSerializerOptions json) =>
+        type is null || type == typeof(void) ? string.Empty : Shape(type, json);
 
     private static string Field(JsonPropertyInfo field, JsonSerializerOptions json, Type[] outer)
     {

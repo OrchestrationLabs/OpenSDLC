@@ -65,20 +65,23 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
     }
 
     [Theory]
-    [InlineData("http://localhost:5000", "")]
-    [InlineData("http://localhost:5173", "/api")]
-    public async Task TheLocationOfAnAddedProjectAlsoResolvesBehindAProxyPrefix(string origin, string prefix)
+    [InlineData("http://localhost:5000", ContractPath)]
+    [InlineData("http://localhost:5000", $"{ContractPath}/")]
+    [InlineData("http://localhost:5173/api", ContractPath)]
+    [InlineData("http://localhost:5173/api", $"{ContractPath}/")]
+    public async Task TheLocationOfAnAddedProjectResolvesWithAndWithoutAProxyPrefix(string address, string path)
     {
         var cancellation = TestContext.Current.CancellationToken;
         await using var host = api.StartApi();
+        using var client = host.CreateClient();
 
-        using var response = await AddAsync(host, "Billing", cancellation);
+        using var response = await client.PostAsJsonAsync(
+            new Uri(path, UriKind.Relative), new AddProjectRequest("Billing"), cancellation);
         var project = await response.Content.ReadFromJsonAsync<ProjectResponse>(cancellation);
 
-        var requested = new Uri($"{origin}{prefix}{ContractPath}");
         Assert.Equal(
-            new Uri($"{origin}{prefix}{ContractPath}/{project!.Id}"),
-            new Uri(requested, response.Headers.Location!));
+            new Uri($"{address}{ContractPath}/{project!.Id}"),
+            new Uri(new Uri($"{address}{path}"), response.Headers.Location!));
     }
 
     [Fact]

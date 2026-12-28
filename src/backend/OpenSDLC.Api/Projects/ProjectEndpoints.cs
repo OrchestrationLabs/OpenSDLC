@@ -18,12 +18,12 @@ public static class ProjectEndpoints
     }
 
     private static async Task<Results<Created<ProjectResponse>, ValidationProblem>> AddAsync(
-        AddProjectRequest request, IProjectsApi projects, CancellationToken cancellation)
+        AddProjectRequest request, IProjectsApi projects, HttpRequest http, CancellationToken cancellation)
     {
         var result = await projects.AddAsync(request.Name, cancellation);
 
         return result.Project is { } project
-            ? TypedResults.Created(Location(project.Id), Describe(project))
+            ? TypedResults.Created(Location(http.Path, project.Id), Describe(project))
             : TypedResults.ValidationProblem(Problem(result.Refusal, projects.MaxNameLength));
     }
 
@@ -36,7 +36,8 @@ public static class ProjectEndpoints
     }
 
     /// <summary>Relative to the request, so it also resolves behind a proxy that adds a path prefix.</summary>
-    private static string Location(ProjectId id) => $"{Path[1..]}/{id.Value}";
+    private static string Location(PathString requested, ProjectId id) =>
+        requested.Value!.EndsWith('/') ? $"{id.Value}" : $"{Path[1..]}/{id.Value}";
 
     private static ProjectResponse Describe(ProjectDetails project) => new(project.Id.Value, project.Name);
 

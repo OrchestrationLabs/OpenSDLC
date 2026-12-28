@@ -12,9 +12,9 @@ internal static class FixtureModules
 {
     private static readonly string Root = typeof(FixtureModules).Namespace!;
 
-    public static IReadOnlyList<string> Roots { get; } = [$"{Root}.Owner", $"{Root}.Trespasser"];
-
     private static readonly string IntegrationsRoot = $"{Root}.Integrations";
+
+    public static IReadOnlyList<string> Roots { get; } = [$"{Root}.Owner", $"{Root}.Trespasser"];
 
     public static ModuleRules Rules() =>
         ModuleRules.Load([typeof(FixtureModules).Assembly], Roots, IntegrationsRoot);

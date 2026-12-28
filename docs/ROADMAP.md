@@ -23,7 +23,7 @@
 **Order** — Each step lists changes, not tasks.
 
 1. Run the three experiments in parallel with [operator authentication](../openspec/changes/authenticate-local-operator/tasks.md).
-2. After isolation passes, add [checks and artifacts](../openspec/changes/define-checks-and-artifacts/tasks.md) and the [OpenCode adapter](../openspec/changes/integrate-opencode-runtime/tasks.md).
+2. After isolation passes, add [checks and artifacts](../openspec/changes/define-checks-and-artifacts/tasks.md) and the [OpenCode adapter](../openspec/changes/integrate-opencode-runtime/tasks.md). Start no live agent from the app before operator authentication works.
 3. After the run saga passes, add [board projection](../openspec/changes/project-board-from-runs/tasks.md) and [result reuse](../openspec/changes/reuse-stage-results/tasks.md).
 4. After checks and authentication, add [risk rules](../openspec/changes/classify-risk/tasks.md).
 5. After waits and OpenCode pass, add [interrupted-work recovery](../openspec/changes/recover-interrupted-execution/tasks.md).
