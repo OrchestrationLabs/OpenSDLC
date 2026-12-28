@@ -11,6 +11,9 @@ internal static class ProductionModules
 {
     public const string AssemblyPrefix = "OpenSDLC.Modules.";
 
+    /// <summary>The namespace of every project under the integrations folder.</summary>
+    public const string IntegrationsRoot = "OpenSDLC.Integrations";
+
     public static IReadOnlyList<Assembly> Assemblies { get; } =
     [
         .. Directory.EnumerateFiles(AppContext.BaseDirectory, $"{AssemblyPrefix}*.dll")

@@ -18,6 +18,10 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
     /// <summary>A module may use another module only through its contracts.</summary>
     public IReadOnlyList<string> ReferencesPastContracts() => Describe(IsPastContracts);
 
+    /// <summary>A module declares a port and never uses the integration that implements it.</summary>
+    public IReadOnlyList<string> ReferencesToIntegrations(string integrationsRoot) =>
+        Describe(dependency => IsReferenceToIntegration(dependency, integrationsRoot));
+
     /// <summary>Only the contracts and the registration class of a module may be public.</summary>
     public IReadOnlyList<string> UnexpectedPublicTypes() => Names(IsUnexpectedPublic);
 
@@ -62,6 +66,10 @@ internal sealed class ModuleRules(Architecture architecture, IReadOnlyCollection
             && !origin.Equals(target, StringComparison.Ordinal)
             && !IsInLayer(dependency.Target, target, ModuleLayers.Contracts);
     }
+
+    private bool IsReferenceToIntegration(ITypeDependency dependency, string integrationsRoot) =>
+        ModuleOf(dependency.Origin) is not null
+        && Namespaces.IsWithin(dependency.Target.Namespace.FullName, integrationsRoot);
 
     private bool IsUnexpectedPublic(IType type) =>
         type.Visibility == Visibility.Public

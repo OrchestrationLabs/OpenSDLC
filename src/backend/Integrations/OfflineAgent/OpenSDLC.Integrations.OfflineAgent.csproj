@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+  <!-- Execution owns the port that this project implements. -->
+  <ItemGroup>
+    <ProjectReference Include="../../Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
+  </ItemGroup>
+
+  <!-- Unit tests reach the internal types. No other project may. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="OpenSDLC.UnitTests" />
+  </ItemGroup>
+
+</Project>

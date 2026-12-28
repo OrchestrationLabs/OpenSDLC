@@ -2,7 +2,7 @@ using System.Diagnostics;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
-namespace OpenSDLC.Modules.Execution.Infrastructure.OfflineAgent;
+namespace OpenSDLC.Integrations.OfflineAgent;
 
 /// <summary>One attempt of the offline agent. It accepts one answer and one ending.</summary>
 internal sealed class OfflineSession

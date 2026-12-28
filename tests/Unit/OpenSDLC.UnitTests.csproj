@@ -13,8 +13,9 @@
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
-  <!-- Each module lets this project see its internal types. -->
+  <!-- Each module and integration lets this project see its internal types. -->
   <ItemGroup>
+    <ProjectReference Include="../../src/backend/Integrations/OfflineAgent/OpenSDLC.Integrations.OfflineAgent.csproj" />
     <ProjectReference Include="../../src/backend/Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <ProjectReference Include="../../src/backend/Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
   </ItemGroup>

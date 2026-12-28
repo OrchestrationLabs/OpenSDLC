@@ -1,9 +1,9 @@
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
-using OpenSDLC.Modules.Execution.Infrastructure.OfflineAgent;
+using OpenSDLC.Integrations.OfflineAgent;
 
-namespace OpenSDLC.UnitTests.Modules.Execution.Infrastructure.OfflineAgent;
+namespace OpenSDLC.UnitTests.Integrations.OfflineAgent;
 
 public sealed class OfflineAgentRuntimeTests
 {

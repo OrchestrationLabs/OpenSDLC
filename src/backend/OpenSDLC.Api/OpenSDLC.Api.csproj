@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <!-- The host composes the modules. Reference each module project here. -->
+  <!-- The host composes the modules and the integrations. Reference each project here. -->
   <ItemGroup>
+    <ProjectReference Include="../Integrations/OfflineAgent/OpenSDLC.Integrations.OfflineAgent.csproj" />
     <ProjectReference Include="../Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <ProjectReference Include="../Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
     <ProjectReference Include="../OpenSDLC.ServiceDefaults/OpenSDLC.ServiceDefaults.csproj" />

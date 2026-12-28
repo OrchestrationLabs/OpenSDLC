@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using OpenSDLC.Modules.Execution.Infrastructure.OfflineAgent;
+using OpenSDLC.Integrations.OfflineAgent;
 
-namespace OpenSDLC.UnitTests.Modules.Execution.Infrastructure.OfflineAgent;
+namespace OpenSDLC.UnitTests.Integrations.OfflineAgent;
 
 public sealed class OfflineScriptTests
 {

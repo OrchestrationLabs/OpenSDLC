@@ -57,9 +57,11 @@ src/backend/
         Ports/                interfaces that Infrastructure implements
       Infrastructure/         internal
         Persistence/          context, mappings, stores and Migrations/ in the module's own schema
-    Execution/                owns the agent port and the offline agent that implements it
+    Execution/                owns the agent port. The run logic follows.
     Boards/ Workflows/ Agents/ Governance/ Artifacts/    planned
-  Integrations/               planned: implements the ports that modules own
+  Integrations/               implements the ports that modules own, one project each
+    OfflineAgent/             scripted agent for the Phase 0 demo
+    OpenCode/ Sandbox/ Git/ GitHub/    planned
   OpenSDLC.AppHost/           local startup with Aspire: PostgreSQL, the API and the UI
   OpenSDLC.ServiceDefaults/   telemetry that every service sends the same way
 tests/
@@ -78,7 +80,7 @@ References point one way:
 - A module uses another module only through its `Contracts`. Only the host uses a module's registration class.
 - `Contracts` uses nothing else inside its module.
 - Inside a module, `Domain` uses only `Domain` and `Contracts`. `Application` coordinates and never uses `Infrastructure`. `Infrastructure` stores, and implements the ports `Application` declares.
-- A module owns the port for an external system it needs. `Integrations` implements the port, and no module references `Integrations`.
+- A module owns the port for an external system it needs. `Integrations` implements the port, and no module references `Integrations`. The module names each integration that may see its internal port in an `InternalsVisibleTo`.
 
 Details:
 
@@ -92,16 +94,16 @@ Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner fro
 
 ## Offline agent
 
-The Execution module plays a scripted agent in memory. It needs no account, network or Docker, and it writes nothing to the checkout. Run its scenarios from the repository root:
+`Integrations/OfflineAgent/` plays a scripted agent in memory. It needs no account, network or Docker, and it writes nothing to the checkout. Run its scenarios from the repository root:
 
 ```sh
-dotnet test --project tests/Unit --filter-namespace "OpenSDLC.UnitTests.Modules.Execution*"
+dotnet test --project tests/Unit --filter-namespace "OpenSDLC.UnitTests.Integrations.OfflineAgent*"
 ```
 
-- `IAgentRuntime` in `Application/Ports/AgentRuntime/` is the port. A live runtime implements the same assignments, events, answers and cancellation.
+- `IAgentRuntime` in `Modules/Execution/Application/Ports/AgentRuntime/` is the port. A live runtime implements the same assignments, events, answers and cancellation.
 - A plan assignment proposes a plan, asks one question and revises the plan after the answer. Only a patch assignment returns a patch, and it needs an approved plan.
 - Every event says that it is simulated.
-- The script is for the Phase 0 demo. Its attempts are gone after a restart.
+- The script is for the Phase 0 demo. Its attempts are gone after a restart. To remove it, delete the project and `AddOfflineAgent()` in the host.
 - No endpoint uses it yet. The [stage thread](../../openspec/changes/human-agent-collaboration/tasks.md) connects it.
 
 ## Migrations
@@ -129,12 +131,11 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 - **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
 - **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
 - **Application direction** — inside its module, `Application` never uses `Infrastructure`.
+- **Integrations plug in** — no module uses a type under `Integrations`. A module declares the port and the host registers the implementation.
 - **No hidden module** — the host references every project under `Modules/`, so the rules see it.
 - **Schema access** — every table a module maps is in the schema named after the module. The rule reads every table of each module's EF Core relational model, so split and join tables count. It does not see raw SQL.
 - **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
 - **Each rule proves itself** — a fixture under `Support/Fixtures/` breaks each rule on purpose, and a test asserts the rule reports exactly that violation.
-
-Not checked yet: the rule that no module references `Integrations`, which waits for the first integration.
 
 ## Code rules in the build
 
@@ -155,6 +156,7 @@ Not checked yet: the rule that no module references `Integrations`, which waits 
 | `Domain` uses no framework type, only `System` and module types | `DomainDependencyTests` |
 | Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
 | Inside its module, `Application` never uses `Infrastructure` | `ApplicationDependencyTests` |
+| No module uses an integration | `IntegrationDependencyTests` |
 | The rules see every module | `ModuleDiscoveryTests` fails when the host does not reference a project under `Modules/` |
 | A module maps tables only in its own schema | `SchemaAccessTests` |
 
