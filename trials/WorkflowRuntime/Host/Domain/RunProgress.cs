@@ -36,7 +36,7 @@ public sealed class RunProgress
     /// <summary>Records one agent's result. The last one moves a running card on; a paused card waits for a person.</summary>
     public StageStart? Complete(AgentResult result, Workflow workflow, DateTimeOffset now)
     {
-        if (IsStale(result.Attempt, "result", now))
+        if (IsStale(result.Attempt, $"Result of agent {result.Agent}.", now))
         {
             return null;
         }
@@ -70,8 +70,13 @@ public sealed class RunProgress
     }
 
     /// <summary>Moves a paused card on when every result arrived. Otherwise it starts a new attempt.</summary>
-    public StageStart? Resume(Workflow workflow, DateTimeOffset now)
+    public StageStart? Resume(Guid attempt, Workflow workflow, DateTimeOffset now)
     {
+        if (IsStale(attempt, "Resume.", now))
+        {
+            return null;
+        }
+
         if (Status != RunStatus.Paused)
         {
             Add(RunEventKind.Ignored, $"Resume. The run is {Status}.", now);
@@ -120,7 +125,7 @@ public sealed class RunProgress
         }
 
         var why = attempt == Attempt ? "The run is finished." : "The attempt is no longer current.";
-        Events.Add(new RunEvent(RunEventKind.Ignored, Column, attempt, $"{what}: {why}", now));
+        Events.Add(new RunEvent(RunEventKind.Ignored, Column, attempt, $"{why} {what}", now));
         return true;
     }
 

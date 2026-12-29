@@ -22,7 +22,7 @@ public sealed class SilentAgentTests(PostgresFixture postgres)
         await host.SendAsync(new StartRun(run, 1));
         var paused = await database.WaitForAsync(run, progress => progress.Status == RunStatus.Paused);
 
-        Assert.Equal("No result within 00:00:06.", paused.Events[^1].Detail);
+        Assert.Equal("Reached its timeout of 00:00:06.", paused.Events[^1].Detail);
         Assert.Equal([RunEventKind.StageEntered, RunEventKind.Paused], paused.Events.Select(one => one.Kind));
         Assert.Equal(Columns.Plan, Assert.Single(await database.AssignmentsAsync(run)).Stage);
     }

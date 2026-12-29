@@ -14,7 +14,7 @@
 
 ## Workflow rules
 
-**Proposed · v0.1** — [Try Wolverine](adr/0002-workflow-orchestration.md) with one generic run saga. Wolverine is not a workflow engine, so OpenSDLC owns the routing rules. Evaluate Temporal only if a gate fails. Discard the hard-coded Phase 0 script.
+**Proposed · v0.1** — [Try Wolverine](adr/0002-workflow-orchestration.md) with one generic run saga. Wolverine is not a workflow engine, so OpenSDLC owns the routing rules. The [trial](../trials/WorkflowRuntime/README.md) passed its six gates, so Temporal is not needed unless reproduction fails. Discard the hard-coded Phase 0 script.
 
 1. OpenSDLC validates commands, checks [policy](adr/0011-risk-classification.md) and stores approvals.
 2. The run saga executes the pinned route and owns progress, waits and cancellation. Every wait schedules a timeout unless it is an open human wait.
@@ -127,6 +127,7 @@ src/
     SharedKernel/
   frontend/src/{app,features,shared}/
 tests/{Unit,Integration,Architecture,EndToEnd}/
+trials/
 docs/assets/
 examples/
 infrastructure/

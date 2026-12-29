@@ -74,5 +74,9 @@ public static class TrialHost
             topology.Message<ResumeRun>();
             topology.Message<AssignmentCompleted>();
             topology.Message<StageTimeout>();
+            topology.Message<Fault<StartAssignment>>();
+            topology.Message<Fault<AssignmentCompleted>>();
+            topology.Message<Fault<StageTimeout>>();
+            topology.Message<Fault<ResumeRun>>();
         });
 }

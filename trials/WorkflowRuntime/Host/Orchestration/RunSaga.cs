@@ -34,16 +34,22 @@ public sealed class RunSaga : Saga
         ResumeRun command, IWorkflowStore workflows, TimeProvider clock, CancellationToken cancellation)
     {
         var workflow = await workflows.ReadAsync(Progress.WorkflowVersion, cancellation);
-        return Send(Progress.Resume(workflow, clock.GetUtcNow()));
+        return Send(Progress.Resume(command.Attempt, workflow, clock.GetUtcNow()));
     }
 
     public void Handle(StageTimeout timeout, TimeProvider clock) =>
-        Progress.Pause(timeout.Attempt, $"No result within {timeout.Delay}.", clock.GetUtcNow());
+        Progress.Pause(timeout.Attempt, $"Reached its timeout of {timeout.Delay}.", clock.GetUtcNow());
 
     public void Handle(Fault<StartAssignment> fault, TimeProvider clock) =>
         Progress.Pause(fault.Message.Attempt, Reason(fault), clock.GetUtcNow());
 
     public void Handle(Fault<AssignmentCompleted> fault, TimeProvider clock) =>
+        Progress.Pause(fault.Message.Attempt, Reason(fault), clock.GetUtcNow());
+
+    public void Handle(Fault<StageTimeout> fault, TimeProvider clock) =>
+        Progress.Pause(fault.Message.Attempt, Reason(fault), clock.GetUtcNow());
+
+    public void Handle(Fault<ResumeRun> fault, TimeProvider clock) =>
         Progress.Pause(fault.Message.Attempt, Reason(fault), clock.GetUtcNow());
 
     /// <summary>Names the failure by its type. An exception's message may hold private text.</summary>

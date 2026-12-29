@@ -22,7 +22,7 @@ public sealed class StaleAttemptTests(PostgresFixture postgres)
         var run = Guid.NewGuid();
         await host.SendAsync(new StartRun(run, 1));
         var old = (await database.WaitForAsync(run, progress => progress.Status == RunStatus.Paused)).Attempt;
-        await host.SendAsync(new ResumeRun(run));
+        await host.SendAsync(new ResumeRun(run, old));
         var current = (await database.WaitForAsync(run, progress => progress.Attempt != old)).Attempt;
 
         await host.SendAsync(new AssignmentCompleted(run, old, 1, "Too late"));
@@ -32,7 +32,28 @@ public sealed class StaleAttemptTests(PostgresFixture postgres)
         Assert.Equal((RunStatus.Running, Columns.Plan, current), (after.Status, after.Column, after.Attempt));
         Assert.Empty(after.Results);
         Assert.All(Ignored(after), one => Assert.Equal(old, one.Attempt));
-        Assert.All(Ignored(after), one => Assert.EndsWith(Stale, one.Detail, StringComparison.Ordinal));
+        Assert.All(Ignored(after), one => Assert.StartsWith(Stale, one.Detail, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ARepeatedResumeDoesNotContinueALaterPause()
+    {
+        await using var database = await postgres.CreateDatabaseAsync();
+        await database.PublishAsync(1, Columns.Plan, Columns.PlanThenBuild);
+        await using var host = await RunningHost.StartAsync(
+            database, services => services.AddSingleton<IAgent, FailingAgent>());
+        var run = Guid.NewGuid();
+        await host.SendAsync(new StartRun(run, 1));
+        var first = (await database.WaitForAsync(run, progress => progress.Status == RunStatus.Paused)).Attempt;
+        await host.SendAsync(new ResumeRun(run, first));
+        var second = await database.WaitForAsync(
+            run, progress => progress.Status == RunStatus.Paused && progress.Attempt != first);
+
+        await host.SendAsync(new ResumeRun(run, first));
+        var after = await database.WaitForAsync(run, progress => Ignored(progress).Any());
+
+        Assert.Equal((RunStatus.Paused, second.Attempt), (after.Status, after.Attempt));
+        Assert.Equal($"{Stale} Resume.", Assert.Single(Ignored(after)).Detail);
     }
 
     private static IEnumerable<RunEvent> Ignored(RunProgress progress) =>

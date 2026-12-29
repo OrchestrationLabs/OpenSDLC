@@ -8,7 +8,7 @@
 
 ## Trial result
 
-**All six gates passed** with Wolverine 7.4.3 on 2026-12-29, with fake agents and one host at a time. The [trial](../../trials/WorkflowRuntime/README.md) holds the steps, the evidence per gate and what was not tested. Temporal was not needed. The decision stays Proposed until another contributor reproduces the result.
+**All six gates passed** with Wolverine 7.4.3 on 2026-12-30, with fake agents and one host at a time. The [trial](../../trials/WorkflowRuntime/README.md) holds the steps, the evidence per gate and what was not tested. Temporal was not needed. The decision stays Proposed until another contributor reproduces the result.
 
 Accepting Wolverine has two consequences:
 

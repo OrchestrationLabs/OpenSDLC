@@ -1,11 +1,11 @@
 using Npgsql;
 using OpenSDLC.Trials.WorkflowRuntime.Messages;
 
-namespace OpenSDLC.Trials.WorkflowRuntime.Agents;
+namespace OpenSDLC.Trials.WorkflowRuntime.Fakes;
 
 /// <summary>
-/// What the agent itself remembers, outside the saga's transaction. A repeated delivery of the same assignment
-/// raises the count and starts nothing new, as the agent port of the Execution module requires.
+/// What a fake agent remembers, outside the saga's transaction. A repeated delivery of the same assignment
+/// raises the count and starts nothing new.
 /// </summary>
 public sealed class AgentLedger(NpgsqlDataSource database)
 {
