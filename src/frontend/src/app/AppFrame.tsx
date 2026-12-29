@@ -12,7 +12,7 @@ export function AppFrame({ navigation, children }: AppFrameProps) {
   return (
     <div className="app">
       <header className="app-header">
-        <img src={LOGO_PATH} alt="" width="28" height="22" />
+        <img src={LOGO_PATH} alt="" width="27" height="20" />
         <h1>OpenSDLC</h1>
         {navigation}
       </header>

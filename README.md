@@ -2,7 +2,7 @@
   <img src="docs/assets/orchestration-labs.png" width="88" alt="Orchestration Labs">
 </p>
 
-# OpenSDLC
+# <img src="src/frontend/public/logo.svg" height="26" alt=""> OpenSDLC
 
 **An open-source Kanban board for coordinating AI coding agents.**
 
@@ -10,7 +10,7 @@
 - Follow a card from the first requirement to a tested change.
 - Inspect the plan, patch and checks before approving the next action.
 
-> **Early development.** The API, the UI and the database start locally. The board is still a concept and there is no release.
+> **Early development.** The API, the UI and the database start locally. A first board with two columns works with a simulated agent. There is no release.
 
 ![Board concept. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
 
