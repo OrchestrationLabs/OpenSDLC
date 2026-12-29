@@ -17,5 +17,7 @@
 | Accept mid-session input | Untested | Queue until the next safe point in the same attempt |
 | Pause and resume | Untested | Wait for a safe boundary |
 | Abort and confirm stop | Untested | Block work requiring cancellation |
+| Keep the assignment and the approved plan when a long session is shortened | Untested | Keep each session short enough that nothing is shortened |
+| Report token use | Untested | Enforce time and attempt limits only |
 | OpenCode runs inside OpenShell with injected provider credentials | Untested | Block live access until gateway-only injection is verified |
 | Host reaches the OpenCode API inside the sandbox and rejoins a session after a disconnect | Untested | Pause for manual inspection |

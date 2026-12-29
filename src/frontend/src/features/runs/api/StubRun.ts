@@ -2,9 +2,11 @@ import type { Run, SendMessage, ThreadEntry, ThreadEntryKind, ThreadFollower } f
 
 type EntryContent = Partial<Pick<ThreadEntry, 'text' | 'questionId' | 'revision'>>;
 
+const AGENT_KINDS: readonly ThreadEntryKind[] = ['plan', 'question', 'stageFinished', 'patch'];
+
 /** One scripted conversation in memory. */
 export class StubRun {
-  readonly run: Run;
+  run: Run;
   private readonly entries: ThreadEntry[] = [];
   private readonly followers = new Set<ThreadFollower>();
 
@@ -33,13 +35,24 @@ export class StubRun {
     return answer;
   }
 
+  approve(revision: number): Run {
+    if (!this.entries.some((entry) => entry.kind === 'planApproved')) {
+      this.add('planApproved', { revision });
+      this.run = { ...this.run, stage: { id: crypto.randomUUID(), name: 'Implementation' } };
+      this.add('stageEntered', {});
+      this.add('patch', { text: '+ Stub patch' });
+      this.add('stageFinished', {});
+    }
+    return this.run;
+  }
+
   private add(kind: ThreadEntryKind, content: EntryContent): ThreadEntry {
     const entry: ThreadEntry = {
       kind,
       sequence: this.entries.length + 1,
       time: new Date().toISOString(),
       stage: this.run.stage,
-      isSimulated: kind !== 'answer' && kind !== 'note',
+      isSimulated: AGENT_KINDS.includes(kind),
       text: null,
       questionId: null,
       revision: null,

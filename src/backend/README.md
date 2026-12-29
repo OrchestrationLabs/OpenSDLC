@@ -69,7 +69,7 @@ tests/
   Architecture/               module and code rules, with deliberate violations
     Support/{Rules,Subjects,Fixtures}/
   Integration/                runs the host in memory against PostgreSQL in a container
-    Support/{Fixtures,Snapshots,Streams,Telemetry}/
+    Support/{Clients,Fixtures,Snapshots,Streams,Telemetry}/
   Unit/                       domain rules, use cases and integrations
     Support/{Builders,Fakes}/
   EndToEnd/                   planned
@@ -104,10 +104,15 @@ A run is one conversation with the [offline agent](#offline-agent). It lives in 
 | `GET /runs/{id}` | The objective and the current stage. |
 | `GET /runs/{id}/events` | The conversation as server-sent events. Each event id is the entry's sequence. |
 | `POST /runs/{id}/stages/{stageRunId}/messages` | Adds an answer when it names the open question, otherwise a note. The client chooses the id. |
+| `POST /runs/{id}/stages/{stageRunId}/approval` | Approves one plan revision, moves the run to Implementation and starts the patch. |
 
 - The stream first repeats what is stored, then stays open. To continue after entry 7, send `Last-Event-ID: 7`, as a browser does by itself, or `?after=7`.
 - One answer wins. A second one is refused with 409. Repeating a message never sends the agent an answer it already took. If the answer did not reach the agent, the request fails and repeating the message sends it again.
-- No message approves anything. The approval command comes with the [two-column demo](../../openspec/changes/review-local-change/tasks.md).
+- Every request is open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists, so whoever reaches the API can approve. By default it listens on this machine only.
+- No message approves anything. Only the approval request does. It names the revision the person read, and the agent gets that plan as it is stored.
+- Approving the same revision again returns the run and starts nothing new. Another revision, an unfinished plan or a stage without one is refused with 409.
+- A stage takes no new message after its plan is approved. Its conversation stays readable.
+- When the agent stops with an error, or ends without the plan or patch of its stage, the conversation says so. An event that arrives after the end is refused. That run cannot continue.
 - The log says when the agent of a run starts, finishes or fails. A failure names only the type of the error, because its text can hold what a provider sent.
 - An objective or a message holds at most 4,000 characters, a stage takes 200 messages and the API keeps 100 runs. At a limit it refuses new work and drops nothing. An open question can always be answered.
 

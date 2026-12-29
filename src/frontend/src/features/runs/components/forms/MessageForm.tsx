@@ -1,5 +1,5 @@
-import type { Run, RunClient } from '../api';
-import { useMessageDraft } from '../hooks/useMessageDraft';
+import type { Run, RunClient } from '../../api';
+import { useMessageDraft } from '../../hooks/useMessageDraft';
 import { DraftForm } from './DraftForm';
 
 interface MessageFormProps {
@@ -11,34 +11,42 @@ interface MessageFormProps {
 
 /** Sends an answer or a note to the current stage. Neither approves a plan. */
 export function MessageForm({ client, run, openQuestionId }: MessageFormProps) {
-  const { draft, questionId, isClosed, sendAs } = useMessageDraft(client, run, openQuestionId);
-  const isAnswer = questionId !== null;
-  const targets = [
-    ...(isClosed ? [{ id: questionId, label: 'Answer to the closed question' }] : []),
+  const { draft, target, isOutdated, sendAs } = useMessageDraft(client, run, openQuestionId);
+  const isAnswer = target.questionId !== null;
+  const outdatedLabel = isAnswer
+    ? 'Answer to the closed question'
+    : `Note to ${target.stage.name}, which the card has left`;
+  const choices = [
     ...(openQuestionId === null ? [] : [{ id: openQuestionId, label: 'Answer' }]),
     { id: null, label: 'Note' },
   ];
   return (
     <DraftForm
       draft={draft}
-      label={`${isAnswer ? 'Your answer' : 'Your note'} to ${run.stage.name}`}
+      label={`${isAnswer ? 'Your answer' : 'Your note'} to ${target.stage.name}`}
       action={isAnswer ? 'Send answer' : 'Add note'}
+      isPrimary={isAnswer}
     >
-      {isClosed && (
+      {isOutdated && (
         <p role="alert">
-          The question closed before this answer was confirmed. Choose Note to send the text as a
-          note.
+          {isAnswer ? 'The question closed' : `The card left ${target.stage.name}`} before this text
+          was confirmed. Choose Note to send it as a note to {run.stage.name}.
         </p>
       )}
-      {targets.length > 1 && (
+      {(isOutdated || choices.length > 1) && (
         <fieldset disabled={draft.isSending}>
           <legend>Send as</legend>
-          {targets.map(({ id, label }) => (
+          {isOutdated && (
+            <label>
+              <input type="radio" name="message-kind" checked readOnly /> {outdatedLabel}
+            </label>
+          )}
+          {choices.map(({ id, label }) => (
             <label key={label}>
               <input
                 type="radio"
                 name="message-kind"
-                checked={questionId === id}
+                checked={!isOutdated && target.questionId === id}
                 onChange={() => {
                   sendAs(id);
                 }}

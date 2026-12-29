@@ -1,5 +1,6 @@
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
+using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
 using OpenSDLC.Modules.Execution.Infrastructure.Dispatch;
 using OpenSDLC.Modules.Execution.Infrastructure.Memory;
@@ -11,7 +12,10 @@ namespace OpenSDLC.UnitTests.Modules.Execution.Infrastructure.Dispatch;
 public sealed class AgentDispatcherTests
 {
     private readonly FakeLogger<AgentDispatcher> _log = new();
+    private readonly InMemoryRunStore _runs = new();
     private readonly Run _run = RunBuilder.Build();
+
+    private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Theory]
     [InlineData(false, "Information: The agent of run {0} finished.")]
@@ -31,17 +35,28 @@ public sealed class AgentDispatcherTests
             lines);
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task AnAgentThatStopsIsShownInTheConversation(bool failsToStart, bool endsEarly)
+    {
+        await DispatchAsync(new FakeAgentRuntime { FailsToStart = failsToStart, EndsEarly = endsEarly });
+
+        var thread = await _runs.FollowAsync(_run.Id, after: 0, Token);
+        Assert.IsType<AgentStoppedEntry>(await thread!.FirstAsync(Token));
+    }
+
     private async Task<IReadOnlyList<string>> DispatchAsync(FakeAgentRuntime agent)
     {
-        var cancellation = TestContext.Current.CancellationToken;
-        var recorder = new AgentEventRecorder(new InMemoryRunStore(), TimeProvider.System);
+        await _runs.AddAsync(_run, Token);
+        var recorder = new AgentEventRecorder(_runs, TimeProvider.System);
         using var dispatcher = new AgentDispatcher(agent, recorder, _log);
-        await dispatcher.StartAsync(cancellation);
+        await dispatcher.StartAsync(Token);
 
         dispatcher.Dispatch(_run.Id, new PlanAssignment(_run.Operation, _run.Objective.Value));
-        var lines = await _log.ReadAsync(count: 3, cancellation).ToListAsync(cancellation);
+        var lines = await _log.ReadAsync(count: 3, Token).ToListAsync(Token);
 
-        await dispatcher.StopAsync(cancellation);
+        await dispatcher.StopAsync(Token);
         return lines;
     }
 }

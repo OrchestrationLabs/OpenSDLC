@@ -14,7 +14,7 @@ export function ConnectivityStatus({ check, mode }: { check: HealthCheck; mode: 
   const message = describeConnectivity(state, mode);
   const checking = state.kind === 'checking';
   return (
-    <section className="connectivity" data-state={state.kind} aria-labelledby={headingId}>
+    <section className="connectivity panel" data-state={state.kind} aria-labelledby={headingId}>
       <h2 id={headingId}>API connectivity</h2>
       <div role="status">
         <p className="connectivity__label">{message.label}</p>

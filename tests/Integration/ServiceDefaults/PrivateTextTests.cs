@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,8 +6,8 @@ using OpenSDLC.Api.Projects;
 using OpenSDLC.Api.Runs;
 using OpenSDLC.Api.Runs.Requests;
 using OpenSDLC.Api.Runs.Responses;
+using OpenSDLC.IntegrationTests.Support.Clients;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
-using OpenSDLC.IntegrationTests.Support.Streams;
 using OpenSDLC.IntegrationTests.Support.Telemetry;
 using OpenTelemetry.Logs;
 using OpenTelemetry.Trace;
@@ -21,6 +20,7 @@ public sealed class PrivateTextTests(ApiFixture api)
     private const string Marker = "PRIVATE-MARKER";
     private const int EntriesBeforeTheAnswer = 2;
     private const int EntriesOfAFinishedStage = 6;
+    private const int EntriesOfAFinishedRun = 10;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -35,7 +35,7 @@ public sealed class PrivateTextTests(ApiFixture api)
         await PostAsync(client, ProjectEndpoints.Path, $"{{\"name\":\"{Marker}\"}}");
         await PostAsync(client, RunEndpoints.Path, $"{{\"id\":\"{Marker}\"}}");
         await PostAsync(client, RunEndpoints.Path, $"{{{Marker}");
-        var run = await HoldAConversationAsync(client);
+        var run = await HoldAConversationAsync(new RunApi(client));
         host.Services.GetRequiredService<TracerProvider>().ForceFlush();
 
         Assert.Contains(logs.Lines, line => line.Contains("INSERT INTO projects", StringComparison.Ordinal));
@@ -51,41 +51,25 @@ public sealed class PrivateTextTests(ApiFixture api)
         services.ConfigureOpenTelemetryTracerProvider(tracing => tracing.AddProcessor(spans));
     });
 
-    /// <summary>Starts a run, writes a note, answers the question and waits for the end of the stage.</summary>
-    private static async Task<Guid> HoldAConversationAsync(HttpClient client)
+    /// <summary>Starts a run, writes a note, answers the question, approves the plan and waits for the patch.</summary>
+    private static async Task<Guid> HoldAConversationAsync(RunApi runs)
     {
-        var start = new StartRunRequest(Guid.NewGuid(), Marker);
-        using var started = await client.PostAsJsonAsync(Relative(RunEndpoints.Path), start, Token);
-        var run = (await started.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<RunResponse>(Token))!;
-        var question = (await ReadAsync(client, run, EntriesBeforeTheAnswer))[^1].QuestionId;
+        var run = await runs.StartAsync(new StartRunRequest(Guid.NewGuid(), Marker));
+        var question = (await runs.ReadAsync(run, EntriesBeforeTheAnswer))[^1].QuestionId;
 
-        await SendAsync(client, run, questionId: null);
-        await SendAsync(client, run, question);
-        var thread = await ReadAsync(client, run, EntriesOfAFinishedStage);
+        using var note = await runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, Marker));
+        using var answer = await runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), question, Marker));
+        await runs.ReadAsync(run, EntriesOfAFinishedStage);
+        using var approval = await runs.ApproveAsync(run, revision: 2);
+        var thread = await runs.ReadAsync(run, EntriesOfAFinishedRun);
 
-        Assert.Equal(ThreadEntryKind.StageFinished, thread[^1].Kind);
+        Assert.Contains(thread, entry => entry.Kind == ThreadEntryKind.Patch);
         return run.Id;
-    }
-
-    private static async Task SendAsync(HttpClient client, RunResponse run, Guid? questionId)
-    {
-        var path = $"{RunEndpoints.Path}/{run.Id}/stages/{run.Stage.Id}/messages";
-        var message = new SendMessageRequest(Guid.NewGuid(), questionId, Marker);
-        using var response = await client.PostAsJsonAsync(Relative(path), message, Token);
-        response.EnsureSuccessStatusCode();
-    }
-
-    private static async Task<IReadOnlyList<ThreadEntryResponse>> ReadAsync(HttpClient client, RunResponse run, int count)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, Relative($"{RunEndpoints.Path}/{run.Id}/events"));
-        return [.. (await RunEventReader.ReadAsync(client, request, count, Token)).Select(one => one.Data)];
     }
 
     private static async Task PostAsync(HttpClient client, string path, string json)
     {
         using var body = new StringContent(json, Encoding.UTF8, "application/json");
-        using var response = await client.PostAsync(Relative(path), body, Token);
+        using var response = await client.PostAsync(RunApi.Relative(path), body, Token);
     }
-
-    private static Uri Relative(string path) => new(path, UriKind.Relative);
 }

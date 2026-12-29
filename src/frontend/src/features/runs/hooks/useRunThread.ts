@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { RunClient } from '../api';
-import type { RunThread } from './RunThread';
-
-type OpenThread = Extract<RunThread, { kind: 'open' }>;
+import type { OpenRunThread, RunThread } from './RunThread';
 
 const LOADING: RunThread = { kind: 'loading' };
 
@@ -14,7 +12,7 @@ export function useRunThread(client: RunClient, runId: string) {
   useEffect(() => {
     const controller = new AbortController();
     let stop: (() => void) | undefined;
-    const update = (change: (open: OpenThread) => OpenThread) => {
+    const update = (change: (open: OpenRunThread) => OpenRunThread) => {
       setThread((current) => (current.kind === 'open' ? change(current) : current));
     };
 

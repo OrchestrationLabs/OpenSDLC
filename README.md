@@ -2,7 +2,7 @@
   <img src="docs/assets/orchestration-labs.png" width="88" alt="Orchestration Labs">
 </p>
 
-# OpenSDLC
+# <img src="src/frontend/public/logo.svg" height="26" alt=""> OpenSDLC
 
 **An open-source Kanban board for coordinating AI coding agents.**
 
@@ -10,17 +10,16 @@
 - Follow a card from the first requirement to a tested change.
 - Inspect the plan, patch and checks before approving the next action.
 
-> **Early development.** The API, the UI and the database start locally. The board is still a concept and there is no release.
+> **Early development.** The API, the UI and the database start locally. A first board with two columns works with a simulated agent. There is no release.
 
 ![Board concept. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
 
 **Proposed v0.1 example** — PAY-42 is a fictional bug. A payment event arrives twice. Research reproduces the bug. In Planning you approve the proposed fix, the coding agent edits a temporary copy and a test checks that only one notification goes out.
 
-- **Works today** — [Start everything with one command](src/backend/README.md#run-everything). Start a run, read the plan of a [scripted agent](src/backend/README.md#offline-agent), answer its question and see the revised plan.
-- **Next** — Show the run as a card in [two columns](openspec/changes/review-local-change/tasks.md) and approve its plan with a separate control. See [Phase 0](docs/ROADMAP.md#phase-0).
-- **First demo** — Answer a fake agent’s question, approve its plan and see a simulated patch. No external runtime required.
+- **Works today** — [Start everything with one command](src/backend/README.md#run-everything). Start a run, read the plan of a [scripted agent](src/backend/README.md#offline-agent), answer its question, approve the revised plan with a separate control and see a simulated patch. The run is a card that moves through two columns.
+- **Next** — Three [v0.1 experiments](docs/ROADMAP.md#v01): the workflow runtime, OpenCode and the sandbox.
 - **Later** — Coordinate multiple agents, connect assistants over MCP and open draft pull requests.
-- **Provider choice** — Evaluate OpenCode after the offline demo. Keep the workflow independent of the model provider.
+- **Provider choice** — Evaluate OpenCode in v0.1. Keep the workflow independent of the model provider.
 
 ## Explore OpenSDLC
 

@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
-import type { Draft } from '../hooks/Draft';
-import { describeFailure } from './describeFailure';
+import type { Draft } from '../../hooks/Draft';
+import { describeFailure } from '../describeFailure';
 import './DraftForm.css';
 
 const ROWS = 4;
@@ -9,11 +9,13 @@ interface DraftFormProps {
   readonly draft: Draft;
   readonly label: string;
   readonly action: string;
+  /** True when the page waits for this text. */
+  readonly isPrimary: boolean;
   readonly children?: ReactNode;
 }
 
 /** A text and one button. The text stays when sending fails. */
-export function DraftForm({ draft, label, action, children }: DraftFormProps) {
+export function DraftForm({ draft, label, action, isPrimary, children }: DraftFormProps) {
   const textId = useId();
   return (
     <form
@@ -35,7 +37,7 @@ export function DraftForm({ draft, label, action, children }: DraftFormProps) {
         }}
       />
       {draft.failure && <p role="alert">{describeFailure(draft.failure)}</p>}
-      <button type="submit" aria-disabled={draft.isSending}>
+      <button type="submit" data-primary={isPrimary} aria-disabled={draft.isSending}>
         {action}
       </button>
     </form>

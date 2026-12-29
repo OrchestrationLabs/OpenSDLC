@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenSDLC.Modules.Execution.Application;
+using OpenSDLC.Modules.Execution.Application.ApprovePlan;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.ReceiveMessage;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
@@ -19,6 +20,7 @@ public static class ExecutionModule
         services.AddSingleton<IRunStore, InMemoryRunStore>();
         services.AddSingleton<AgentEventRecorder>();
         services.AddSingleton<MessageReceiver>();
+        services.AddSingleton<PlanApprover>();
         services.AddSingleton<AgentDispatcher>();
         services.AddSingleton<IAgentDispatcher>(provider => provider.GetRequiredService<AgentDispatcher>());
         services.AddSingleton<IHostedService>(provider => provider.GetRequiredService<AgentDispatcher>());

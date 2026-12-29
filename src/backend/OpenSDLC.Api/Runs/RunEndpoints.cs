@@ -66,6 +66,7 @@ public static class RunEndpoints
             null => TypedResults.Ok(result.Value!.ToResponse()),
             SendMessageRefusal.TextNotAllowed => TextProblem(TextField, execution.MaxTextLength),
             SendMessageRefusal.UnknownStage => TypedResults.NotFound(),
+            SendMessageRefusal.StageLeft => Conflict("The card has left this stage. Write to its current stage."),
             SendMessageRefusal.QuestionNotOpen => Conflict("This question no longer waits for an answer."),
             SendMessageRefusal.IdAlreadyUsed => Conflict("Another message has this id. Send again with a new one."),
             SendMessageRefusal.TooManyMessages => Conflict("This stage holds no more notes."),

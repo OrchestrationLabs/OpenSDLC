@@ -1,4 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import {
@@ -8,10 +8,9 @@ import {
 } from '../../../../src/features/runs/api';
 import { failed } from '../../../../src/shared/api';
 import { runPath } from '../../../../src/shared/routes';
+import { entries, openRun, RUN_ID } from '../../../support/openRun';
 import { renderApp } from '../../../support/renderApp';
 import { stubClients } from '../../../support/stubClients';
-
-const RUN_ID = 'run-1';
 
 const ANSWER = 'Use PostgreSQL';
 
@@ -30,19 +29,6 @@ async function answerElsewhere(runs: RunClient) {
   }
 }
 
-async function openRun(runs: RunClient = createStubRunClient()) {
-  await runs.start({ id: RUN_ID, objective: 'Send one notification' });
-  renderApp(runPath(RUN_ID), stubClients({ runs }));
-  await screen.findByRole('log');
-  return runs;
-}
-
-function entries() {
-  return within(screen.getByRole('log'))
-    .getAllByRole('listitem')
-    .map((item) => within(item).getByRole('strong').textContent);
-}
-
 test('answers the question with the keyboard and shows the revised plan', async () => {
   const user = userEvent.setup();
   await openRun();
@@ -52,7 +38,9 @@ test('answers the question with the keyboard and shows the revised plan', async 
   await user.tab();
   await user.keyboard('{Enter}');
 
-  expect(await screen.findByText('Stub plan that follows: Use PostgreSQL')).toBeVisible();
+  expect(await screen.findByRole('region', { name: 'Plan to approve' })).toHaveTextContent(
+    'Stub plan that follows: Use PostgreSQL',
+  );
   expect(entries()).toEqual([
     'Plan, revision 1',
     'Question, closed',
@@ -142,16 +130,17 @@ test('another run starts without the conversation and the draft of the first', a
 
   await act(() => router.navigate(runPath('run-2')));
   expect(screen.getByRole('status')).toHaveTextContent('Loading the run');
-  expect(screen.queryByText('First objective')).not.toBeInTheDocument();
+  expect(screen.queryByText(/First objective/)).not.toBeInTheDocument();
   act(load);
 
-  expect(await screen.findByText('Second objective')).toBeVisible();
+  expect(await screen.findByRole('article', { name: 'Card' })).toHaveTextContent('Second objective');
   expect(screen.getByLabelText('Your answer to Planning')).toHaveValue('');
 });
 
 test.each([
   ['All', ['Plan, revision 1', 'Question, waiting for your answer']],
   ['Plan', ['Plan, revision 1']],
+  ['Changes', []],
   ['Activity', ['Question, waiting for your answer']],
 ])('the filter %s only hides entries', async (filter, expected) => {
   await openRun();

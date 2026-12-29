@@ -1,0 +1,31 @@
+.loaded-run {
+  display: grid;
+  gap: 1rem;
+}
+
+.loaded-run > * {
+  min-width: 0;
+}
+
+.loaded-run__header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+}
+
+.loaded-run__header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+.loaded-run h2 {
+  width: fit-content;
+}
+
+.loaded-run__objective {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

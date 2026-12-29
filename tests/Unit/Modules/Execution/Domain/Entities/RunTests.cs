@@ -18,10 +18,10 @@ public sealed class RunTests
     {
         Ask();
         _run.Send(Answer(), DateTimeOffset.UnixEpoch);
-        _run.FinishStage(DateTimeOffset.UnixEpoch, isSimulated: true);
+        FinishWithAPlan();
 
-        Assert.Equal([1, 2, 3], _run.Thread.Select(entry => entry.Header.Sequence));
-        Assert.Equal([true, false, true], _run.Thread.Select(entry => entry.Header.IsSimulated));
+        Assert.Equal([1, 2, 3, 4], _run.Thread.Select(entry => entry.Header.Sequence));
+        Assert.Equal([true, false, true, true], _run.Thread.Select(entry => entry.Header.IsSimulated));
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class RunTests
     public void AnAnswerAfterTheStageFinishedIsRefused()
     {
         Ask();
-        _run.FinishStage(DateTimeOffset.UnixEpoch, isSimulated: true);
+        FinishWithAPlan();
 
         Assert.Equal(SendMessageRefusal.QuestionNotOpen, Refusal(Answer()));
     }
@@ -105,6 +105,12 @@ public sealed class RunTests
     private HumanMessage Note(string text) => new(new MessageId(Guid.NewGuid()), _run.Stage.Id, null, Text(text));
 
     private void Ask() => _run.Ask(Question, "May I add Redis?", DateTimeOffset.UnixEpoch, isSimulated: true);
+
+    private void FinishWithAPlan()
+    {
+        _run.ProposePlan(revision: 1, "plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+        _run.FinishStage(DateTimeOffset.UnixEpoch, isSimulated: true);
+    }
 
     private SendMessageRefusal? Refusal(HumanMessage message) => _run.Send(message, DateTimeOffset.UnixEpoch).Refusal;
 }

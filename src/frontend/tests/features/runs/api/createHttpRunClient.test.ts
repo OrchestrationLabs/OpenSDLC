@@ -14,10 +14,12 @@ test('uses the addresses of the API', async () => {
   await client.start(start);
   await client.find(RUN.id);
   await client.send(RUN, message);
+  await client.approve(RUN, 2);
 
   expect(get).toHaveBeenCalledWith('/runs/run-1', undefined);
   expect(post.mock.calls).toEqual([
     ['/runs', start],
     ['/runs/run-1/stages/stage-1/messages', message],
+    ['/runs/run-1/stages/stage-1/approval', { revision: 2 }],
   ]);
 });

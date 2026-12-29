@@ -1,0 +1,65 @@
+button {
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+}
+
+button:hover {
+  border-color: var(--text);
+}
+
+button[data-primary='true'] {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
+}
+
+button[data-primary='true']:hover {
+  border-color: var(--text);
+}
+
+button[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+textarea {
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  box-sizing: border-box;
+  color: var(--text);
+  font: inherit;
+  padding: 0.75rem;
+  resize: vertical;
+  width: 100%;
+}
+
+a {
+  color: var(--blue);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+[role='alert'] {
+  color: var(--red);
+}
+
+.panel {
+  background: var(--column);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+.panel > :first-child {
+  margin-top: 0;
+}

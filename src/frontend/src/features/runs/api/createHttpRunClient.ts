@@ -1,7 +1,13 @@
 import type { ApiClient, ApiResult } from '../../../shared/api';
 import type { Run, RunClient, ThreadEntry } from './runTypes';
 import { followThread } from './followThread';
-import { eventsEndpoint, messagesEndpoint, runEndpoint, RUNS_PATH } from './runEndpoints';
+import {
+  approvalEndpoint,
+  eventsEndpoint,
+  messagesEndpoint,
+  runEndpoint,
+  RUNS_PATH,
+} from './runEndpoints';
 
 /** The contract snapshot of the API guards the shapes that this client assumes. */
 export function createHttpRunClient(api: ApiClient): RunClient {
@@ -18,6 +24,8 @@ export function createHttpRunClient(api: ApiClient): RunClient {
     start: async (run) => (await api.post(RUNS_PATH, run)) as ApiResult<Run>,
     send: async (run, message) =>
       (await api.post(messagesEndpoint(run), message)) as ApiResult<ThreadEntry>,
+    approve: async (run, revision) =>
+      (await api.post(approvalEndpoint(run), { revision })) as ApiResult<Run>,
     follow: (runId, follower) =>
       followThread(
         {

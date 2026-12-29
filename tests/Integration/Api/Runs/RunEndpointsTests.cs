@@ -6,6 +6,7 @@ using Microsoft.Extensions.Hosting;
 using OpenSDLC.Api.Runs;
 using OpenSDLC.Api.Runs.Requests;
 using OpenSDLC.Api.Runs.Responses;
+using OpenSDLC.IntegrationTests.Support.Clients;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 using OpenSDLC.IntegrationTests.Support.Streams;
 
@@ -24,14 +25,16 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
 
     private HttpClient Api => _api ??= _server.CreateClient();
 
+    private RunApi Runs => new(Api);
+
     [Fact]
     public async Task AnAnswerLeadsToARevisedPlan()
     {
-        var run = await StartAsync(NewRun());
+        var run = await Runs.StartAsync(NewRun());
         var asked = await QuestionAsync(run);
 
-        using var response = await SendAsync(run, AnswerTo(asked, "Use PostgreSQL instead"));
-        var thread = await ReadAsync(run, EntriesOfAFinishedStage);
+        using var response = await Runs.SendAsync(run, AnswerTo(asked, "Use PostgreSQL instead"));
+        var thread = await Runs.ReadAsync(run, EntriesOfAFinishedStage);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(
@@ -54,9 +57,9 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [InlineData("", null, 1)]
     public async Task AStreamContinuesAfterTheLastEntrySeen(string query, string? lastEventId, int expected)
     {
-        var run = await StartAsync(NewRun());
+        var run = await Runs.StartAsync(NewRun());
         await QuestionAsync(run);
-        using var request = new HttpRequestMessage(HttpMethod.Get, Relative($"{EventsOf(run)}{query}"));
+        using var request = new HttpRequestMessage(HttpMethod.Get, RunApi.Relative($"{RunApi.EventsOf(run)}{query}"));
         request.Headers.Add(RunEventsEndpoint.LastEventIdHeader, lastEventId is null ? [] : [lastEventId]);
 
         var next = Assert.Single(await RunEventReader.ReadAsync(Api, request, count: 1, Token));
@@ -70,42 +73,42 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     {
         var start = NewRun();
 
-        var first = await StartAsync(start);
-        var repeated = await StartAsync(start);
-        using var other = await PostRunAsync(start with { Objective = "Something else" });
+        var first = await Runs.StartAsync(start);
+        var repeated = await Runs.StartAsync(start);
+        using var other = await Runs.PostAsync(start with { Objective = "Something else" });
 
         Assert.Equal(first, repeated);
         Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
-        Assert.Equal(first, await Api.GetFromJsonAsync<RunResponse>(Relative(PathOf(first)), Token));
+        Assert.Equal(first, await Api.GetFromJsonAsync<RunResponse>(RunApi.Relative(RunApi.PathOf(first)), Token));
     }
 
     [Fact]
     public async Task ARepeatedAnswerIsStoredOnceAndASecondOneIsRefused()
     {
-        var run = await StartAsync(NewRun());
+        var run = await Runs.StartAsync(NewRun());
         var answer = AnswerTo(await QuestionAsync(run), "Use PostgreSQL");
 
-        using var first = await SendAsync(run, answer);
-        using var repeated = await SendAsync(run, answer);
-        using var second = await SendAsync(run, answer with { Id = Guid.NewGuid() });
+        using var first = await Runs.SendAsync(run, answer);
+        using var repeated = await Runs.SendAsync(run, answer);
+        using var second = await Runs.SendAsync(run, answer with { Id = Guid.NewGuid() });
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (first.StatusCode, repeated.StatusCode));
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
-        var thread = await ReadAsync(run, EntriesOfAFinishedStage);
+        var thread = await Runs.ReadAsync(run, EntriesOfAFinishedStage);
         Assert.Single(thread, entry => entry.Kind == ThreadEntryKind.Answer);
     }
 
     [Fact]
     public async Task WritingApprovedOnlyAddsANote()
     {
-        var run = await StartAsync(NewRun());
+        var run = await Runs.StartAsync(NewRun());
         var asked = await QuestionAsync(run);
 
-        using var note = await SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "approved"));
-        using var answer = await SendAsync(run, AnswerTo(asked, "Use PostgreSQL"));
+        using var note = await Runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "approved"));
+        using var answer = await Runs.SendAsync(run, AnswerTo(asked, "Use PostgreSQL"));
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (note.StatusCode, answer.StatusCode));
-        var thread = await ReadAsync(run, EntriesBeforeTheAnswer + 1);
+        var thread = await Runs.ReadAsync(run, EntriesBeforeTheAnswer + 1);
         Assert.Equal(ThreadEntryKind.Note, thread[^1].Kind);
     }
 
@@ -115,10 +118,10 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [InlineData("a\0b")]
     public async Task TextThatIsNotAllowedIsRefused(string? text)
     {
-        var run = await StartAsync(NewRun());
+        var run = await Runs.StartAsync(NewRun());
 
-        using var start = await PostRunAsync(NewRun() with { Objective = text });
-        using var message = await SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, text));
+        using var start = await Runs.PostAsync(NewRun() with { Objective = text });
+        using var message = await Runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, text));
 
         Assert.Equal((HttpStatusCode.BadRequest, HttpStatusCode.BadRequest), (start.StatusCode, message.StatusCode));
     }
@@ -126,8 +129,8 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [Fact]
     public async Task AnOpenStreamEndsWhenTheApiStops()
     {
-        var run = await StartAsync(NewRun());
-        var following = ReadAsync(run, count: int.MaxValue);
+        var run = await Runs.StartAsync(NewRun());
+        var following = Runs.ReadAsync(run, count: int.MaxValue);
         await QuestionAsync(run);
 
         _server.Services.GetRequiredService<IHostApplicationLifetime>().StopApplication();
@@ -138,14 +141,14 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [Fact]
     public async Task AnUnknownRunOrStageIsNotFound()
     {
-        var run = await StartAsync(NewRun());
+        var run = await Runs.StartAsync(NewRun());
         var unknown = run with { Id = Guid.NewGuid() };
         var note = new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "Hello");
 
-        using var read = await Api.GetAsync(Relative(PathOf(unknown)), Token);
-        using var events = await Api.GetAsync(Relative(EventsOf(unknown)), Token);
-        using var message = await SendAsync(unknown, note);
-        using var stage = await SendAsync(run with { Stage = run.Stage with { Id = Guid.NewGuid() } }, note);
+        using var read = await Api.GetAsync(RunApi.Relative(RunApi.PathOf(unknown)), Token);
+        using var events = await Api.GetAsync(RunApi.Relative(RunApi.EventsOf(unknown)), Token);
+        using var message = await Runs.SendAsync(unknown, note);
+        using var stage = await Runs.SendAsync(run with { Stage = run.Stage with { Id = Guid.NewGuid() } }, note);
 
         Assert.All([read, events, message, stage], one => Assert.Equal(HttpStatusCode.NotFound, one.StatusCode));
     }
@@ -161,30 +164,6 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     private static SendMessageRequest AnswerTo(ThreadEntryResponse asked, string text) =>
         new(Guid.NewGuid(), asked.QuestionId, text);
 
-    private static Uri Relative(string path) => new(path, UriKind.Relative);
-
-    private static string PathOf(RunResponse run) => $"{RunEndpoints.Path}/{run.Id}";
-
-    private static string EventsOf(RunResponse run) => $"{PathOf(run)}/events";
-
-    private Task<HttpResponseMessage> PostRunAsync(StartRunRequest start) =>
-        Api.PostAsJsonAsync(Relative(RunEndpoints.Path), start, Token);
-
-    private async Task<RunResponse> StartAsync(StartRunRequest start)
-    {
-        using var response = await PostRunAsync(start);
-        return (await response.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<RunResponse>(Token))!;
-    }
-
-    private Task<HttpResponseMessage> SendAsync(RunResponse run, SendMessageRequest message) =>
-        Api.PostAsJsonAsync(Relative($"{PathOf(run)}/stages/{run.Stage.Id}/messages"), message, Token);
-
     private async Task<ThreadEntryResponse> QuestionAsync(RunResponse run) =>
-        (await ReadAsync(run, EntriesBeforeTheAnswer))[^1];
-
-    private async Task<IReadOnlyList<ThreadEntryResponse>> ReadAsync(RunResponse run, int count)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Get, Relative(EventsOf(run)));
-        return [.. (await RunEventReader.ReadAsync(Api, request, count, Token)).Select(one => one.Data)];
-    }
+        (await Runs.ReadAsync(run, EntriesBeforeTheAnswer))[^1];
 }

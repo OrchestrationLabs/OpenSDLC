@@ -1,0 +1,185 @@
+import { act, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { expect, test, vi } from 'vitest';
+import {
+  createStubRunClient,
+  type ThreadConnection,
+  type ThreadFollower,
+} from '../../../../src/features/runs/api';
+import { failed } from '../../../../src/shared/api';
+import { entryWith } from '../../../support/entryWith';
+import { entries, openRun } from '../../../support/openRun';
+
+const APPROVE = { name: 'Approve revision 2' };
+
+function column(stage: string) {
+  const heading = screen.getByRole('heading', { name: stage });
+  return within(heading.closest('li') ?? heading);
+}
+
+function cardIn(stage: string) {
+  return column(stage).queryByRole('article', { name: 'Card' });
+}
+
+async function openFinishedPlan() {
+  const user = userEvent.setup();
+  const runs = await openRun();
+  await user.type(screen.getByLabelText('Your answer to Planning'), 'Use the event id');
+  await user.click(screen.getByRole('button', { name: 'Send answer' }));
+  await screen.findByRole('button', APPROVE);
+  return { user, runs };
+}
+
+test('a new run is one card in Planning', async () => {
+  await openRun();
+
+  expect(cardIn('Planning')).toHaveTextContent('Send one notificationNeeds input');
+  expect(cardIn('Implementation')).not.toBeInTheDocument();
+  expect(column('Implementation').getByText('Not started')).toBeVisible();
+  expect(screen.queryByRole('button', { name: /approve/i })).not.toBeInTheDocument();
+});
+
+test('approves the plan with the keyboard and shows the patch in Implementation', async () => {
+  const { user } = await openFinishedPlan();
+  expect(cardIn('Planning')).toHaveTextContent('Needs approval');
+
+  screen.getByRole('button', APPROVE).focus();
+  await user.keyboard('{Enter}');
+
+  expect(await screen.findByRole('region', { name: 'Patch' })).toHaveTextContent('+ Stub patch');
+  expect(entries()).toEqual(['Implementation started', 'Proposed patch', 'Implementation finished']);
+  expect(cardIn('Planning')).not.toBeInTheDocument();
+  expect(cardIn('Implementation')).toHaveTextContent('Completed');
+  expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Implementation conversation' })).toHaveFocus();
+});
+
+test('shows the whole objective beside the conversation, because the card clips a long one', async () => {
+  await openRun();
+
+  expect(screen.getByRole('region', { name: 'Planning conversation' })).toHaveTextContent(
+    'Objective Send one notification',
+  );
+});
+
+test('the conversation links to the approval that waits', async () => {
+  await openFinishedPlan();
+
+  const link = screen.getByRole('link', { name: 'Plan revision 2 waits for approval' });
+  const target = screen.getByRole('region', { name: 'Planning · Approve plan revision 2' });
+
+  expect(link).toHaveAttribute('href', `#${target.id}`);
+});
+
+test('writing approved as a note does not move the card', async () => {
+  const { user } = await openFinishedPlan();
+
+  await user.type(screen.getByLabelText('Your note to Planning'), 'approved');
+  await user.click(screen.getByRole('button', { name: 'Add note' }));
+
+  expect(await screen.findByText('approved')).toBeVisible();
+  expect(cardIn('Planning')).toHaveTextContent('Needs approval');
+});
+
+test('says why an approval was refused and lets the operator try again', async () => {
+  const { user, runs } = await openFinishedPlan();
+  vi.spyOn(runs, 'approve').mockResolvedValueOnce(failed('refused', 'Another revision waits.'));
+
+  await user.click(screen.getByRole('button', APPROVE));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Another revision waits.');
+  expect(cardIn('Planning')).toHaveTextContent('Needs approval');
+
+  await user.click(screen.getByRole('button', APPROVE));
+
+  expect(cardIn('Implementation')).toBeVisible();
+});
+
+test('an unsent note stays with Planning after the approval, until the operator sends it on', async () => {
+  const { user, runs } = await openFinishedPlan();
+  await user.type(screen.getByLabelText('Your note to Planning'), 'About the plan');
+  await user.click(screen.getByRole('button', APPROVE));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('The card left Planning');
+  expect(screen.getByLabelText('Your note to Planning')).toHaveValue('About the plan');
+  await user.click(screen.getByRole('button', { name: 'Add note' }));
+  expect(await screen.findByText('The card has left this stage.')).toBeVisible();
+  expect(entries()).not.toContain('Note');
+
+  const send = vi.spyOn(runs, 'send');
+  await user.click(screen.getByRole('radio', { name: 'Note' }));
+  await user.click(screen.getByRole('button', { name: 'Add note' }));
+
+  expect(send.mock.calls[0]?.[0].stage.name).toBe('Implementation');
+  expect(entries()).toContain('Note');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('reading Planning again keeps the card in Implementation and the draft in its form', async () => {
+  const { user } = await openFinishedPlan();
+  await user.click(screen.getByRole('button', APPROVE));
+  await user.type(await screen.findByLabelText('Your note to Implementation'), 'Looks good');
+
+  await user.click(screen.getByRole('button', { name: 'Read Planning' }));
+
+  expect(entries()).toContain('Plan revision 2 approved');
+  expect(entries()).not.toContain('Proposed patch');
+  expect(screen.getByText(/reading an earlier stage/)).toBeVisible();
+  expect(screen.getByLabelText('Your note to Implementation')).not.toBeVisible();
+  expect(cardIn('Implementation')).toBeVisible();
+
+  await user.click(screen.getByRole('button', { name: 'Read Implementation' }));
+
+  expect(screen.getByLabelText('Your note to Implementation')).toHaveValue('Looks good');
+});
+
+/** Opens a run whose stream the test drives by hand. */
+async function openDrivenRun() {
+  const runs = createStubRunClient();
+  const followers: ThreadFollower[] = [];
+  vi.spyOn(runs, 'follow').mockImplementation((_id, follower) => {
+    followers.push(follower);
+    return () => undefined;
+  });
+  await openRun(runs);
+  return (connection: ThreadConnection) => {
+    act(() => {
+      followers.at(-1)?.onEntry(entryWith({ kind: 'plan', revision: 2 }));
+      followers.at(-1)?.onEntry(entryWith({ kind: 'stageFinished', sequence: 2 }));
+      followers.at(-1)?.onConnection(connection);
+    });
+    return followers.at(-1);
+  };
+}
+
+test('an agent that stops with an error is shown', async () => {
+  const drive = await openDrivenRun();
+  const follower = drive('live');
+
+  act(() => {
+    follower?.onEntry(entryWith({ kind: 'agentStopped', sequence: 3 }));
+  });
+
+  expect(screen.getByRole('status')).toHaveTextContent('stopped with an error');
+  expect(cardIn('Planning')).toHaveTextContent('Failed');
+  expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
+});
+
+test('an approval that the conversation has not confirmed yet says so and cannot be sent again', async () => {
+  const drive = await openDrivenRun();
+  drive('reconnecting');
+
+  await userEvent.click(screen.getByRole('button', APPROVE));
+
+  expect(await screen.findByText(/Revision 2 is approved/)).toHaveRole('status');
+  expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
+  expect(cardIn('Planning')).toBeVisible();
+});
+
+test('a run that is gone cannot be approved', async () => {
+  const drive = await openDrivenRun();
+
+  drive('gone');
+
+  expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
+});
