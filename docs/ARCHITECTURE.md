@@ -20,6 +20,7 @@
 2. The run saga executes the pinned route and owns progress, waits and cancellation. Every wait schedules a timeout unless it is an open human wait.
 3. Run events feed a read-only [board projection](adr/0007-board-projection.md). [SSE](../openspec/changes/review-local-change/design.md#api-and-events) delivers board summaries and the open stage thread.
 4. Reassess the actual patch against [checks and evidence](adr/0013-checks-and-artifacts.md) before handoff.
+5. A stage receives the accepted results of earlier stages, such as the approved plan, exactly as stored. Never pass it their conversation or a model's summary of it, because a summary can drop or change what the operator approved.
 
 ## Approval and recovery
 
