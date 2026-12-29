@@ -8,7 +8,8 @@ internal sealed record SampleThread(
     [property: JsonPropertyName("sent_by")] string? Author,
     IReadOnlyList<SamplePart?> Parts,
     string?[] Tags,
-    IReadOnlyDictionary<string, int?> Labels)
+    IReadOnlyDictionary<string, int?> Labels,
+    SampleState State)
 {
     public required string Title { get; init; }
 

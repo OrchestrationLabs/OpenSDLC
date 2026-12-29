@@ -40,6 +40,6 @@ public sealed class HttpContractSnapshotTests(ApiFixture api)
     public void TheSnapshotFollowsHowEachFieldIsSerialized() =>
         Assert.Equal(
             "SampleThread { id: guid, sent_by: string?, parts: SamplePart { text: string }?[], tags: string?[], "
-            + "labels: map<int?>, required title: string, replies: SampleThread[]?, note?: string? }",
+            + "labels: map<int?>, state: \"Open\"|\"done\", required title: string, replies: SampleThread[]?, note?: string? }",
             new JsonShapeDescriber(JsonSerializerOptions.Web).Describe(typeof(SampleThread)));
 }

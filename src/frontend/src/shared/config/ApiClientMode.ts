@@ -1,3 +1,2 @@
-import type { API_CLIENT_MODES } from './apiSettings';
-
-export type ApiClientMode = (typeof API_CLIENT_MODES)[number];
+/** Whether the UI calls the API or answers from a stub. */
+export type ApiClientMode = 'http' | 'stub';

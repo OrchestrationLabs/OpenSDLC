@@ -1,6 +1,7 @@
+import { API_TIMEOUT_MS } from '../../../shared/api';
 import type { ApiClientMode } from '../../../shared/config/ApiClientMode';
 import { API_CLIENT_VARIABLE } from '../../../shared/config/apiSettings';
-import { HEALTH_TIMEOUT_MS, type UnavailableReason } from '../api';
+import type { UnavailableReason } from '../api';
 import type { HealthCheckState } from '../hooks/HealthCheckState';
 import type { ConnectivityMessage } from './ConnectivityMessage';
 
@@ -8,7 +9,7 @@ const MILLISECONDS_PER_SECOND = 1000;
 
 const UNAVAILABLE_DETAILS: Record<UnavailableReason, string> = {
   unreachable: 'The request failed before the API answered.',
-  'timed-out': `The API did not answer within ${String(HEALTH_TIMEOUT_MS / MILLISECONDS_PER_SECOND)} seconds.`,
+  'timed-out': `The API did not answer within ${String(API_TIMEOUT_MS / MILLISECONDS_PER_SECOND)} seconds.`,
   'unexpected-response': 'The API, or a proxy in front of it, answered without a healthy status.',
 };
 

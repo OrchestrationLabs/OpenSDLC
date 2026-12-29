@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { loadEnv } from 'vite';
+import { loadEnv, type ProxyOptions } from 'vite';
 import { defineConfig, type TestProjectInlineConfiguration } from 'vitest/config';
 import { DEFAULT_API_BASE_URL } from './src/shared/config/apiSettings';
 
@@ -22,12 +22,24 @@ const UNIT_TESTS: TestProjectInlineConfiguration = {
   test: { name: 'unit', environment: 'node', include: ['tests/**/*.test.ts'] },
 };
 
+// Without this the browser keeps waiting on an event stream after the API is gone.
+const passOnDisconnects: ProxyOptions['configure'] = (proxy) => {
+  proxy.on('proxyRes', (fromApi, _request, toBrowser) => {
+    fromApi.on('close', () => {
+      if (!fromApi.complete) {
+        toBrowser.destroy();
+      }
+    });
+  });
+};
+
 // A key that starts with ^ is a pattern, so /api/health matches and /apiary does not.
 function apiProxy(target: string) {
   return {
     [`^${DEFAULT_API_BASE_URL}/`]: {
       target,
       changeOrigin: true,
+      configure: passOnDisconnects,
       rewrite: (path: string) => path.slice(DEFAULT_API_BASE_URL.length),
     },
   };

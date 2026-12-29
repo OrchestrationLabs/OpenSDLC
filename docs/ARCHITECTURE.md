@@ -62,6 +62,7 @@ Modules/<Module>/
   Infrastructure/
     Persistence/        context, mappings and stores in the module's own schema
       Migrations/
+    <Concern>/          any other adapter, such as Dispatch
 ```
 
 | Place | Holds | Never holds |
@@ -77,7 +78,7 @@ Modules/<Module>/
 - A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them, with one project per external system.
 - An integration has one public class, `<Name>Integration`, that registers it for the host. The module lets that project see its internal port. The integration uses only the port and the types the port carries.
 - A module that checks input or changes state has all four layers. Only a pure projection, such as Boards, may skip `Domain` and `Application`. Never skip a layer to keep a change small.
-- Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. A namespace follows its folder.
+- Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. Then group it by subject and leave the entry point at its root. A namespace follows its folder.
 - A use case commits once, inside one module. Never span modules with a transaction. Send a message instead. Add no unit-of-work type: the EF Core context is one. A store saves its own change until Wolverine dispatches the handlers. Then its middleware commits each handler with its outgoing messages, and stores stop saving.
 - In the UI, use `features/<name>/{api,components,hooks,pages}` beside `shared/` and `app/`.
 

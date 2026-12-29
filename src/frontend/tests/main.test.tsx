@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { HEALTHY_STATUS } from '../src/features/health/api/healthEndpoint';
 import { RUNTIME_CONFIG_PATH } from '../src/shared/config/apiSettings';
 
 const PAGE = readFileSync('index.html', 'utf8');
@@ -16,11 +15,7 @@ test('shows that the page is loading until the configuration arrives', async () 
   const config = new Promise<Response>((resolve) => {
     answerConfig = resolve;
   });
-  vi.stubGlobal('fetch', (input: string) =>
-    input === RUNTIME_CONFIG_PATH
-      ? config
-      : Promise.resolve(Response.json({ status: HEALTHY_STATUS })),
-  );
+  vi.stubGlobal('fetch', () => config);
   document.body.innerHTML = new DOMParser().parseFromString(PAGE, 'text/html').body.innerHTML;
 
   const started = import('../src/main');
@@ -28,6 +23,6 @@ test('shows that the page is loading until the configuration arrives', async () 
 
   answerConfig(new Response(SHIPPED_CONFIG));
   await started;
-  expect(await screen.findByText('Connected')).toBeVisible();
+  expect(await screen.findByRole('heading', { name: 'Start a run' })).toBeVisible();
   expect(screen.queryByText('Loading…')).not.toBeInTheDocument();
 });

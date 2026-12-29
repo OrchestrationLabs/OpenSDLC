@@ -57,7 +57,7 @@ src/backend/
         Ports/                interfaces that Infrastructure implements
       Infrastructure/         internal
         Persistence/          context, mappings, stores and Migrations/ in the module's own schema
-    Execution/                owns the agent port. The run logic follows.
+    Execution/                runs, their conversation and the agent port. In memory for now.
     Boards/ Workflows/ Agents/ Governance/ Artifacts/    planned
   Integrations/               implements the ports that modules own, one project each
     OfflineAgent/             scripted agent for the Phase 0 demo
@@ -68,7 +68,7 @@ tests/
   Architecture/               module and code rules, with deliberate violations
     Support/{Rules,Subjects,Fixtures}/
   Integration/                runs the host in memory against PostgreSQL in a container
-    Support/{Fixtures,Snapshots,Telemetry}/
+    Support/{Fixtures,Snapshots,Streams,Telemetry}/
   Unit/                       domain rules, use cases and integrations
     Support/Fakes/
   EndToEnd/                   planned
@@ -84,13 +84,29 @@ References point one way:
 
 Details:
 
-- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
+- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. [Runs](#runs) lists the other endpoints. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
 - `Modules/<Module>/` holds one project per module. Only `Contracts` and the registration class at the module root, `<Module>Module.cs`, are public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectsApi`, the module's entry point. Its implementation in `Application` applies the name rule and saves through `IProjectStore`. A refused name comes back as a result that says why. It is not a repository: it takes and returns plain data, never the `Project` entity.
-- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/http-contracts.txt) is a snapshot of every route, body, status and field, with the fields that are required, can be null or can be left out. It does not show enum values, subtypes or length limits. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules, use cases and the offline agent, and needs nothing running. One test calls `git`. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
+- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/http-contracts.txt) is a snapshot of every route, body, status and field, with the fields that are required, can be null or can be left out. It shows enum values and the payload of an event stream. It does not show subtypes or length limits. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules, use cases and the offline agent, and needs nothing running. One test calls `git`. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
 - `OpenSDLC.ServiceDefaults/` sends logs, metrics and traces for incoming HTTP and SQL, and metrics for the runtime: CPU time, memory, garbage collection and the thread pool. SQL needs no package: Npgsql publishes a meter and a trace source, and the defaults subscribe by name. Add a signal with the thing it measures: messages with Wolverine, outgoing HTTP with the first adapter that calls out.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
+
+## Runs
+
+A run is one conversation with the [offline agent](#offline-agent). It lives in memory, so it is gone after a restart.
+
+| Request | Result |
+| --- | --- |
+| `POST /runs` | Starts Planning for an objective. The client chooses the id, and repeating the request returns the same run. |
+| `GET /runs/{id}` | The objective and the current stage. |
+| `GET /runs/{id}/events` | The conversation as server-sent events. Each event id is the entry's sequence. |
+| `POST /runs/{id}/stages/{stageRunId}/messages` | Adds an answer when it names the open question, otherwise a note. The client chooses the id. |
+
+- The stream first repeats what is stored, then stays open. To continue after entry 7, send `Last-Event-ID: 7`, as a browser does by itself, or `?after=7`.
+- One answer wins. A second one is refused with 409.
+- No message approves anything. The approval command comes with the [two-column demo](../../openspec/changes/review-local-change/tasks.md).
+- An objective or a message holds at most 4,000 characters, a stage takes 200 notes and the API keeps 100 runs. At a limit it refuses new work and drops nothing. An open question can always be answered.
 
 ## Offline agent
 
@@ -104,7 +120,6 @@ dotnet test --project tests/Unit --filter-namespace "OpenSDLC.UnitTests.Integrat
 - A plan assignment proposes a plan, asks one question and revises the plan after the answer. Only a patch assignment returns a patch, and it needs an approved plan.
 - Every event says that it is simulated.
 - The script is for the Phase 0 demo. Its attempts are gone after a restart. To remove it, delete the project, its tests, the references to it and `AddOfflineAgent()` in the host.
-- No endpoint uses it yet. The [stage thread](../../openspec/changes/human-agent-collaboration/tasks.md) connects it.
 
 ## Migrations
 
@@ -179,6 +194,7 @@ Versions are in `../../Directory.Packages.props`. Each license was read from the
 | [TngTech.ArchUnitNET](https://github.com/TNG/ArchUnitNET) | Apache-2.0 | Type dependencies for the architecture tests |
 | [Microsoft.CodeAnalysis.CSharp](https://github.com/dotnet/roslyn) | MIT | Parser and symbol lookup for the nested type and clock tests |
 | [Microsoft.Extensions.DependencyInjection.Abstractions](https://github.com/dotnet/dotnet) | MIT | Lets an integration register its services |
+| [Microsoft.Extensions.Hosting.Abstractions](https://github.com/dotnet/dotnet) | MIT | Lets a module run background work |
 | [Microsoft.EntityFrameworkCore](https://github.com/dotnet/efcore) | MIT | Persistence, migrations and the `dotnet-ef` tool |
 | [Npgsql.EntityFrameworkCore.PostgreSQL](https://github.com/npgsql/efcore.pg) | PostgreSQL | EF Core provider for PostgreSQL. The license is permissive, like MIT. |
 | [Aspire.Hosting](https://github.com/microsoft/aspire) | MIT | Local startup. Four packages: AppHost, Dotnet, JavaScript and PostgreSQL. |

@@ -1,3 +1,4 @@
+using System.Net.ServerSentEvents;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
@@ -18,6 +19,7 @@ internal sealed class JsonShapeDescriber(JsonSerializerOptions json)
         [typeof(Guid)] = "guid",
         [typeof(int)] = "int",
         [typeof(bool)] = "bool",
+        [typeof(DateTimeOffset)] = "time",
     };
 
     private readonly NullabilityInfoContext _nullability = new();
@@ -32,6 +34,16 @@ internal sealed class JsonShapeDescriber(JsonSerializerOptions json)
         if (Nullable.GetUnderlyingType(type) is { } value)
         {
             return Shape(value, null, outer);
+        }
+
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(SseItem<>))
+        {
+            return $"event {Shape(type.GetGenericArguments()[0], null, outer)}";
+        }
+
+        if (type.IsEnum)
+        {
+            return string.Join('|', Enum.GetValues(type).Cast<object>().Select(one => JsonSerializer.Serialize(one, type, json)));
         }
 
         var info = json.GetTypeInfo(type);
