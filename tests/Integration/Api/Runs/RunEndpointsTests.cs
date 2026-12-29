@@ -130,12 +130,16 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     public async Task AnOpenStreamEndsWhenTheApiStops()
     {
         var run = await Runs.StartAsync(NewRun());
-        var following = Runs.ReadAsync(run, count: int.MaxValue);
-        await QuestionAsync(run);
+        using var request = new HttpRequestMessage(HttpMethod.Get, RunApi.Relative(RunApi.EventsOf(run)));
+        await using var events = RunEventReader.FollowAsync(Api, request, Token).GetAsyncEnumerator(Token);
+        for (var read = 0; read < EntriesBeforeTheAnswer; read++)
+        {
+            Assert.True(await events.MoveNextAsync());
+        }
 
         _server.Services.GetRequiredService<IHostApplicationLifetime>().StopApplication();
 
-        Assert.Equal(EntriesBeforeTheAnswer, (await following.WaitAsync(TimeSpan.FromSeconds(10), Token)).Count);
+        Assert.False(await events.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(10), Token));
     }
 
     [Fact]
