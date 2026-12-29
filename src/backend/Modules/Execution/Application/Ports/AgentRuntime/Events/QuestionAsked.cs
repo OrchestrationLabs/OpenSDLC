@@ -1,7 +1,7 @@
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
-namespace OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
+namespace OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 
 /// <summary>The agent waits for an answer to this question.</summary>
 internal sealed record QuestionAsked(

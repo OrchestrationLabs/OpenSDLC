@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using OpenSDLC.Api.Runs;
+using OpenSDLC.Api.Runs.Requests;
+using OpenSDLC.Api.Runs.Responses;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 using OpenSDLC.IntegrationTests.Support.Streams;
 

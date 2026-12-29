@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test } from 'vitest';
 import { App } from '../../src/app/App';
-import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH } from '../../src/shared/config/apiSettings';
+import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH } from '../../src/shared/config/configSettings';
 import { CONNECTIVITY_PATH, START_PATH } from '../../src/shared/routes';
 import { renderApp } from '../support/renderApp';
 import { stubClients } from '../support/stubClients';

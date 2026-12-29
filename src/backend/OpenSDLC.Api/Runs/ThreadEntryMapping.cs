@@ -1,24 +1,13 @@
 using System.Diagnostics;
+using OpenSDLC.Api.Runs.Responses;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 
 namespace OpenSDLC.Api.Runs;
 
-/// <summary>One entry of a run's conversation. The kind says which optional fields are set.</summary>
-public sealed record ThreadEntryResponse(ThreadEntryKind Kind, string? Text)
+/// <summary>Turns each kind of conversation entry into its response.</summary>
+internal static class ThreadEntryMapping
 {
-    public required int Sequence { get; init; }
-
-    public required DateTimeOffset Time { get; init; }
-
-    public required StageResponse Stage { get; init; }
-
-    public required bool IsSimulated { get; init; }
-
-    public Guid? QuestionId { get; init; }
-
-    public int? Revision { get; init; }
-
-    internal static ThreadEntryResponse From(ThreadEntry entry) => entry switch
+    public static ThreadEntryResponse ToResponse(this ThreadEntry entry) => entry switch
     {
         PlanEntry plan => Create(ThreadEntryKind.Plan, plan.Text, plan) with { Revision = plan.Revision },
         QuestionEntry asked => Create(ThreadEntryKind.Question, asked.Prompt, asked) with
@@ -38,7 +27,7 @@ public sealed record ThreadEntryResponse(ThreadEntryKind Kind, string? Text)
     {
         Sequence = entry.Header.Sequence,
         Time = entry.Header.Time,
-        Stage = StageResponse.From(entry.Header.Stage),
+        Stage = entry.Header.Stage.ToResponse(),
         IsSimulated = entry.Header.IsSimulated,
     };
 }

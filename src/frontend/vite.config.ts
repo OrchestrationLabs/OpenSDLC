@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { loadEnv, type ProxyOptions } from 'vite';
 import { defineConfig, type TestProjectInlineConfiguration } from 'vitest/config';
-import { DEFAULT_API_BASE_URL } from './src/shared/config/apiSettings';
+import { DEFAULT_API_BASE_URL } from './src/shared/config/configSettings';
 
 const API_PROXY_TARGET_VARIABLE = 'API_PROXY_TARGET';
 const DEFAULT_API_PROXY_TARGET = 'http://localhost:5000';

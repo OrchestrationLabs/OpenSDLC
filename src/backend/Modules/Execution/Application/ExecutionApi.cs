@@ -1,6 +1,7 @@
 using OpenSDLC.Modules.Execution.Application.DeliverAnswer;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
 using OpenSDLC.Modules.Execution.Contracts;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;

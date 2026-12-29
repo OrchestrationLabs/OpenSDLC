@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using OpenSDLC.Api.Runs.Requests;
+using OpenSDLC.Api.Runs.Responses;
 using OpenSDLC.Modules.Execution.Contracts;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
@@ -33,7 +35,7 @@ public static class RunEndpoints
 
         return result.Refusal switch
         {
-            null => TypedResults.Ok(RunResponse.From(result.Run!)),
+            null => TypedResults.Ok(result.Run!.ToResponse()),
             StartRunRefusal.ObjectiveNotAllowed => TextProblem(ObjectiveField, execution.MaxTextLength),
             StartRunRefusal.IdAlreadyUsed => Conflict("Another run has this id. Start again with a new one."),
             StartRunRefusal.TooManyRuns => TypedResults.Problem(
@@ -48,7 +50,7 @@ public static class RunEndpoints
     {
         var run = await execution.FindAsync(new RunId(id), cancellation);
 
-        return run is null ? TypedResults.NotFound() : TypedResults.Ok(RunResponse.From(run));
+        return run is null ? TypedResults.NotFound() : TypedResults.Ok(run.ToResponse());
     }
 
     private static async Task<Results<Ok<ThreadEntryResponse>, ValidationProblem, NotFound, ProblemHttpResult>> SendAsync(
@@ -61,7 +63,7 @@ public static class RunEndpoints
 
         return result.Refusal switch
         {
-            null => TypedResults.Ok(ThreadEntryResponse.From(result.Entry!)),
+            null => TypedResults.Ok(result.Entry!.ToResponse()),
             SendMessageRefusal.TextNotAllowed => TextProblem(TextField, execution.MaxTextLength),
             SendMessageRefusal.UnknownStage => TypedResults.NotFound(),
             SendMessageRefusal.QuestionNotOpen => Conflict("This question no longer waits for an answer."),

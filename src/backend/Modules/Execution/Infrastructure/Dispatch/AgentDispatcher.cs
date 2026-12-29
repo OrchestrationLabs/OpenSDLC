@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using OpenSDLC.Modules.Execution.Application;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 

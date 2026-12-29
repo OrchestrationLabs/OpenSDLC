@@ -1,4 +1,4 @@
-using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner.Application.Ports;
+using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner.Application.Ports.Shipping;
 using OpenSDLC.ArchitectureTests.Support.Fixtures.Owner.Domain.ValueObjects;
 
 namespace OpenSDLC.ArchitectureTests.Support.Fixtures.Integrations;

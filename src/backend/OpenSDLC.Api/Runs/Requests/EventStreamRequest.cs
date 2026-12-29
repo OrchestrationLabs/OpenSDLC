@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
-namespace OpenSDLC.Api.Runs;
+namespace OpenSDLC.Api.Runs.Requests;
 
 /// <summary>Which entries a client still needs. A browser that reconnects sends the last id it saw.</summary>
 internal sealed record EventStreamRequest(

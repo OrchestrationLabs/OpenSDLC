@@ -30,7 +30,7 @@ The [API contracts](../backend/README.md#runs) have a [snapshot](../../tests/Int
 
 - Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time, and a build for the API holds no stub code.
 - The proxy keeps requests on one origin, so the API needs no CORS change. It also closes an event stream when the API goes away. Without that the page would not notice.
-- The defaults live in [`apiSettings.ts`](src/shared/config/apiSettings.ts) and [`vite.config.ts`](vite.config.ts).
+- The defaults live in [`configSettings.ts`](src/shared/config/configSettings.ts) and [`vite.config.ts`](vite.config.ts).
 
 ### API address
 

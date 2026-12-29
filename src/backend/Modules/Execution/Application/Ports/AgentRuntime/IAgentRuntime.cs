@@ -1,3 +1,5 @@
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
 namespace OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;

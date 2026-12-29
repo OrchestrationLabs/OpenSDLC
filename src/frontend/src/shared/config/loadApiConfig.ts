@@ -1,5 +1,5 @@
 import type { ApiConfig } from './ApiConfig';
-import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH, RUNTIME_CONFIG_TIMEOUT_MS } from './apiSettings';
+import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH, RUNTIME_CONFIG_TIMEOUT_MS } from './configSettings';
 import { parseApiBaseUrl } from './parseApiBaseUrl';
 
 async function loadBaseUrl(send: typeof fetch): Promise<string | undefined> {

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { RUNTIME_CONFIG_PATH } from '../src/shared/config/apiSettings';
+import { RUNTIME_CONFIG_PATH } from '../src/shared/config/configSettings';
 
 const PAGE = readFileSync('index.html', 'utf8');
 const SHIPPED_CONFIG = readFileSync(`public${RUNTIME_CONFIG_PATH}`, 'utf8');

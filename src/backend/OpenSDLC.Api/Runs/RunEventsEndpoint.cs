@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Net.ServerSentEvents;
 using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Http.HttpResults;
+using OpenSDLC.Api.Runs.Requests;
+using OpenSDLC.Api.Runs.Responses;
 using OpenSDLC.Modules.Execution.Contracts;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
@@ -45,7 +47,7 @@ public static class RunEventsEndpoint
 
         while (await HasNextAsync(reader, ending.Token))
         {
-            var entry = ThreadEntryResponse.From(reader.Current);
+            var entry = reader.Current.ToResponse();
             yield return new SseItem<ThreadEntryResponse>(entry)
             {
                 EventId = entry.Sequence.ToString(CultureInfo.InvariantCulture),

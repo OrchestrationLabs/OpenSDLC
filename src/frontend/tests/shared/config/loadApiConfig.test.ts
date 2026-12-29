@@ -4,7 +4,7 @@ import {
   API_BASE_URL_SETTING,
   DEFAULT_API_BASE_URL,
   RUNTIME_CONFIG_PATH,
-} from '../../../src/shared/config/apiSettings';
+} from '../../../src/shared/config/configSettings';
 import { loadApiConfig } from '../../../src/shared/config/loadApiConfig';
 import { fetchAnswering, fetchFailing } from '../../support/fakeFetch';
 

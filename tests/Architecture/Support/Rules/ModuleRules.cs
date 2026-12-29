@@ -23,7 +23,7 @@ internal sealed class ModuleRules(
     /// <summary>A module declares a port and never uses the integration that implements it.</summary>
     public IReadOnlyList<string> ReferencesToIntegrations() => Describe(IsReferenceToIntegration);
 
-    /// <summary>An integration may use only a module's ports, value objects and contracts.</summary>
+    /// <summary>An integration may use only the ports meant for it, and a module's value objects and contracts.</summary>
     public IReadOnlyList<string> IntegrationReferencesPastPorts() => Describe(IsIntegrationPastPorts);
 
     /// <summary>Only the contracts and the registration class of a module may be public.</summary>
@@ -77,6 +77,7 @@ internal sealed class ModuleRules(
     private bool IsIntegrationPastPorts(ITypeDependency dependency) =>
         IsIntegration(dependency.Origin)
         && ModuleOf(dependency.Target) is { } module
+        && !IsIntegrationPort(dependency.Target, module)
         && !ModuleLayers.OpenToIntegrations.Any(layer => IsInLayer(dependency.Target, module, layer));
 
     private bool IsUnexpectedPublic(IType type) =>
@@ -119,6 +120,10 @@ internal sealed class ModuleRules(
         moduleRoots.FirstOrDefault(root => Namespaces.IsWithin(type.Namespace.FullName, root));
 
     private bool IsIntegration(IType type) => Namespaces.IsWithin(type.Namespace.FullName, integrationsRoot);
+
+    private static bool IsIntegrationPort(IType type, string moduleRoot) =>
+        IsInLayer(type, moduleRoot, ModuleLayers.Ports)
+        && !string.Equals(type.Namespace.FullName, $"{moduleRoot}.{ModuleLayers.Ports}", StringComparison.Ordinal);
 
     private static bool IsRegistration(IType type, string moduleRoot) =>
         string.Equals(type.Namespace.FullName, moduleRoot, StringComparison.Ordinal)

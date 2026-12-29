@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace OpenSDLC.Api.Runs;
+namespace OpenSDLC.Api.Runs.Responses;
 
 /// <summary>What an entry of the conversation is.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ThreadEntryKind>))]

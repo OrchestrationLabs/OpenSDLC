@@ -1,6 +1,6 @@
 import { API_TIMEOUT_MS } from '../../../shared/api';
 import type { ApiClientMode } from '../../../shared/config/ApiClientMode';
-import { API_CLIENT_VARIABLE } from '../../../shared/config/apiSettings';
+import { API_CLIENT_VARIABLE } from '../../../shared/config/configSettings';
 import type { UnavailableReason } from '../api';
 import type { HealthCheckState } from '../hooks/HealthCheckState';
 import type { ConnectivityMessage } from './ConnectivityMessage';

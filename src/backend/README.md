@@ -146,7 +146,7 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 - **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
 - **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
 - **Application direction** — inside its module, `Application` never uses `Infrastructure`.
-- **Integrations plug in** — no module uses a type under `Integrations`. A module declares the port and the host registers the implementation. An integration uses only the `Contracts`, `Application/Ports` and `Domain/ValueObjects` of a module. The rule does not check which port, so review that.
+- **Integrations plug in** — no module uses a type under `Integrations`. A module declares the port and the host registers the implementation. An integration uses only the `Contracts` and `Domain/ValueObjects` of a module and the ports in a folder below `Application/Ports`, such as `AgentRuntime/`. A port directly in `Ports` is for the module's own `Infrastructure`.
 - **Nothing hidden** — the host references every project under `Modules/` and `Integrations/`, so the rules see them.
 - **Schema access** — every table a module maps is in the schema named after the module. The rule reads every table of each module's EF Core relational model, so split and join tables count. It does not see raw SQL.
 - **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
@@ -173,7 +173,7 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 | Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
 | Inside its module, `Application` never uses `Infrastructure` | `ApplicationDependencyTests` |
 | No module uses an integration | `IntegrationDependencyTests` |
-| An integration uses only the ports, value objects and contracts of a module | `IntegrationDependencyTests` |
+| An integration uses only the ports meant for it, and the value objects and contracts of a module | `IntegrationDependencyTests` |
 | The rules see every module and integration | `ModuleDiscoveryTests` and `IntegrationDependencyTests` fail when the host does not reference a project under `Modules/` or `Integrations/` |
 | A module maps tables only in its own schema | `SchemaAccessTests` |
 

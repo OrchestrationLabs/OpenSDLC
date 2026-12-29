@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 

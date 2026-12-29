@@ -11,9 +11,14 @@ internal static class ModuleLayers
 
     public const string Infrastructure = "Infrastructure";
 
-    /// <summary>What an integration may use of the module whose port it implements.</summary>
-    public static readonly IReadOnlyList<string> OpenToIntegrations =
-        [Contracts, $"{Application}.Ports", $"{Domain}.ValueObjects"];
+    /// <summary>
+    /// Holds a module's ports. A port at its root belongs to the module's own infrastructure.
+    /// A port in a folder below it is for an integration.
+    /// </summary>
+    public const string Ports = $"{Application}.Ports";
+
+    /// <summary>What an integration may use of a module besides the ports meant for it.</summary>
+    public static readonly IReadOnlyList<string> OpenToIntegrations = [Contracts, $"{Domain}.ValueObjects"];
 
     /// <summary>A module's registration class is named after the module with this ending.</summary>
     public const string RegistrationSuffix = "Module";

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { createApiClients } from '../../src/app/createApiClients';
-import { API_CLIENT_VARIABLE, DEFAULT_API_BASE_URL } from '../../src/shared/config/apiSettings';
+import { API_CLIENT_VARIABLE, DEFAULT_API_BASE_URL } from '../../src/shared/config/configSettings';
 
 afterEach(() => {
   vi.unstubAllEnvs();
