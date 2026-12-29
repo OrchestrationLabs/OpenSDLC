@@ -1,0 +1,40 @@
+using Microsoft.Extensions.DependencyInjection;
+using OpenSDLC.Trials.WorkflowRuntime.Agents;
+using OpenSDLC.Trials.WorkflowRuntime.Domain;
+using OpenSDLC.Trials.WorkflowRuntime.Fakes;
+using OpenSDLC.Trials.WorkflowRuntime.Messages;
+using OpenSDLC.Trials.WorkflowRuntime.Tests.Support;
+
+namespace OpenSDLC.Trials.WorkflowRuntime.Tests.Gates;
+
+/// <summary>Gate 5. A message of an earlier attempt arrives after a new attempt started.</summary>
+public sealed class StaleAttemptTests(PostgresFixture postgres)
+{
+    private const string Stale = "The attempt is no longer current.";
+
+    [Fact]
+    public async Task ALateReplyAndALateTimeoutChangeNothingAndAreRecorded()
+    {
+        await using var database = await postgres.CreateDatabaseAsync();
+        await database.PublishAsync(1, Columns.Plan, Columns.ImpatientPlanThenBuild);
+        await using var host = await RunningHost.StartAsync(
+            database, services => services.AddSingleton<IAgent, SilentAgent>());
+        var run = Guid.NewGuid();
+        await host.SendAsync(new StartRun(run, 1));
+        var old = (await database.WaitForAsync(run, progress => progress.Status == RunStatus.Paused)).Attempt;
+        await host.SendAsync(new ResumeRun(run));
+        var current = (await database.WaitForAsync(run, progress => progress.Attempt != old)).Attempt;
+
+        await host.SendAsync(new AssignmentCompleted(run, old, 1, "Too late"));
+        await host.SendAsync(new StageTimeout(run, old, TimeSpan.Zero));
+        var after = await database.WaitForAsync(run, progress => Ignored(progress).Count() == 2);
+
+        Assert.Equal((RunStatus.Running, Columns.Plan, current), (after.Status, after.Column, after.Attempt));
+        Assert.Empty(after.Results);
+        Assert.All(Ignored(after), one => Assert.Equal(old, one.Attempt));
+        Assert.All(Ignored(after), one => Assert.EndsWith(Stale, one.Detail, StringComparison.Ordinal));
+    }
+
+    private static IEnumerable<RunEvent> Ignored(RunProgress progress) =>
+        progress.Events.Where(one => one.Kind == RunEventKind.Ignored);
+}
