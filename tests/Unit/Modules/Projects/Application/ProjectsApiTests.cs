@@ -15,7 +15,7 @@ public sealed class ProjectsApiTests
         var result = await Api().AddAsync(" Billing ", TestContext.Current.CancellationToken);
 
         var stored = Assert.Single(_store.Stored);
-        Assert.Equal(new ProjectDetails(stored.Id, "Billing"), result.Project);
+        Assert.Equal(new ProjectDetails(stored.Id, "Billing"), result.Value);
         Assert.Null(result.Refusal);
     }
 
@@ -28,7 +28,7 @@ public sealed class ProjectsApiTests
         var result = await Api().AddAsync(name, TestContext.Current.CancellationToken);
 
         Assert.Equal(AddProjectRefusal.NameNotAllowed, result.Refusal);
-        Assert.Null(result.Project);
+        Assert.Null(result.Value);
         Assert.Empty(_store.Stored);
     }
 
@@ -38,9 +38,9 @@ public sealed class ProjectsApiTests
         var cancellation = TestContext.Current.CancellationToken;
         var added = await Api().AddAsync("Billing", cancellation);
 
-        var found = await Api().FindAsync(added.Project!.Id, cancellation);
+        var found = await Api().FindAsync(added.Value!.Id, cancellation);
 
-        Assert.Equal(added.Project, found);
+        Assert.Equal(added.Value, found);
     }
 
     [Fact]

@@ -1,7 +1,6 @@
 using System.Threading.Channels;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using OpenSDLC.Modules.Execution.Application;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
@@ -30,14 +29,12 @@ internal sealed class AgentDispatcher(
 
     private async Task RunAsync(DispatchedWork work, CancellationToken stopping)
     {
+        DispatchLog.AgentStarted(logger, work.Run.Value);
+
         try
         {
-            await runtime.StartAsync(work.Assignment, stopping);
-
-            await foreach (var reported in runtime.ReadEventsAsync(work.Assignment.Operation, stopping))
-            {
-                await recorder.RecordAsync(work.Run, reported, stopping);
-            }
+            await FollowAsync(work, stopping);
+            DispatchLog.AgentFinished(logger, work.Run.Value);
         }
         catch (OperationCanceledException) when (stopping.IsCancellationRequested)
         {
@@ -45,7 +42,18 @@ internal sealed class AgentDispatcher(
         }
         catch (Exception exception)
         {
-            DispatchLog.AgentFailed(logger, work.Run.Value, exception);
+            DispatchLog.AgentFailed(logger, work.Run.Value, exception.GetType().Name);
+        }
+    }
+
+    private async Task FollowAsync(DispatchedWork work, CancellationToken stopping)
+    {
+        using var scope = DispatchLog.BeginRun(logger, work.Run.Value);
+        await runtime.StartAsync(work.Assignment, stopping);
+
+        await foreach (var reported in runtime.ReadEventsAsync(work.Assignment.Operation, stopping))
+        {
+            await recorder.RecordAsync(work.Run, reported, stopping);
         }
     }
 }

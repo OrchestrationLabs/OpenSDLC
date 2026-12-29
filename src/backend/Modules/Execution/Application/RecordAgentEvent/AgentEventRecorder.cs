@@ -6,7 +6,7 @@ using OpenSDLC.Modules.Execution.Domain.Entities;
 
 namespace OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
 
-/// <summary>Adds what an agent reports to the conversation of its run.</summary>
+/// <summary>Adds what an agent reports to the conversation of its run, each event once.</summary>
 internal sealed class AgentEventRecorder(IRunStore runs, TimeProvider clock)
 {
     public async Task RecordAsync(RunId id, AgentEvent reported, CancellationToken cancellation) =>
@@ -15,6 +15,11 @@ internal sealed class AgentEventRecorder(IRunStore runs, TimeProvider clock)
 
     private static Run Apply(Run run, AgentEvent reported, DateTimeOffset time)
     {
+        if (!run.TryAcceptEvent(reported.Operation, reported.Sequence))
+        {
+            return run;
+        }
+
         switch (reported)
         {
             case PlanProposed plan:

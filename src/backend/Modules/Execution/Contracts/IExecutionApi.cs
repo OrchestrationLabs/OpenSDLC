@@ -1,6 +1,7 @@
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
+using OpenSDLC.SharedKernel;
 
 namespace OpenSDLC.Modules.Execution.Contracts;
 
@@ -11,7 +12,7 @@ public interface IExecutionApi
     int MaxTextLength { get; }
 
     /// <summary>Starts a run on its first stage. Repeating the same start returns the same run.</summary>
-    Task<StartRunResult> StartAsync(RunId id, string? objective, CancellationToken cancellation);
+    Task<Result<RunDetails, StartRunRefusal>> StartAsync(RunId id, string? objective, CancellationToken cancellation);
 
     /// <summary>Returns the run, or null when none has this id.</summary>
     Task<RunDetails?> FindAsync(RunId id, CancellationToken cancellation);
@@ -23,5 +24,5 @@ public interface IExecutionApi
     Task<IAsyncEnumerable<ThreadEntry>?> FollowAsync(RunId id, int after, CancellationToken cancellation);
 
     /// <summary>Stores a message and hands an answer to the agent. Repeating the same message stores it once.</summary>
-    Task<SendMessageResult> SendAsync(SendMessage message, CancellationToken cancellation);
+    Task<Result<ThreadEntry, SendMessageRefusal>> SendAsync(SendMessage message, CancellationToken cancellation);
 }

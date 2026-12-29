@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Small types that several modules share. It references no project and no package. -->
+
+</Project>

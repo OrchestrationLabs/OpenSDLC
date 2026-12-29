@@ -1,8 +1,8 @@
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Domain.Entities;
-using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 using OpenSDLC.Modules.Execution.Infrastructure.Memory;
+using OpenSDLC.UnitTests.Support.Builders;
 
 namespace OpenSDLC.UnitTests.Modules.Execution.Infrastructure.Memory;
 
@@ -15,14 +15,14 @@ public sealed class InMemoryRunStoreTests
     [Fact]
     public async Task AFullStoreRefusesNewRunsAndKeepsTheOldOnes()
     {
-        var first = NewRun();
+        var first = RunBuilder.Build();
         await _store.AddAsync(first, Token);
         for (var added = 1; added < InMemoryRunStore.Capacity; added++)
         {
-            Assert.Equal(AddRunOutcome.Added, await _store.AddAsync(NewRun(), Token));
+            Assert.Equal(AddRunOutcome.Added, await _store.AddAsync(RunBuilder.Build(), Token));
         }
 
-        Assert.Equal(AddRunOutcome.Full, await _store.AddAsync(NewRun(), Token));
+        Assert.Equal(AddRunOutcome.Full, await _store.AddAsync(RunBuilder.Build(), Token));
         Assert.Equal(AddRunOutcome.AlreadyThere, await _store.AddAsync(first, Token));
         Assert.Same(first, await _store.UseAsync(first.Id, run => run, Token));
     }
@@ -31,7 +31,7 @@ public sealed class InMemoryRunStoreTests
     public async Task AFollowerMissesNothingWrittenWhileItReads()
     {
         const int count = 500;
-        var run = NewRun();
+        var run = RunBuilder.Build();
         await _store.AddAsync(run, Token);
         var entries = await _store.FollowAsync(run.Id, after: 0, Token);
         var following = Task.Run(() => entries!.Take(count).ToListAsync(Token).AsTask(), Token);
@@ -50,7 +50,7 @@ public sealed class InMemoryRunStoreTests
     [InlineData(2, 3)]
     public async Task AFollowerStartsAfterTheLastEntryItSaw(int after, int expected)
     {
-        var run = NewRun();
+        var run = RunBuilder.Build();
         await _store.AddAsync(run, Token);
         await ProposeAsync(run.Id, 1);
         await ProposeAsync(run.Id, 2);
@@ -65,12 +65,6 @@ public sealed class InMemoryRunStoreTests
     [Fact]
     public async Task AnUnknownRunHasNothingToFollow() =>
         Assert.Null(await _store.FollowAsync(new RunId(Guid.NewGuid()), after: 0, Token));
-
-    private static Run NewRun() => new(
-        new RunId(Guid.NewGuid()),
-        HumanText.From("Objective")!,
-        new StageDetails(new StageRunId(Guid.NewGuid()), StageName.Planning),
-        new OperationId(Guid.NewGuid()));
 
     private Task<Run?> ProposeAsync(RunId id, int revision) => _store.UseAsync(
         id,

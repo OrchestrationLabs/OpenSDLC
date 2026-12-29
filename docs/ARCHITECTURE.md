@@ -69,7 +69,7 @@ Modules/<Module>/
 | Place | Holds | Never holds |
 |---|---|---|
 | Module root | Only `<Module>Module.cs` | Anything another module needs |
-| `Contracts` | The entry point `I<Module>Api`, later commands, queries and events. Ids, plain data and result types. | A rule or its value. EF Core or DI types. A reference to another layer. |
+| `Contracts` | The entry point `I<Module>Api`, later commands, queries and events. Ids, plain data and the refusals of each action. | A rule or its value. EF Core or DI types. A reference to another layer. |
 | `Domain` | Entities, value objects, rules and every value a rule uses, such as a limit | Framework types or storage |
 | `Application` | Use cases and the ports they need | A reference to `Infrastructure` |
 | `Infrastructure` | Implementations of the ports, EF Core mappings and migrations | Business rules |
@@ -88,7 +88,7 @@ Code that several modules share has four homes. Create none of them before its t
 
 | Shared code | Home |
 |---|---|
-| Small framework-free types that the `Domain` or `Contracts` of several modules need | `SharedKernel/`. It references no module and no framework. |
+| Small framework-free types that the `Domain` or `Contracts` of several modules need | `SharedKernel/`, such as `Result`. It references no module and no framework. |
 | Telemetry and health for every service | `OpenSDLC.ServiceDefaults/` |
 | HTTP behaviour for every endpoint, such as the error format, sign-in and request filters | `OpenSDLC.Api/` |
 | Test fakes, builders and fixtures | `Support/` in each test project |

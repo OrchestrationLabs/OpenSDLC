@@ -35,7 +35,7 @@ public static class RunEndpoints
 
         return result.Refusal switch
         {
-            null => TypedResults.Ok(result.Run!.ToResponse()),
+            null => TypedResults.Ok(result.Value!.ToResponse()),
             StartRunRefusal.ObjectiveNotAllowed => TextProblem(ObjectiveField, execution.MaxTextLength),
             StartRunRefusal.IdAlreadyUsed => Conflict("Another run has this id. Start again with a new one."),
             StartRunRefusal.TooManyRuns => TypedResults.Problem(
@@ -63,7 +63,7 @@ public static class RunEndpoints
 
         return result.Refusal switch
         {
-            null => TypedResults.Ok(result.Entry!.ToResponse()),
+            null => TypedResults.Ok(result.Value!.ToResponse()),
             SendMessageRefusal.TextNotAllowed => TextProblem(TextField, execution.MaxTextLength),
             SendMessageRefusal.UnknownStage => TypedResults.NotFound(),
             SendMessageRefusal.QuestionNotOpen => Conflict("This question no longer waits for an answer."),

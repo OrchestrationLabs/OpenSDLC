@@ -18,6 +18,7 @@
     <ProjectReference Include="../../src/backend/Integrations/OfflineAgent/OpenSDLC.Integrations.OfflineAgent.csproj" />
     <ProjectReference Include="../../src/backend/Modules/Execution/OpenSDLC.Modules.Execution.csproj" />
     <ProjectReference Include="../../src/backend/Modules/Projects/OpenSDLC.Modules.Projects.csproj" />
+    <ProjectReference Include="../../src/backend/SharedKernel/OpenSDLC.SharedKernel.csproj" />
   </ItemGroup>
 
 </Project>

@@ -5,6 +5,10 @@
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../SharedKernel/OpenSDLC.SharedKernel.csproj" />
+  </ItemGroup>
+
   <!-- The unit tests and each integration that implements a port reach the module's internal types. No other project may. -->
   <ItemGroup>
     <InternalsVisibleTo Include="OpenSDLC.Integrations.OfflineAgent" />

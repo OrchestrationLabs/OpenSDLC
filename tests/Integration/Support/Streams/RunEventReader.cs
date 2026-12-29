@@ -1,7 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.ServerSentEvents;
 using System.Text.Json;
-using OpenSDLC.Api.Runs;
 using OpenSDLC.Api.Runs.Responses;
 
 namespace OpenSDLC.IntegrationTests.Support.Streams;

@@ -36,13 +36,13 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Follow SOLID, YAGNI and DRY. Build only what the current task needs. Extract shared code on its third use. Prefer duplication to coupling two modules.
 - Use a pattern such as builder, strategy or adapter only when it removes a real problem. Every port implementation is already an adapter.
 - In C#, put one type in a file named after it. Never nest types, in tests too. A command may share a file with its handler.
-- Keep business rules in `Domain`. Handlers only coordinate. Return expected failures as results. Throw only for programming errors.
+- Keep business rules in `Domain`. Handlers only coordinate. Return an expected failure as a `Result<TValue, TRefusal>` with an enum of refusals for that action. Throw only for programming errors.
 - Put each type where the [module layout](docs/ARCHITECTURE.md#module-layout) says it belongs. A small change is no reason to skip a layer or a result type.
 - Name a type for its role. A module's entry point is `I<Module>Api`. A storage port ends in `Store`. Avoid vague names such as `Catalog`, `Manager` and `Helper`.
 - In production code, take time from an injected `TimeProvider`, and pass it to every delay, timer and timeout. Only `Program.cs` of the API host may name `TimeProvider.System`.
 - Add no mediator library. Wolverine dispatches to plain handler classes. Keep Wolverine and Marten types out of `Domain`.
 - Keep XML and JSDoc comments to one or two lines that say what the member does or guarantees. Never justify the design, tell its history or address a reviewer there. Put reasons in the ADR or the PR. Delete a comment that only repeats the name.
-- Log through source-generated messages with one class per area. Never log a secret, token or foreign response body.
+- Log through source-generated messages with one class per area. Never log a secret, token, foreign response body or text a person wrote. Log an agent's or provider's failure by its type, not its message.
 - Name anything the outside world fixes, such as URLs, paths, ports and vendor codes, as a constant or an option. Tests reference the constant.
 - Put a constant with the code that owns the fact. A rule's value belongs in `Domain`. A connection name or an HTTP path belongs in the host.
 - Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.

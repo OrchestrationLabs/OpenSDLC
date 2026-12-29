@@ -13,6 +13,23 @@ import { stubClients } from '../../../support/stubClients';
 
 const RUN_ID = 'run-1';
 
+const ANSWER = 'Use PostgreSQL';
+
+/** Closes the open question the way another browser tab would. */
+async function answerElsewhere(runs: RunClient) {
+  const run = await runs.start({ id: RUN_ID, objective: '' });
+  const asked: (string | null)[] = [];
+  const stop = runs.follow(RUN_ID, {
+    onEntry: (entry) => asked.push(entry.questionId),
+    onConnection: () => undefined,
+  });
+  stop();
+  if (run.kind === 'ok') {
+    const questionId = asked.find((id) => id !== null) ?? null;
+    await act(() => runs.send(run.value, { id: 'elsewhere', questionId, text: 'Use Redis' }));
+  }
+}
+
 async function openRun(runs: RunClient = createStubRunClient()) {
   await runs.start({ id: RUN_ID, objective: 'Send one notification' });
   renderApp(runPath(RUN_ID), stubClients({ runs }));
@@ -69,6 +86,67 @@ test('keeps the answer and says why when the API refuses it', async () => {
 
   expect(await screen.findByRole('alert')).toHaveTextContent('No longer waits.');
   expect(screen.getByLabelText('Your answer to Planning')).toHaveValue('Use PostgreSQL');
+});
+
+test('an answer stays an answer when its question closes, until the operator chooses a note', async () => {
+  const user = userEvent.setup();
+  const runs = await openRun();
+  await user.type(screen.getByLabelText('Your answer to Planning'), ANSWER);
+
+  await answerElsewhere(runs);
+
+  expect(screen.getByLabelText('Your answer to Planning')).toHaveValue(ANSWER);
+  expect(screen.getByRole('alert')).toHaveTextContent('question closed');
+  expect(entries()).not.toContain('Note');
+
+  await user.click(screen.getByRole('radio', { name: 'Note' }));
+  await user.click(screen.getByRole('button', { name: 'Add note' }));
+
+  expect(entries()).toContain('Note');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('a retry after a lost reply repeats the answer with the same id', async () => {
+  const user = userEvent.setup();
+  const runs = await openRun();
+  const send = vi.spyOn(runs, 'send').mockResolvedValue(failed('timed-out'));
+  await user.type(screen.getByLabelText('Your answer to Planning'), ANSWER);
+  await user.click(screen.getByRole('button', { name: 'Send answer' }));
+  const first = send.mock.calls[0]?.[1];
+  send.mockRestore();
+  await answerElsewhere(runs);
+  const retry = vi.spyOn(runs, 'send');
+
+  await user.click(screen.getByRole('button', { name: 'Send answer' }));
+
+  expect(retry.mock.calls[0]?.[1]).toEqual(first);
+  expect(first?.questionId).not.toBeNull();
+});
+
+test('another run starts without the conversation and the draft of the first', async () => {
+  const user = userEvent.setup();
+  const runs = createStubRunClient();
+  await runs.start({ id: RUN_ID, objective: 'First objective' });
+  await runs.start({ id: 'run-2', objective: 'Second objective' });
+  const router = renderApp(runPath(RUN_ID), stubClients({ runs }));
+  await user.type(await screen.findByLabelText('Your answer to Planning'), ANSWER);
+  let load: () => void = () => undefined;
+  const found = await runs.find('run-2');
+  vi.spyOn(runs, 'find').mockReturnValueOnce(
+    new Promise((resolve) => {
+      load = () => {
+        resolve(found);
+      };
+    }),
+  );
+
+  await act(() => router.navigate(runPath('run-2')));
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the run');
+  expect(screen.queryByText('First objective')).not.toBeInTheDocument();
+  act(load);
+
+  expect(await screen.findByText('Second objective')).toBeVisible();
+  expect(screen.getByLabelText('Your answer to Planning')).toHaveValue('');
 });
 
 test.each([

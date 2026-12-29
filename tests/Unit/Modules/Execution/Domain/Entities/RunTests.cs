@@ -3,17 +3,15 @@ using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
+using OpenSDLC.UnitTests.Support.Builders;
 
 namespace OpenSDLC.UnitTests.Modules.Execution.Domain.Entities;
 
 public sealed class RunTests
 {
-    private static readonly StageDetails Planning = new(new StageRunId(Guid.NewGuid()), StageName.Planning);
-
     private static readonly QuestionId Question = new(Guid.NewGuid());
 
-    private readonly Run _run = new(
-        new RunId(Guid.NewGuid()), Text("Send one notification"), Planning, new OperationId(Guid.NewGuid()));
+    private readonly Run _run = RunBuilder.Build();
 
     [Fact]
     public void EntriesAreNumberedInOrder()
@@ -45,7 +43,7 @@ public sealed class RunTests
         var first = _run.Send(answer, DateTimeOffset.UnixEpoch);
         var repeated = _run.Send(answer, DateTimeOffset.UnixEpoch.AddDays(1));
 
-        Assert.Same(first.Entry, repeated.Entry);
+        Assert.Same(first.Value, repeated.Value);
         Assert.Equal(2, _run.Thread.Count);
     }
 
@@ -102,9 +100,9 @@ public sealed class RunTests
 
     private static HumanText Text(string text) => HumanText.From(text)!;
 
-    private static HumanMessage Answer() => Note("Use PostgreSQL") with { Question = Question };
+    private HumanMessage Answer() => Note("Use PostgreSQL") with { Question = Question };
 
-    private static HumanMessage Note(string text) => new(new MessageId(Guid.NewGuid()), Planning.Id, null, Text(text));
+    private HumanMessage Note(string text) => new(new MessageId(Guid.NewGuid()), _run.Stage.Id, null, Text(text));
 
     private void Ask() => _run.Ask(Question, "May I add Redis?", DateTimeOffset.UnixEpoch, isSimulated: true);
 

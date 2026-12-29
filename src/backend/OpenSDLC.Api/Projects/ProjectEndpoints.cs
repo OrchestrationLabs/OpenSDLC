@@ -22,7 +22,7 @@ public static class ProjectEndpoints
     {
         var result = await projects.AddAsync(request.Name, cancellation);
 
-        return result.Project is { } project
+        return result.Value is { } project
             ? TypedResults.Created(Location(http.Path, project.Id), Describe(project))
             : TypedResults.ValidationProblem(Problem(result.Refusal, projects.MaxNameLength));
     }

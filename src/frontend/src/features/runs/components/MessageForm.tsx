@@ -1,9 +1,6 @@
-import { useState } from 'react';
 import type { Run, RunClient } from '../api';
-import { useDraft } from '../hooks/useDraft';
+import { useMessageDraft } from '../hooks/useMessageDraft';
 import { DraftForm } from './DraftForm';
-
-const NOTE_TARGET = 'note';
 
 interface MessageFormProps {
   readonly client: RunClient;
@@ -14,32 +11,39 @@ interface MessageFormProps {
 
 /** Sends an answer or a note to the current stage. Neither approves a plan. */
 export function MessageForm({ client, run, openQuestionId }: MessageFormProps) {
-  const [prefersNote, setPrefersNote] = useState(false);
-  const questionId = prefersNote ? null : openQuestionId;
-  const draft = useDraft(questionId ?? NOTE_TARGET, (id, text) =>
-    client.send(run, { id, questionId, text }),
-  );
+  const { draft, questionId, isClosed, sendAs } = useMessageDraft(client, run, openQuestionId);
   const isAnswer = questionId !== null;
+  const targets = [
+    ...(isClosed ? [{ id: questionId, label: 'Answer to the closed question' }] : []),
+    ...(openQuestionId === null ? [] : [{ id: openQuestionId, label: 'Answer' }]),
+    { id: null, label: 'Note' },
+  ];
   return (
     <DraftForm
       draft={draft}
       label={`${isAnswer ? 'Your answer' : 'Your note'} to ${run.stage.name}`}
       action={isAnswer ? 'Send answer' : 'Add note'}
     >
-      {openQuestionId !== null && (
+      {isClosed && (
+        <p role="alert">
+          The question closed before this answer was confirmed. Choose Note to send the text as a
+          note.
+        </p>
+      )}
+      {targets.length > 1 && (
         <fieldset disabled={draft.isSending}>
           <legend>Send as</legend>
-          {[false, true].map((isNote) => (
-            <label key={String(isNote)}>
+          {targets.map(({ id, label }) => (
+            <label key={label}>
               <input
                 type="radio"
                 name="message-kind"
-                checked={prefersNote === isNote}
+                checked={questionId === id}
                 onChange={() => {
-                  setPrefersNote(isNote);
+                  sendAs(id);
                 }}
               />{' '}
-              {isNote ? 'Note' : 'Answer'}
+              {label}
             </label>
           ))}
         </fieldset>

@@ -65,6 +65,7 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
 - When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
+- A text stays an answer when its question closes meanwhile. The page says so, and the operator chooses whether it becomes a note.
 - The filters **All**, **Plan** and **Activity** only hide entries. No message approves a plan.
 
 ## Calling the API
