@@ -95,6 +95,26 @@ test('says why an approval was refused and lets the operator try again', async (
   expect(cardIn('Implementation')).toBeVisible();
 });
 
+test('an unsent note stays with Planning after the approval, until the operator sends it on', async () => {
+  const { user, runs } = await openFinishedPlan();
+  await user.type(screen.getByLabelText('Your note to Planning'), 'About the plan');
+  await user.click(screen.getByRole('button', APPROVE));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('The card left Planning');
+  expect(screen.getByLabelText('Your note to Planning')).toHaveValue('About the plan');
+  await user.click(screen.getByRole('button', { name: 'Add note' }));
+  expect(await screen.findByText('The card has left this stage.')).toBeVisible();
+  expect(entries()).not.toContain('Note');
+
+  const send = vi.spyOn(runs, 'send');
+  await user.click(screen.getByRole('radio', { name: 'Note' }));
+  await user.click(screen.getByRole('button', { name: 'Add note' }));
+
+  expect(send.mock.calls[0]?.[0].stage.name).toBe('Implementation');
+  expect(entries()).toContain('Note');
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
 test('reading Planning again keeps the card in Implementation and the draft in its form', async () => {
   const { user } = await openFinishedPlan();
   await user.click(screen.getByRole('button', APPROVE));
@@ -143,6 +163,17 @@ test('an agent that stops with an error is shown', async () => {
   expect(screen.getByRole('status')).toHaveTextContent('stopped with an error');
   expect(cardIn('Planning')).toHaveTextContent('Failed');
   expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
+});
+
+test('an approval that the conversation has not confirmed yet says so and cannot be sent again', async () => {
+  const drive = await openDrivenRun();
+  drive('reconnecting');
+
+  await userEvent.click(screen.getByRole('button', APPROVE));
+
+  expect(await screen.findByText(/Revision 2 is approved/)).toHaveRole('status');
+  expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
+  expect(cardIn('Planning')).toBeVisible();
 });
 
 test('a run that is gone cannot be approved', async () => {

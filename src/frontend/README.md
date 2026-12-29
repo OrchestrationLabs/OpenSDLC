@@ -65,9 +65,9 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
 - When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
-- A text stays an answer when its question closes meanwhile. The page says so, and the operator chooses whether it becomes a note.
+- A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
 - The card stands in the current stage and shows one status. **Read Planning** opens an earlier conversation and does not move the card.
-- **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays.
+- **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays. If the connection is down, the page says that the plan is approved and that the card will follow.
 - The filters **All**, **Plan**, **Changes** and **Activity** only hide entries. No message approves a plan.
 
 ## Calling the API

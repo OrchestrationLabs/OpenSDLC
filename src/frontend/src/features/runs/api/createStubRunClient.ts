@@ -18,7 +18,14 @@ export function createStubRunClient(): RunClient {
     },
     send: (run, message) => {
       const found = runs.get(run.id);
-      return Promise.resolve(found ? ok(found.receive(message)) : failed('not-found'));
+      if (!found) {
+        return Promise.resolve(failed('not-found'));
+      }
+      return Promise.resolve(
+        found.run.stage.id === run.stage.id
+          ? ok(found.receive(message))
+          : failed('refused', 'The card has left this stage.'),
+      );
     },
     approve: (run, revision) => {
       const found = runs.get(run.id);

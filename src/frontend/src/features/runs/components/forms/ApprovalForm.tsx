@@ -16,7 +16,7 @@ interface ApprovalFormProps {
 
 /** The only control that approves a plan. It shows the exact revision it approves. */
 export function ApprovalForm({ client, run, plan, onApproved }: ApprovalFormProps) {
-  const { approve, isSending, failure } = useApproval(client, run, onApproved);
+  const { approve, isSending, isApproved, failure } = useApproval(client, run, onApproved);
   return (
     <section id={APPROVAL_SECTION_ID} className="approval-form" aria-labelledby={TITLE_ID}>
       <h2 id={TITLE_ID}>
@@ -26,19 +26,28 @@ export function ApprovalForm({ client, run, plan, onApproved }: ApprovalFormProp
         {plan.text}
       </p>
       {failure && <p role="alert">{describeFailure(failure)}</p>}
-      <div className="approval-form__decision">
-        <p>The coding agent waits for your decision. It will propose a patch and change no file.</p>
-        <button
-          type="button"
-          data-primary="true"
-          aria-disabled={isSending}
-          onClick={() => {
-            approve(plan.revision);
-          }}
-        >
-          Approve revision {plan.revision}
-        </button>
-      </div>
+      {isApproved ? (
+        <p role="status">
+          Revision {plan.revision} is approved. The card moves as soon as the conversation is up to
+          date.
+        </p>
+      ) : (
+        <div className="approval-form__decision">
+          <p>
+            The coding agent waits for your decision. It will propose a patch and change no file.
+          </p>
+          <button
+            type="button"
+            data-primary="true"
+            aria-disabled={isSending}
+            onClick={() => {
+              approve(plan.revision);
+            }}
+          >
+            Approve revision {plan.revision}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

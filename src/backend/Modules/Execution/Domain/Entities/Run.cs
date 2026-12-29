@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using OpenSDLC.Modules.Execution.Contracts.Approvals;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
@@ -33,11 +34,13 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
 
     private IEnumerable<ThreadEntry> StageThread => _thread.Where(entry => entry.Header.Stage.Id == Stage.Id);
 
+    private bool HasEnded => StageThread.Any(entry => entry is StageFinishedEntry or AgentStoppedEntry);
+
     public RunDetails Describe() => new(Id, Objective.Value, Stage);
 
     /// <summary>
     /// Accepts the next event the agent reports. Returns false for one that was accepted before.
-    /// Throws for an event of other work or after a gap.
+    /// Throws for an event of other work, after a gap or after the work ended.
     /// </summary>
     public bool TryAcceptEvent(OperationId operation, int sequence)
     {
@@ -50,6 +53,11 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         if (sequence <= _acceptedEvents)
         {
             return false;
+        }
+
+        if (HasEnded)
+        {
+            throw new InvalidOperationException($"{Operation} has ended, but reports event {sequence}.");
         }
 
         _acceptedEvents = sequence;
@@ -65,8 +73,14 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         _thread.Add(new QuestionEntry(Next(time, isSimulated), question, prompt));
     }
 
+    /// <summary>Ends the stage. Throws when the agent left out the plan or patch that the stage must produce.</summary>
     public void FinishStage(DateTimeOffset time, bool isSimulated)
     {
+        if (!StageThread.Any(IsRequiredOutput))
+        {
+            throw new InvalidOperationException($"{Operation} completed {Stage.Name} without its result.");
+        }
+
         _openQuestion = null;
         _thread.Add(new StageFinishedEntry(Next(time, isSimulated)));
     }
@@ -77,7 +91,7 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
     /// <summary>Closes the stage after an error of its agent. Work that already ended changes nothing.</summary>
     public void StopAgent(OperationId operation, DateTimeOffset time)
     {
-        if (operation != Operation || StageThread.Any(entry => entry is StageFinishedEntry or AgentStoppedEntry))
+        if (operation != Operation || HasEnded)
         {
             return;
         }
@@ -140,6 +154,13 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
     public bool AwaitsDelivery(QuestionId question) => _undelivered.Contains(question);
 
     public void MarkDelivered(QuestionId question) => _undelivered.Remove(question);
+
+    private bool IsRequiredOutput(ThreadEntry entry) => Stage.Name switch
+    {
+        StageName.Planning => entry is PlanEntry,
+        StageName.Implementation => entry is PatchEntry,
+        _ => throw new UnreachableException($"No result is known for {Stage.Name}."),
+    };
 
     private PlanEntry? WaitingPlan() => StageThread.Any(entry => entry is StageFinishedEntry)
         ? StageThread.OfType<PlanEntry>().LastOrDefault()

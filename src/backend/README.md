@@ -112,7 +112,7 @@ A run is one conversation with the [offline agent](#offline-agent). It lives in 
 - No message approves anything. Only the approval request does. It names the revision the person read, and the agent gets that plan as it is stored.
 - Approving the same revision again returns the run and starts nothing new. Another revision, an unfinished plan or a stage without one is refused with 409.
 - A stage takes no new message after its plan is approved. Its conversation stays readable.
-- When the agent stops with an error, or its events end before the work is complete, the conversation says so. That run cannot continue.
+- When the agent stops with an error, or ends without the plan or patch of its stage, the conversation says so. An event that arrives after the end is refused. That run cannot continue.
 - The log says when the agent of a run starts, finishes or fails. A failure names only the type of the error, because its text can hold what a provider sent.
 - An objective or a message holds at most 4,000 characters, a stage takes 200 messages and the API keeps 100 runs. At a limit it refuses new work and drops nothing. An open question can always be answered.
 

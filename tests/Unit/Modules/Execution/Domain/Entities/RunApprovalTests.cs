@@ -74,12 +74,15 @@ public sealed class RunApprovalTests
     [Fact]
     public void TheNextStageCountsItsOwnEvents()
     {
-        _run.TryAcceptEvent(_run.Operation, 1);
-        var planning = _run.Operation;
-        Approve(_run);
+        var run = RunBuilder.Build();
+        var planning = run.Operation;
+        run.TryAcceptEvent(planning, 1);
+        run.ProposePlan(revision: 2, "plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+        run.FinishStage(DateTimeOffset.UnixEpoch, isSimulated: true);
+        Approve(run, operation: new OperationId(Guid.NewGuid()));
 
-        Assert.True(_run.TryAcceptEvent(_run.Operation, 1));
-        Assert.Throws<InvalidOperationException>(() => _run.TryAcceptEvent(planning, 2));
+        Assert.True(run.TryAcceptEvent(run.Operation, 1));
+        Assert.Throws<InvalidOperationException>(() => run.TryAcceptEvent(planning, 2));
     }
 
     [Fact]

@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
+using OpenSDLC.Modules.Execution.Contracts.Approvals;
+using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
@@ -54,6 +56,57 @@ public sealed class AgentEventRecorderTests
         Assert.Equal(expected, _run.Thread.OfType<AgentStoppedEntry>().Count());
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnEventAfterTheWorkEndedIsRefused(bool completes)
+    {
+        await RecordAsync(Plan(Current, 1));
+        if (completes)
+        {
+            await RecordAsync(Completed(sequence: 2));
+        }
+        else
+        {
+            await Recorder().RecordFailureAsync(_run.Id, Current, Token);
+        }
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RecordAsync(Plan(Current, completes ? 3 : 2)));
+
+        Assert.Single(_run.Thread.OfType<PlanEntry>());
+    }
+
+    [Fact]
+    public async Task ARepeatedCompletionChangesNothing()
+    {
+        await RecordAsync(Plan(Current, 1), Completed(sequence: 2), Completed(sequence: 2));
+
+        Assert.Single(_run.Thread.OfType<StageFinishedEntry>());
+    }
+
+    [Fact]
+    public async Task APlanningStageCannotCompleteWithoutAPlan()
+    {
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RecordAsync(Completed(sequence: 1)));
+
+        Assert.Empty(_run.Thread);
+    }
+
+    [Fact]
+    public async Task AnImplementationStageCannotCompleteWithoutAPatch()
+    {
+        await RecordAsync(Plan(Current, 1), Completed(sequence: 2));
+        _run.Approve(
+            new PlanApproval(_run.Id, _run.Stage.Id, Revision: 1),
+            new StageRunId(Guid.NewGuid()),
+            new OperationId(Guid.NewGuid()),
+            DateTimeOffset.UnixEpoch);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => RecordAsync(Completed(sequence: 1)));
+
+        Assert.Single(_run.Thread.OfType<StageFinishedEntry>());
+    }
+
     [Fact]
     public async Task APatchDuringPlanningIsRefused()
     {
@@ -66,6 +119,8 @@ public sealed class AgentEventRecorderTests
 
     private static PlanProposed Plan(OperationId operation, int sequence) =>
         new(operation, sequence, IsSimulated: true, Revision: sequence, "plan");
+
+    private WorkCompleted Completed(int sequence) => new(Current, sequence, IsSimulated: true);
 
     private AgentEventRecorder Recorder() => new(_runs, TimeProvider.System);
 
