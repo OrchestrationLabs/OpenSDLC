@@ -1,31 +1,14 @@
 .connectivity {
-  --accent: #57606a;
-  border: 1px solid var(--accent);
-  border-left-width: 0.5rem;
-  border-radius: 0.25rem;
-  padding: 0.5rem 1.25rem 1.25rem;
+  --accent: var(--muted);
+  border-left: 0.375rem solid var(--accent);
 }
 
 .connectivity[data-state='connected'] {
-  --accent: #1a7f37;
+  --accent: var(--teal);
 }
 
 .connectivity[data-state='unavailable'] {
-  --accent: #cf222e;
-}
-
-@media (prefers-color-scheme: dark) {
-  .connectivity {
-    --accent: #8b949e;
-  }
-
-  .connectivity[data-state='connected'] {
-    --accent: #3fb950;
-  }
-
-  .connectivity[data-state='unavailable'] {
-    --accent: #f85149;
-  }
+  --accent: var(--red);
 }
 
 .connectivity p {
@@ -36,20 +19,4 @@
   color: var(--accent);
   font-size: 1.5rem;
   font-weight: 700;
-}
-
-.connectivity button {
-  font: inherit;
-  margin-top: 0.5rem;
-  padding: 0.4rem 1rem;
-}
-
-.connectivity button:focus-visible {
-  outline: 3px solid;
-  outline-offset: 2px;
-}
-
-.connectivity button[aria-disabled='true'] {
-  cursor: not-allowed;
-  opacity: 0.6;
 }

@@ -3,17 +3,14 @@ import { START_PATH } from '../../../shared/routes';
 import type { RunClient } from '../api';
 import { useRunThread } from '../hooks/useRunThread';
 import { describeFailure } from './describeFailure';
-import { describeProgress } from './describeProgress';
-import { findOpenQuestion } from './findOpenQuestion';
-import { MessageForm } from './MessageForm';
-import { Thread } from './Thread';
+import { LoadedRun } from './LoadedRun';
 
 interface RunViewProps {
   readonly client: RunClient;
   readonly runId: string;
 }
 
-/** One run: its objective, its conversation and the form for the current stage. */
+/** Loads one run and shows it, or says why it could not be opened. */
 export function RunView({ client, runId }: RunViewProps) {
   const { thread, retry } = useRunThread(client, runId);
 
@@ -22,7 +19,7 @@ export function RunView({ client, runId }: RunViewProps) {
   }
   if (thread.kind === 'failed') {
     return (
-      <section role="alert">
+      <section className="panel" role="alert">
         <h2>The run could not be opened</h2>
         <p>{describeFailure(thread.failure)}</p>
         <button type="button" onClick={retry}>
@@ -32,24 +29,5 @@ export function RunView({ client, runId }: RunViewProps) {
       </section>
     );
   }
-
-  const { run, entries, connection } = thread;
-  const isGone = connection === 'gone';
-  return (
-    <section>
-      <h2>{run.stage.name}</h2>
-      <p>{run.objective}</p>
-      <p role="status">{describeProgress(entries, connection)}</p>
-      <Thread entries={entries} />
-      {isGone ? (
-        <Link to={START_PATH}>Start a run</Link>
-      ) : (
-        <MessageForm
-          client={client}
-          run={run}
-          openQuestionId={findOpenQuestion(entries)?.questionId ?? null}
-        />
-      )}
-    </section>
-  );
+  return <LoadedRun client={client} thread={thread} />;
 }

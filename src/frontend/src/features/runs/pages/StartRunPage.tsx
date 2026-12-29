@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router';
 import { runPath } from '../../../shared/routes';
 import type { RunClient } from '../api';
-import { DraftForm } from '../components/DraftForm';
+import { DraftForm } from '../components/forms/DraftForm';
 import { useDraft } from '../hooks/useDraft';
 
 const START_TARGET = 'start';
@@ -16,9 +16,18 @@ export function StartRunPage({ client }: { readonly client: RunClient }) {
     return result;
   });
   return (
-    <section>
+    <section className="panel start-run">
       <h2>Start a run</h2>
-      <DraftForm draft={draft} label="What should the agent plan?" action="Start planning">
+      <DraftForm
+        draft={draft}
+        label="What should the agent plan?"
+        action="Start planning"
+        isPrimary
+      >
+        <p>
+          The agent plans, asks you a question and waits for your approval. For example: stop
+          duplicate payment notifications.
+        </p>
         <p>A simulated agent answers. It calls no model and changes no files.</p>
       </DraftForm>
     </section>

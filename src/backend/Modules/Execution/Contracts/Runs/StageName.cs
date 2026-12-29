@@ -4,4 +4,5 @@ namespace OpenSDLC.Modules.Execution.Contracts.Runs;
 public enum StageName
 {
     Planning,
+    Implementation,
 }

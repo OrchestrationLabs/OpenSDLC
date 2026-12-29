@@ -1,3 +1,4 @@
+using OpenSDLC.Modules.Execution.Contracts.Approvals;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
@@ -9,11 +10,13 @@ namespace OpenSDLC.Modules.Execution.Domain.Entities;
 /// <summary>One card's work and its conversation. Only one caller at a time may use it.</summary>
 internal sealed class Run(RunId id, HumanText objective, StageDetails stage, OperationId operation)
 {
+    /// <summary>The most messages one stage holds.</summary>
     public const int MaxMessages = 200;
 
     private readonly List<ThreadEntry> _thread = [];
     private readonly Dictionary<MessageId, (HumanMessage Message, ThreadEntry Entry)> _messages = [];
     private readonly HashSet<QuestionId> _undelivered = [];
+    private readonly HashSet<StageRunId> _leftStages = [];
     private QuestionId? _openQuestion;
     private int _acceptedEvents;
 
@@ -21,12 +24,16 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
 
     public HumanText Objective { get; } = objective;
 
-    public StageDetails Stage { get; } = stage;
+    public StageDetails Stage { get; private set; } = stage;
 
     /// <summary>The agent's attempt at the current stage.</summary>
-    public OperationId Operation { get; } = operation;
+    public OperationId Operation { get; private set; } = operation;
 
     public IReadOnlyList<ThreadEntry> Thread => _thread;
+
+    private IEnumerable<ThreadEntry> StageThread => _thread.Where(entry => entry.Header.Stage.Id == Stage.Id);
+
+    public RunDetails Describe() => new(Id, Objective.Value, Stage);
 
     /// <summary>
     /// Accepts the next event the agent reports. Returns false for one that was accepted before.
@@ -64,6 +71,49 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         _thread.Add(new StageFinishedEntry(Next(time, isSimulated)));
     }
 
+    public void ProposePatch(string patch, DateTimeOffset time, bool isSimulated) =>
+        _thread.Add(new PatchEntry(Next(time, isSimulated), patch));
+
+    /// <summary>Closes the stage after an error of its agent. Work that already ended changes nothing.</summary>
+    public void StopAgent(OperationId operation, DateTimeOffset time)
+    {
+        if (operation != Operation || StageThread.Any(entry => entry is StageFinishedEntry or AgentStoppedEntry))
+        {
+            return;
+        }
+
+        _openQuestion = null;
+        _thread.Add(new AgentStoppedEntry(Next(time, isSimulated: false)));
+    }
+
+    public bool HasApproved(PlanApproval approval) => _thread
+        .OfType<PlanApprovedEntry>()
+        .Any(entry => entry.Header.Stage.Id == approval.Stage && entry.Revision == approval.Revision);
+
+    /// <summary>Approves the finished plan, enters Implementation with the given ids and returns the stored plan.</summary>
+    public Result<PlanEntry, ApprovePlanRefusal> Approve(
+        PlanApproval approval, StageRunId nextStage, OperationId nextOperation, DateTimeOffset time)
+    {
+        if (approval.Stage != Stage.Id)
+        {
+            return _leftStages.Contains(approval.Stage) ? ApprovePlanRefusal.NoPlanWaiting : ApprovePlanRefusal.UnknownStage;
+        }
+
+        if (WaitingPlan() is not { } plan)
+        {
+            return ApprovePlanRefusal.NoPlanWaiting;
+        }
+
+        if (plan.Revision != approval.Revision)
+        {
+            return ApprovePlanRefusal.OtherRevision;
+        }
+
+        _thread.Add(new PlanApprovedEntry(Next(time, isSimulated: false), plan.Revision));
+        Enter(new StageDetails(nextStage, StageName.Implementation), nextOperation, time);
+        return plan;
+    }
+
     /// <summary>Stores an answer to the open question, or a note. A repeated message returns its first entry.</summary>
     public Result<ThreadEntry, SendMessageRefusal> Send(HumanMessage message, DateTimeOffset time)
     {
@@ -91,11 +141,24 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
 
     public void MarkDelivered(QuestionId question) => _undelivered.Remove(question);
 
+    private PlanEntry? WaitingPlan() => StageThread.Any(entry => entry is StageFinishedEntry)
+        ? StageThread.OfType<PlanEntry>().LastOrDefault()
+        : null;
+
+    private void Enter(StageDetails next, OperationId operation, DateTimeOffset time)
+    {
+        _leftStages.Add(Stage.Id);
+        Stage = next;
+        Operation = operation;
+        _acceptedEvents = 0;
+        _thread.Add(new StageEnteredEntry(Next(time, isSimulated: false)));
+    }
+
     private SendMessageRefusal? Refusal(HumanMessage message)
     {
         if (message.Stage != Stage.Id)
         {
-            return SendMessageRefusal.UnknownStage;
+            return _leftStages.Contains(message.Stage) ? SendMessageRefusal.StageLeft : SendMessageRefusal.UnknownStage;
         }
 
         if (message.Question is { } question)
@@ -103,7 +166,7 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
             return question == _openQuestion ? null : SendMessageRefusal.QuestionNotOpen;
         }
 
-        return _messages.Count < MaxMessages ? null : SendMessageRefusal.TooManyMessages;
+        return StageThread.Count(entry => entry is NoteEntry or AnswerEntry) < MaxMessages ? null : SendMessageRefusal.TooManyMessages;
     }
 
     private ThreadEntry Entry(HumanMessage message, DateTimeOffset time)

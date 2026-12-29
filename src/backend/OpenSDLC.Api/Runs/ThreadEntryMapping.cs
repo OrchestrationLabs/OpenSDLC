@@ -20,6 +20,13 @@ internal static class ThreadEntryMapping
         },
         NoteEntry note => Create(ThreadEntryKind.Note, note.Text, note),
         StageFinishedEntry finished => Create(ThreadEntryKind.StageFinished, null, finished),
+        PlanApprovedEntry approved => Create(ThreadEntryKind.PlanApproved, null, approved) with
+        {
+            Revision = approved.Revision,
+        },
+        StageEnteredEntry entered => Create(ThreadEntryKind.StageEntered, null, entered),
+        PatchEntry proposed => Create(ThreadEntryKind.Patch, proposed.Patch, proposed),
+        AgentStoppedEntry stopped => Create(ThreadEntryKind.AgentStopped, null, stopped),
         _ => throw new UnreachableException($"No response for {entry.GetType().Name}."),
     };
 

@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
+using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 using OpenSDLC.Modules.Execution.Infrastructure.Memory;
@@ -38,17 +40,42 @@ public sealed class AgentEventRecorderTests
         Assert.Single(_run.Thread);
     }
 
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public async Task AFailureOfTheCurrentWorkIsShownOnce(bool isCurrent, int expected)
+    {
+        await _runs.AddAsync(_run, Token);
+        var operation = isCurrent ? Current : new OperationId(Guid.NewGuid());
+
+        await Recorder().RecordFailureAsync(_run.Id, operation, Token);
+        await Recorder().RecordFailureAsync(_run.Id, operation, Token);
+
+        Assert.Equal(expected, _run.Thread.OfType<AgentStoppedEntry>().Count());
+    }
+
+    [Fact]
+    public async Task APatchDuringPlanningIsRefused()
+    {
+        var patch = new PatchProposed(Current, Sequence: 1, IsSimulated: true, "diff");
+
+        await Assert.ThrowsAsync<UnreachableException>(() => RecordAsync(patch));
+
+        Assert.Empty(_run.Thread);
+    }
+
     private static PlanProposed Plan(OperationId operation, int sequence) =>
         new(operation, sequence, IsSimulated: true, Revision: sequence, "plan");
+
+    private AgentEventRecorder Recorder() => new(_runs, TimeProvider.System);
 
     private async Task RecordAsync(params AgentEvent[] reports)
     {
         await _runs.AddAsync(_run, Token);
-        var recorder = new AgentEventRecorder(_runs, TimeProvider.System);
 
         foreach (var reported in reports)
         {
-            await recorder.RecordAsync(_run.Id, reported, Token);
+            await Recorder().RecordAsync(_run.Id, reported, Token);
         }
     }
 }

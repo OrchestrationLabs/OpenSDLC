@@ -1,6 +1,6 @@
 # Contributing to OpenSDLC
 
-Start with [Phase 0](docs/ROADMAP.md#phase-0). The API, the UI and a conversation with an offline agent exist. The [two-column demo](openspec/changes/review-local-change/tasks.md) is next. Build and test with the [verification commands](AGENTS.md#verification).
+Start with the [roadmap](docs/ROADMAP.md). The [Phase 0](docs/ROADMAP.md#phase-0) demo with an offline agent works. The [v0.1 experiments](docs/ROADMAP.md#v01) are next. Build and test with the [verification commands](AGENTS.md#verification).
 
 ## Track work
 

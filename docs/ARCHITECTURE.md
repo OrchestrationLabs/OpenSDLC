@@ -82,7 +82,7 @@ Modules/<Module>/
 - The host has one folder per subject, such as `Runs`. Past about ten files, group its types in `Requests` and `Responses`. They are the HTTP contract, so keep them out of a module's `Contracts`.
 - Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. Then group it by subject and leave the entry point at its root. A namespace follows its folder.
 - A use case commits once, inside one module. Never span modules with a transaction. Send a message instead. Add no unit-of-work type: the EF Core context is one. A store saves its own change until Wolverine dispatches the handlers. Then its middleware commits each handler with its outgoing messages, and stores stop saving.
-- In the UI, use `features/<name>/{api,components,hooks,pages}` beside `shared/` and `app/`.
+- In the UI, use `features/<name>/{api,components,hooks,pages,rules}` beside `shared/` and `app/`.
 
 Code that several modules share has four homes. Create none of them before its third user.
 

@@ -9,6 +9,9 @@ public enum SendMessageRefusal
     /// <summary>The run or its stage is not known.</summary>
     UnknownStage,
 
+    /// <summary>The run has moved on from this stage.</summary>
+    StageLeft,
+
     /// <summary>The question is already answered, or the stage never asked it.</summary>
     QuestionNotOpen,
 

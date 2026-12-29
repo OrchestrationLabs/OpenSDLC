@@ -4,9 +4,8 @@
 
 - **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
 - **Status** — Early development. No release yet.
-- **Built** — [API, UI, database and CI](../src/backend/README.md#run-everything), and a [conversation](../src/backend/README.md#runs) with an [offline agent](../src/backend/README.md#offline-agent).
-- **Build next** — The [two-column demo](../openspec/changes/review-local-change/tasks.md) with plan approval and a simulated patch.
-- **Phase 0 exit** — Answer a question, approve a plan and see a fake patch.
+- **Built** — [API, UI, database and CI](../src/backend/README.md#run-everything), and the [two-column demo](../src/backend/README.md#runs) with an [offline agent](../src/backend/README.md#offline-agent).
+- **Build next** — The three [v0.1 experiments](ROADMAP.md#v01).
 - **v0.1 goal** — A tested local patch. No push, pull request, merge or production access in v0.1.
 
 **Proposed** means a design awaiting evidence. **Idea** means parked for later. None implies shipped code.

@@ -1,3 +1,4 @@
+using OpenSDLC.Modules.Execution.Contracts.Approvals;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
@@ -25,4 +26,7 @@ public interface IExecutionApi
 
     /// <summary>Stores a message and hands an answer to the agent. Repeating the same message stores it once.</summary>
     Task<Result<ThreadEntry, SendMessageRefusal>> SendAsync(SendMessage message, CancellationToken cancellation);
+
+    /// <summary>Approves the plan that waits and starts the next stage. Repeating the same approval starts nothing new.</summary>
+    Task<Result<RunDetails, ApprovePlanRefusal>> ApproveAsync(PlanApproval approval, CancellationToken cancellation);
 }

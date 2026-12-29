@@ -4,11 +4,11 @@
 
 ## Phase 0
 
-**Proposed · First demo.** Build the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/specs/offline-agent/spec.md). Show one card in two columns, Planning and Implementation.
+**Built · First demo.** It joins the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/specs/offline-agent/spec.md). One card moves through two columns, Planning and Implementation. The [walkthrough](../openspec/changes/review-local-change/tasks.md) is recorded. Two setup checks are open: a [second developer's start](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup) and a pull request that fails CI on purpose.
 
 **Order** — Build the [API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Add [local startup and CI](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup). Once the API exists, add the fake agent and the stage thread. Finish with the walkthrough.
 
-**Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. [Run this walkthrough first](../openspec/changes/review-local-change/tasks.md). Discard the hard-coded two-stage script after the demo. No workflow runtime, OpenCode or sandbox.
+**Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. Discard the hard-coded two-stage script after the demo. No workflow runtime, OpenCode or sandbox.
 
 ## v0.1
 

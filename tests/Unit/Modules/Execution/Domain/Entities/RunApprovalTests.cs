@@ -1,0 +1,110 @@
+using OpenSDLC.Modules.Execution.Contracts.Approvals;
+using OpenSDLC.Modules.Execution.Contracts.Messages;
+using OpenSDLC.Modules.Execution.Contracts.Runs;
+using OpenSDLC.Modules.Execution.Contracts.Threads;
+using OpenSDLC.Modules.Execution.Domain.Entities;
+using OpenSDLC.Modules.Execution.Domain.ValueObjects;
+using OpenSDLC.SharedKernel;
+using OpenSDLC.UnitTests.Support.Builders;
+
+namespace OpenSDLC.UnitTests.Modules.Execution.Domain.Entities;
+
+public sealed class RunApprovalTests
+{
+    private readonly Run _run = RunBuilder.BuildWithWaitingPlan();
+    private readonly StageRunId _planning;
+
+    public RunApprovalTests() => _planning = _run.Stage.Id;
+
+    [Fact]
+    public void AnApprovalMovesTheRunToImplementation()
+    {
+        var operation = new OperationId(Guid.NewGuid());
+
+        var approved = Approve(_run, operation: operation);
+
+        Assert.Equal("second plan", approved.Value?.Text);
+        Assert.Equal((StageName.Implementation, operation), (_run.Stage.Name, _run.Operation));
+        Assert.Collection(
+            _run.Thread.Skip(3),
+            entry => Assert.Equal((_planning, 2), (entry.Header.Stage.Id, Assert.IsType<PlanApprovedEntry>(entry).Revision)),
+            entry => Assert.Equal(_run.Stage, Assert.IsType<StageEnteredEntry>(entry).Header.Stage));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void AnotherRevisionIsRefused(int revision) =>
+        AssertRefused(ApprovePlanRefusal.OtherRevision, _run, Approve(_run, revision));
+
+    [Fact]
+    public void AnUnfinishedPlanIsRefused()
+    {
+        var run = RunBuilder.Build();
+        run.ProposePlan(revision: 2, "plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+
+        AssertRefused(ApprovePlanRefusal.NoPlanWaiting, run, Approve(run));
+    }
+
+    [Fact]
+    public void APlanOfAStoppedAgentIsRefused()
+    {
+        var run = RunBuilder.Build();
+        run.ProposePlan(revision: 2, "plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+        run.StopAgent(run.Operation, DateTimeOffset.UnixEpoch);
+
+        AssertRefused(ApprovePlanRefusal.NoPlanWaiting, run, Approve(run));
+    }
+
+    [Fact]
+    public void AnUnknownStageIsRefused() =>
+        AssertRefused(
+            ApprovePlanRefusal.UnknownStage, _run, Approve(_run, stage: new StageRunId(Guid.NewGuid())));
+
+    [Fact]
+    public void AStageThatWasApprovedTakesNoOtherRevision()
+    {
+        Approve(_run);
+
+        Assert.Equal(ApprovePlanRefusal.NoPlanWaiting, Approve(_run, revision: 1, _planning).Refusal);
+        Assert.True(_run.HasApproved(new PlanApproval(_run.Id, _planning, Revision: 2)));
+        Assert.False(_run.HasApproved(new PlanApproval(_run.Id, _planning, Revision: 1)));
+    }
+
+    [Fact]
+    public void TheNextStageCountsItsOwnEvents()
+    {
+        _run.TryAcceptEvent(_run.Operation, 1);
+        var planning = _run.Operation;
+        Approve(_run);
+
+        Assert.True(_run.TryAcceptEvent(_run.Operation, 1));
+        Assert.Throws<InvalidOperationException>(() => _run.TryAcceptEvent(planning, 2));
+    }
+
+    [Fact]
+    public void AMessageForTheStageTheRunLeftIsRefused()
+    {
+        Approve(_run);
+        var late = new HumanMessage(new MessageId(Guid.NewGuid()), _planning, null, HumanText.From("late")!);
+
+        Assert.Equal(SendMessageRefusal.StageLeft, _run.Send(late, DateTimeOffset.UnixEpoch).Refusal);
+        Assert.Null(_run.Send(late with { Stage = _run.Stage.Id }, DateTimeOffset.UnixEpoch).Refusal);
+    }
+
+    private static Result<PlanEntry, ApprovePlanRefusal> Approve(
+        Run run, int revision = 2, StageRunId? stage = null, OperationId operation = default) =>
+        run.Approve(
+            new PlanApproval(run.Id, stage ?? run.Stage.Id, revision),
+            new StageRunId(Guid.NewGuid()),
+            operation,
+            DateTimeOffset.UnixEpoch);
+
+    private static void AssertRefused(
+        ApprovePlanRefusal expected, Run run, Result<PlanEntry, ApprovePlanRefusal> result)
+    {
+        Assert.Equal(expected, result.Refusal);
+        Assert.Equal(StageName.Planning, run.Stage.Name);
+        Assert.DoesNotContain(run.Thread, entry => entry is PlanApprovedEntry);
+    }
+}

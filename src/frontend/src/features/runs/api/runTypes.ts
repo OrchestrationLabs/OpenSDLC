@@ -11,7 +11,16 @@ export interface Run {
   readonly stage: Stage;
 }
 
-export type ThreadEntryKind = 'plan' | 'question' | 'answer' | 'note' | 'stageFinished';
+export type ThreadEntryKind =
+  | 'plan'
+  | 'question'
+  | 'answer'
+  | 'note'
+  | 'stageFinished'
+  | 'planApproved'
+  | 'stageEntered'
+  | 'patch'
+  | 'agentStopped';
 
 /** One line of a run's conversation. The kind says which optional fields are set. */
 export interface ThreadEntry {
@@ -52,6 +61,8 @@ export interface RunClient {
   readonly start: (run: StartRun) => Promise<ApiResult<Run>>;
   readonly find: (runId: string, signal?: AbortSignal) => Promise<ApiResult<Run>>;
   readonly send: (run: Run, message: SendMessage) => Promise<ApiResult<ThreadEntry>>;
+  /** Approves this plan revision of the run's stage. Repeating it starts nothing new. */
+  readonly approve: (run: Run, revision: number) => Promise<ApiResult<Run>>;
   /** Follows the conversation from its start. Call the returned function to stop. */
   readonly follow: (runId: string, follower: ThreadFollower) => () => void;
 }

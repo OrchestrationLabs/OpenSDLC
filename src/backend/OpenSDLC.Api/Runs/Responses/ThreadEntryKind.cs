@@ -20,4 +20,16 @@ public enum ThreadEntryKind
 
     [JsonStringEnumMemberName("stageFinished")]
     StageFinished,
+
+    [JsonStringEnumMemberName("planApproved")]
+    PlanApproved,
+
+    [JsonStringEnumMemberName("stageEntered")]
+    StageEntered,
+
+    [JsonStringEnumMemberName("patch")]
+    Patch,
+
+    [JsonStringEnumMemberName("agentStopped")]
+    AgentStopped,
 }

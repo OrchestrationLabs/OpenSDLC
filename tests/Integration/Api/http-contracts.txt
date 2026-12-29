@@ -17,11 +17,16 @@ GET /runs/{id:guid}
   200 application/json RunResponse { id: guid, objective: string, stage: StageResponse { id: guid, name: string } }
   404
 GET /runs/{id:guid}/events
-  200 text/event-stream event ThreadEntryResponse { kind: "plan"|"question"|"answer"|"note"|"stageFinished", text: string?, required sequence: int, required time: time, required stage: StageResponse { id: guid, name: string }, required isSimulated: bool, questionId: guid?, revision: int? }
+  200 text/event-stream event ThreadEntryResponse { kind: "plan"|"question"|"answer"|"note"|"stageFinished"|"planApproved"|"stageEntered"|"patch"|"agentStopped", text: string?, required sequence: int, required time: time, required stage: StageResponse { id: guid, name: string }, required isSimulated: bool, questionId: guid?, revision: int? }
   404
+POST /runs/{id:guid}/stages/{stageRunId:guid}/approval
+  body application/json ApprovePlanRequest { required revision: int }
+  200 application/json RunResponse { id: guid, objective: string, stage: StageResponse { id: guid, name: string } }
+  404
+  409 application/problem+json ProblemDetails
 POST /runs/{id:guid}/stages/{stageRunId:guid}/messages
   body application/json SendMessageRequest { required id: guid, questionId: guid?, text: string? }
-  200 application/json ThreadEntryResponse { kind: "plan"|"question"|"answer"|"note"|"stageFinished", text: string?, required sequence: int, required time: time, required stage: StageResponse { id: guid, name: string }, required isSimulated: bool, questionId: guid?, revision: int? }
+  200 application/json ThreadEntryResponse { kind: "plan"|"question"|"answer"|"note"|"stageFinished"|"planApproved"|"stageEntered"|"patch"|"agentStopped", text: string?, required sequence: int, required time: time, required stage: StageResponse { id: guid, name: string }, required isSimulated: bool, questionId: guid?, revision: int? }
   400 application/problem+json HttpValidationProblemDetails
   404
   409 application/problem+json ProblemDetails

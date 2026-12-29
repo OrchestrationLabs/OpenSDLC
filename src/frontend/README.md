@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Tasks](../../openspec/changes/bootstrap-local-stack/tasks.md#ui) · [Module layout](../../docs/ARCHITECTURE.md#module-layout) · [Code rules](../../AGENTS.md#code-rules)
 
-React, TypeScript and Vite. Start a run, follow its conversation and answer the agent. Another page shows whether the API is reachable. The board and shadcn/ui come with later tasks.
+React, TypeScript and Vite. Start a run, follow it on a board with two columns, answer the agent and approve its plan. Another page shows whether the API is reachable. Drag and drop and shadcn/ui come with later tasks.
 
 ## Commands
 
@@ -57,7 +57,7 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 | Address | Page |
 | --- | --- |
 | `/` | Start a run. |
-| `/runs/<id>` | The run's conversation. Answer the open question or add a note. |
+| `/runs/<id>` | The run as a card on the board, and the conversation of one stage. Answer the open question, add a note or approve the plan. |
 | `/connectivity` | Whether the API is reachable. |
 
 [`routes.ts`](src/shared/routes.ts) holds every address. The browser loads a page's code when it is first opened. When that code is missing because a newer build replaced it, the page reloads once.
@@ -66,7 +66,9 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
 - A text stays an answer when its question closes meanwhile. The page says so, and the operator chooses whether it becomes a note.
-- The filters **All**, **Plan** and **Activity** only hide entries. No message approves a plan.
+- The card stands in the current stage and shows one status. **Read Planning** opens an earlier conversation and does not move the card.
+- **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays.
+- The filters **All**, **Plan**, **Changes** and **Activity** only hide entries. No message approves a plan.
 
 ## Calling the API
 
@@ -95,11 +97,13 @@ Open `/connectivity`.
 ```text
 src/
   app/                  composition root
-  features/<name>/      api, components, hooks, pages
-  shared/               code with no feature knowledge: API client, configuration, addresses
+  features/<name>/      api, components, hooks, pages, rules
+  shared/               code with no feature knowledge: API client, configuration, addresses, theme
 tests/                  mirrors src, plus support/ and lint/
 eslint/                 the project's own lint rule
 ```
+
+`rules/` holds pure functions that read a conversation, such as which plan waits for approval. They use no React.
 
 Imports point one way, and lint enforces it.
 
@@ -110,6 +114,14 @@ Imports point one way, and lint enforces it.
 | `shared/` | Only `shared/`. |
 
 Add a new capability as a new feature folder. Tests replace every external call with a fake from `tests/support/` or with a stub client. Files named `*.test.tsx` run in jsdom. Files named `*.test.ts` run in Node.
+
+## Look
+
+The pages follow the [board picture](../../docs/assets/board.svg) of the project overview, in a dark and a light variant.
+
+- [`theme.css`](src/shared/theme/theme.css) holds every colour. A component uses a variable from it, never a colour of its own. Text keeps a contrast of at least 4.5 to 1 in both variants.
+- [`controls.css`](src/shared/theme/controls.css) styles buttons, fields and panels. `data-primary` marks the one button the page waits for.
+- A colour never stands alone. Each status and each patch line also says it in text.
 
 ## Lint rules
 

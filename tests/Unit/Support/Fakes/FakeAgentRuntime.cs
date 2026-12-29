@@ -5,7 +5,7 @@ using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
 namespace OpenSDLC.UnitTests.Support.Fakes;
 
-/// <summary>Shows the answers it received. It fails to start or fails the next answer when it is told to.</summary>
+/// <summary>Shows the answers it received. It completes its work at once, or fails when it is told to.</summary>
 internal sealed class FakeAgentRuntime : IAgentRuntime
 {
     /// <summary>The text of every failure. It stands for what a provider sent back.</summary>
@@ -14,6 +14,9 @@ internal sealed class FakeAgentRuntime : IAgentRuntime
     public List<AgentAnswer> Answers { get; } = [];
 
     public bool FailsToStart { get; set; }
+
+    /// <summary>Its events end without saying that the work is complete.</summary>
+    public bool EndsEarly { get; set; }
 
     public bool FailsNextAnswer { get; set; }
 
@@ -33,7 +36,9 @@ internal sealed class FakeAgentRuntime : IAgentRuntime
         FailsToStart ? throw new HttpRequestException(FailureText) : Task.CompletedTask;
 
     public IAsyncEnumerable<AgentEvent> ReadEventsAsync(OperationId operation, CancellationToken cancellation) =>
-        AsyncEnumerable.Empty<AgentEvent>();
+        EndsEarly
+            ? AsyncEnumerable.Empty<AgentEvent>()
+            : AsyncEnumerable.Repeat<AgentEvent>(new WorkCompleted(operation, Sequence: 1, IsSimulated: true), count: 1);
 
     public Task<CancelOutcome> CancelAsync(OperationId operation, CancellationToken cancellation) =>
         Task.FromResult(CancelOutcome.UnknownOperation);

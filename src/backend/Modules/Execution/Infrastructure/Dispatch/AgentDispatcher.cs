@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 
@@ -43,6 +44,7 @@ internal sealed class AgentDispatcher(
         catch (Exception exception)
         {
             DispatchLog.AgentFailed(logger, work.Run.Value, exception.GetType().Name);
+            await recorder.RecordFailureAsync(work.Run, work.Assignment.Operation, CancellationToken.None);
         }
     }
 
@@ -50,10 +52,17 @@ internal sealed class AgentDispatcher(
     {
         using var scope = DispatchLog.BeginRun(logger, work.Run.Value);
         await runtime.StartAsync(work.Assignment, stopping);
+        AgentEvent? last = null;
 
         await foreach (var reported in runtime.ReadEventsAsync(work.Assignment.Operation, stopping))
         {
             await recorder.RecordAsync(work.Run, reported, stopping);
+            last = reported;
+        }
+
+        if (last is not { EndsWork: true })
+        {
+            throw new UnfinishedWorkException();
         }
     }
 }

@@ -1,10 +1,10 @@
 import { API_BASE_URL_SETTING, RUNTIME_CONFIG_PATH } from '../shared/config/configSettings';
+import { AppFrame } from './AppFrame';
 
 export function ConfigurationError() {
   return (
-    <main>
-      <h1>OpenSDLC</h1>
-      <section role="alert">
+    <AppFrame>
+      <section className="panel" role="alert">
         <h2>Configuration error</h2>
         <p>
           No valid API address could be read from <code>{RUNTIME_CONFIG_PATH}</code>, so the API was
@@ -15,6 +15,6 @@ export function ConfigurationError() {
           or https URL without credentials, query or fragment. Then reload the page.
         </p>
       </section>
-    </main>
+    </AppFrame>
   );
 }

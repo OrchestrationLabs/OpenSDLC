@@ -1,0 +1,31 @@
+.approval-form {
+  background: var(--notice);
+  border: 1px solid var(--amber);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+}
+
+.approval-form h2 {
+  color: var(--amber);
+}
+
+.approval-form__plan {
+  margin: 0.75rem 0;
+  max-height: 16rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.approval-form__decision {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+}
+
+.approval-form__decision p {
+  color: var(--muted);
+  margin: 0;
+}

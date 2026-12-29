@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { ThreadEntry } from '../api';
-import { findOpenQuestion } from './findOpenQuestion';
+import type { ThreadEntry } from '../../api';
+import { findOpenQuestion } from '../../rules/findOpenQuestion';
 import './Thread.css';
 import { ThreadEntryItem } from './ThreadEntryItem';
 import { ThreadFilterBar } from './ThreadFilterBar';

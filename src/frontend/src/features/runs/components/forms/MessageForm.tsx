@@ -1,5 +1,5 @@
-import type { Run, RunClient } from '../api';
-import { useMessageDraft } from '../hooks/useMessageDraft';
+import type { Run, RunClient } from '../../api';
+import { useMessageDraft } from '../../hooks/useMessageDraft';
 import { DraftForm } from './DraftForm';
 
 interface MessageFormProps {
@@ -23,6 +23,7 @@ export function MessageForm({ client, run, openQuestionId }: MessageFormProps) {
       draft={draft}
       label={`${isAnswer ? 'Your answer' : 'Your note'} to ${run.stage.name}`}
       action={isAnswer ? 'Send answer' : 'Add note'}
+      isPrimary={isAnswer}
     >
       {isClosed && (
         <p role="alert">

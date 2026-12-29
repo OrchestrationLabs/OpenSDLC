@@ -24,5 +24,6 @@ app.MapHealth();
 app.MapProjects();
 app.MapRuns();
 app.MapRunEvents();
+app.MapPlanApproval();
 
 await app.RunAsync();

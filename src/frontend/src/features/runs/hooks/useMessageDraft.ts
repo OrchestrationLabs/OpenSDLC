@@ -14,7 +14,7 @@ export function useMessageDraft(client: RunClient, run: Run, openQuestionId: str
   const [kept, setKept] = useState<{ readonly questionId: string | null }>();
   const questionId = kept ? kept.questionId : prefersNote ? null : openQuestionId;
 
-  const typed = useDraft(questionId ?? NOTE_TARGET, async (id, text) => {
+  const typed = useDraft(`${run.stage.id}/${questionId ?? NOTE_TARGET}`, async (id, text) => {
     const result = await client.send(run, { id, questionId, text });
     if (result.kind === 'ok') {
       setKept(undefined);

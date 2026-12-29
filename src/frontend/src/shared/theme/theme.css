@@ -1,0 +1,26 @@
+/* The colours of the board picture in the project overview, with a light variant. */
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#eaf0f7, #0a1320);
+  --board: light-dark(#ffffff, #0e1929);
+  --column: light-dark(#f3f7fc, #142339);
+  --card: light-dark(#ffffff, #202f45);
+  --notice: light-dark(#fff8ea, #1a283b);
+  --line: light-dark(#cbd7e6, #354961);
+  --control-line: light-dark(#6b7d95, #7f95b2);
+
+  --text: light-dark(#12233a, #eef5ff);
+  --muted: light-dark(#4a5d76, #b4c7e0);
+
+  --violet: light-dark(#5b50d6, #9d98ff);
+  --amber: light-dark(#8a5300, #ffc676);
+  --blue: light-dark(#0b66b5, #69bcff);
+  --teal: light-dark(#0b7060, #55dec4);
+  --red: light-dark(#b42332, #ff9d9d);
+
+  --action: light-dark(#0b7060, #67e2c6);
+  --on-action: light-dark(#ffffff, #0d2d32);
+
+  --radius: 0.625rem;
+}
