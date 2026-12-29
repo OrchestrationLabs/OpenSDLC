@@ -1,8 +1,9 @@
 import { vi } from 'vitest';
 
 /** A fetch that answers every request with the given status and body. */
-export function fetchAnswering(status: number, body: string) {
-  return vi.fn<typeof fetch>(() => Promise.resolve(new Response(body, { status })));
+export function fetchAnswering(status: number, body: string, contentType = 'application/json') {
+  const headers = { 'Content-Type': contentType };
+  return vi.fn<typeof fetch>(() => Promise.resolve(new Response(body, { status, headers })));
 }
 
 /** A fetch that fails the way a refused connection does. */

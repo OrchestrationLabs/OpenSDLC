@@ -58,16 +58,18 @@ Modules/<Module>/
   Application/
     <Module>Api.cs      implements the entry point until Wolverine handlers replace it
     <UseCase>/          one folder per use case, named verb then noun
-    Ports/              interfaces that Infrastructure or Integrations implement
+    Ports/              interfaces that Infrastructure implements
+      <External>/       a port that an integration implements, such as AgentRuntime
   Infrastructure/
     Persistence/        context, mappings and stores in the module's own schema
       Migrations/
+    <Concern>/          any other adapter, such as Dispatch
 ```
 
 | Place | Holds | Never holds |
 |---|---|---|
 | Module root | Only `<Module>Module.cs` | Anything another module needs |
-| `Contracts` | The entry point `I<Module>Api`, later commands, queries and events. Ids, plain data and result types. | A rule or its value. EF Core or DI types. A reference to another layer. |
+| `Contracts` | The entry point `I<Module>Api`, later commands, queries and events. Ids, plain data and the refusals of each action. | A rule or its value. EF Core or DI types. A reference to another layer. |
 | `Domain` | Entities, value objects, rules and every value a rule uses, such as a limit | Framework types or storage |
 | `Application` | Use cases and the ports they need | A reference to `Infrastructure` |
 | `Infrastructure` | Implementations of the ports, EF Core mappings and migrations | Business rules |
@@ -75,9 +77,10 @@ Modules/<Module>/
 
 - Only `Contracts` is public to other modules. One registration class at the module root, `<Module>Module`, is public for the host alone. Mark the rest `internal` so the compiler enforces the boundary.
 - A port belongs to the module that needs it. Execution owns the agent runtime and sandbox ports. Projects owns the Git port. Artifacts owns the storage port. `Integrations` implements them, with one project per external system.
-- An integration has one public class, `<Name>Integration`, that registers it for the host. The module lets that project see its internal port. The integration uses only the port and the types the port carries.
+- An integration has one public class, `<Name>Integration`, that registers it for the host. The module lets that project see its internal port. The integration uses only the port and the types the port carries. Such a port has its own folder below `Ports`, and the build refuses an integration that uses any other port.
 - A module that checks input or changes state has all four layers. Only a pure projection, such as Boards, may skip `Domain` and `Application`. Never skip a layer to keep a change small.
-- Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. A namespace follows its folder.
+- The host has one folder per subject, such as `Runs`. Past about ten files, group its types in `Requests` and `Responses`. They are the HTTP contract, so keep them out of a module's `Contracts`.
+- Create a folder inside a layer with the first file of its kind. Keep `Contracts` flat until it passes about ten files. Then group it by subject and leave the entry point at its root. A namespace follows its folder.
 - A use case commits once, inside one module. Never span modules with a transaction. Send a message instead. Add no unit-of-work type: the EF Core context is one. A store saves its own change until Wolverine dispatches the handlers. Then its middleware commits each handler with its outgoing messages, and stores stop saving.
 - In the UI, use `features/<name>/{api,components,hooks,pages}` beside `shared/` and `app/`.
 
@@ -85,7 +88,7 @@ Code that several modules share has four homes. Create none of them before its t
 
 | Shared code | Home |
 |---|---|
-| Small framework-free types that the `Domain` or `Contracts` of several modules need | `SharedKernel/`. It references no module and no framework. |
+| Small framework-free types that the `Domain` or `Contracts` of several modules need | `SharedKernel/`, such as `Result`. It references no module and no framework. |
 | Telemetry and health for every service | `OpenSDLC.ServiceDefaults/` |
 | HTTP behaviour for every endpoint, such as the error format, sign-in and request filters | `OpenSDLC.Api/` |
 | Test fakes, builders and fixtures | `Support/` in each test project |

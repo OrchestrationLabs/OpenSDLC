@@ -1,0 +1,57 @@
+import type { ApiResult } from '../../../shared/api';
+
+export interface Stage {
+  readonly id: string;
+  readonly name: string;
+}
+
+export interface Run {
+  readonly id: string;
+  readonly objective: string;
+  readonly stage: Stage;
+}
+
+export type ThreadEntryKind = 'plan' | 'question' | 'answer' | 'note' | 'stageFinished';
+
+/** One line of a run's conversation. The kind says which optional fields are set. */
+export interface ThreadEntry {
+  readonly kind: ThreadEntryKind;
+  /** Starts at 1 and has no gaps. */
+  readonly sequence: number;
+  readonly time: string;
+  readonly stage: Stage;
+  readonly isSimulated: boolean;
+  readonly text: string | null;
+  readonly questionId: string | null;
+  readonly revision: number | null;
+}
+
+/** The caller chooses the id and repeats it on a retry, so nothing starts twice. */
+export interface StartRun {
+  readonly id: string;
+  readonly objective: string;
+}
+
+/** With a question id the message is its answer. Without one it is a note. */
+export interface SendMessage {
+  readonly id: string;
+  readonly questionId: string | null;
+  readonly text: string;
+}
+
+/** `gone` means that the API no longer knows the run. */
+export type ThreadConnection = 'live' | 'reconnecting' | 'gone';
+
+/** Receives every entry once and in order. */
+export interface ThreadFollower {
+  readonly onEntry: (entry: ThreadEntry) => void;
+  readonly onConnection: (connection: ThreadConnection) => void;
+}
+
+export interface RunClient {
+  readonly start: (run: StartRun) => Promise<ApiResult<Run>>;
+  readonly find: (runId: string, signal?: AbortSignal) => Promise<ApiResult<Run>>;
+  readonly send: (run: Run, message: SendMessage) => Promise<ApiResult<ThreadEntry>>;
+  /** Follows the conversation from its start. Call the returned function to stop. */
+  readonly follow: (runId: string, follower: ThreadFollower) => () => void;
+}

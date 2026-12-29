@@ -1,14 +1,18 @@
 using OpenSDLC.Api;
 using OpenSDLC.Api.Health;
 using OpenSDLC.Api.Projects;
+using OpenSDLC.Api.Runs;
 using OpenSDLC.Integrations.OfflineAgent;
+using OpenSDLC.Modules.Execution;
 using OpenSDLC.Modules.Projects;
 using OpenSDLC.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOfflineAgent();
+builder.Services.AddExecutionModule();
 builder.Services.AddProjectsModule(
     services => services.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionNames.Database));
 
@@ -18,5 +22,7 @@ await app.Services.MigrateProjectsAsync(app.Lifetime.ApplicationStopping);
 
 app.MapHealth();
 app.MapProjects();
+app.MapRuns();
+app.MapRunEvents();
 
 await app.RunAsync();

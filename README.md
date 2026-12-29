@@ -16,8 +16,8 @@
 
 **Proposed v0.1 example** — PAY-42 is a fictional bug. A payment event arrives twice. Research reproduces the bug. In Planning you approve the proposed fix, the coding agent edits a temporary copy and a test checks that only one notification goes out.
 
-- **Works today** — [Start everything with one command](src/backend/README.md#run-everything). The page shows whether the API answers. A [scripted agent](src/backend/README.md#offline-agent) runs in tests only.
-- **Next** — Show that agent's plan and question in a [stage thread](openspec/changes/human-agent-collaboration/tasks.md). See [Phase 0](docs/ROADMAP.md#phase-0).
+- **Works today** — [Start everything with one command](src/backend/README.md#run-everything). Start a run, read the plan of a [scripted agent](src/backend/README.md#offline-agent), answer its question and see the revised plan.
+- **Next** — Show the run as a card in [two columns](openspec/changes/review-local-change/tasks.md) and approve its plan with a separate control. See [Phase 0](docs/ROADMAP.md#phase-0).
 - **First demo** — Answer a fake agent’s question, approve its plan and see a simulated patch. No external runtime required.
 - **Later** — Coordinate multiple agents, connect assistants over MCP and open draft pull requests.
 - **Provider choice** — Evaluate OpenCode after the offline demo. Keep the workflow independent of the model provider.

@@ -11,9 +11,3 @@ export interface HealthClient {
   readonly mode: ApiClientMode;
   readonly check: (signal: AbortSignal) => Promise<HealthStatus>;
 }
-
-export interface HttpHealthClientOptions {
-  readonly baseUrl: string;
-  readonly fetch?: typeof fetch;
-  readonly timeoutMs?: number;
-}

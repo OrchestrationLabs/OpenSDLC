@@ -8,6 +8,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="../../SharedKernel/OpenSDLC.SharedKernel.csproj" />
+  </ItemGroup>
+
   <!-- Unit tests reach the module's internal types. No other project may. -->
   <ItemGroup>
     <InternalsVisibleTo Include="OpenSDLC.UnitTests" />

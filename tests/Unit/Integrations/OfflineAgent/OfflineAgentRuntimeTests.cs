@@ -1,5 +1,7 @@
 using OpenSDLC.Integrations.OfflineAgent;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
 namespace OpenSDLC.UnitTests.Integrations.OfflineAgent;

@@ -11,11 +11,14 @@ namespace OpenSDLC.ArchitectureTests.Support.Rules;
 /// that root is the assembly name.
 /// </summary>
 internal sealed class ModuleRules(
-    Architecture architecture, IReadOnlyCollection<string> moduleRoots, string integrationsRoot)
+    Architecture architecture, IReadOnlyCollection<string> moduleRoots, string integrationsRoot, string sharedRoot)
 {
     public static ModuleRules Load(
-        IEnumerable<Assembly> assemblies, IReadOnlyCollection<string> moduleRoots, string integrationsRoot) =>
-        new(new ArchLoader().LoadAssemblies([.. assemblies]).Build(), moduleRoots, integrationsRoot);
+        IEnumerable<Assembly> assemblies,
+        IReadOnlyCollection<string> moduleRoots,
+        string integrationsRoot,
+        string sharedRoot) =>
+        new(new ArchLoader().LoadAssemblies([.. assemblies]).Build(), moduleRoots, integrationsRoot, sharedRoot);
 
     /// <summary>A module may use another module only through its contracts.</summary>
     public IReadOnlyList<string> ReferencesPastContracts() => Describe(IsPastContracts);
@@ -23,7 +26,7 @@ internal sealed class ModuleRules(
     /// <summary>A module declares a port and never uses the integration that implements it.</summary>
     public IReadOnlyList<string> ReferencesToIntegrations() => Describe(IsReferenceToIntegration);
 
-    /// <summary>An integration may use only a module's ports, value objects and contracts.</summary>
+    /// <summary>An integration may use only the ports meant for it, and a module's value objects and contracts.</summary>
     public IReadOnlyList<string> IntegrationReferencesPastPorts() => Describe(IsIntegrationPastPorts);
 
     /// <summary>Only the contracts and the registration class of a module may be public.</summary>
@@ -32,13 +35,16 @@ internal sealed class ModuleRules(
     /// <summary>Inside its own module, the contracts may use only the contracts.</summary>
     public IReadOnlyList<string> InnerReferencesInContracts() => Describe(IsInnerReferenceInContracts);
 
+    /// <summary>The shared kernel may use only the base class library and itself.</summary>
+    public IReadOnlyList<string> OuterReferencesInSharedKernel() => Describe(IsOuterReferenceInSharedKernel);
+
     /// <summary>
-    /// Every type of a module or integration assembly sits under the namespace named after the assembly.
-    /// The other rules find both by namespace, so a type elsewhere would escape them.
+    /// Every type of a module, integration or shared assembly sits under the namespace named after the assembly.
+    /// The other rules find them by namespace, so a type elsewhere would escape them.
     /// </summary>
     public IReadOnlyList<string> TypesOutsideAssemblyNamespace() => Names(IsOutsideAssemblyNamespace);
 
-    /// <summary>A domain may use only the base class library and module types.</summary>
+    /// <summary>A domain may use only the base class library, the shared kernel and module types.</summary>
     public IReadOnlyList<string> FrameworkReferencesInDomain() => Describe(IsFrameworkReferenceInDomain);
 
     /// <summary>Inside its own module, a domain may use only the domain and the contracts.</summary>
@@ -77,6 +83,7 @@ internal sealed class ModuleRules(
     private bool IsIntegrationPastPorts(ITypeDependency dependency) =>
         IsIntegration(dependency.Origin)
         && ModuleOf(dependency.Target) is { } module
+        && !IsIntegrationPort(dependency.Target, module)
         && !ModuleLayers.OpenToIntegrations.Any(layer => IsInLayer(dependency.Target, module, layer));
 
     private bool IsUnexpectedPublic(IType type) =>
@@ -94,7 +101,8 @@ internal sealed class ModuleRules(
     private bool IsOutsideAssemblyNamespace(IType type) =>
         !type.IsCompilerGenerated
         && (moduleRoots.Contains(type.Assembly.Name, StringComparer.Ordinal)
-            || Namespaces.IsWithin(type.Assembly.Name, integrationsRoot))
+            || Namespaces.IsWithin(type.Assembly.Name, integrationsRoot)
+            || Namespaces.IsWithin(type.Assembly.Name, sharedRoot))
         && !Namespaces.IsWithin(type.Namespace.FullName, type.Assembly.Name);
 
     private bool IsOuterLayerReferenceInDomain(ITypeDependency dependency) =>
@@ -113,12 +121,25 @@ internal sealed class ModuleRules(
         ModuleOf(dependency.Origin) is { } origin
         && IsInLayer(dependency.Origin, origin, ModuleLayers.Domain)
         && ModuleOf(dependency.Target) is null
-        && !Namespaces.IsWithin(dependency.Target.Namespace.FullName, Namespaces.BaseClassLibrary);
+        && !IsShared(dependency.Target)
+        && !IsBaseClassLibrary(dependency.Target);
+
+    private bool IsOuterReferenceInSharedKernel(ITypeDependency dependency) =>
+        IsShared(dependency.Origin) && !IsShared(dependency.Target) && !IsBaseClassLibrary(dependency.Target);
 
     private string? ModuleOf(IType type) =>
         moduleRoots.FirstOrDefault(root => Namespaces.IsWithin(type.Namespace.FullName, root));
 
     private bool IsIntegration(IType type) => Namespaces.IsWithin(type.Namespace.FullName, integrationsRoot);
+
+    private bool IsShared(IType type) => Namespaces.IsWithin(type.Namespace.FullName, sharedRoot);
+
+    private static bool IsBaseClassLibrary(IType type) =>
+        Namespaces.IsWithin(type.Namespace.FullName, Namespaces.BaseClassLibrary);
+
+    private static bool IsIntegrationPort(IType type, string moduleRoot) =>
+        IsInLayer(type, moduleRoot, ModuleLayers.Ports)
+        && !string.Equals(type.Namespace.FullName, $"{moduleRoot}.{ModuleLayers.Ports}", StringComparison.Ordinal);
 
     private static bool IsRegistration(IType type, string moduleRoot) =>
         string.Equals(type.Namespace.FullName, moduleRoot, StringComparison.Ordinal)

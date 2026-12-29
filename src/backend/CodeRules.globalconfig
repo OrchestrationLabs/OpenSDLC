@@ -17,6 +17,11 @@ dotnet_diagnostic.AV1561.max_constructor_parameter_count = 7
 # Put one type in a file named after it.
 dotnet_diagnostic.MA0048.severity = warning
 
+# Log only through source-generated messages, with named values in PascalCase.
+dotnet_diagnostic.CA1848.severity = warning
+dotnet_diagnostic.CA2254.severity = warning
+dotnet_diagnostic.CA1727.severity = warning
+
 # Every other rule of the two third-party analyzers is off, so that only rules the
 # project has adopted can fail the build. Delete a line to adopt that rule.
 # The lists hold every rule ID of CSharpGuidelinesAnalyzer 3.8.5 and Meziantou.Analyzer 3.0.363.

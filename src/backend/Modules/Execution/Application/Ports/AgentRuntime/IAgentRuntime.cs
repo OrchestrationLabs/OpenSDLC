@@ -1,3 +1,5 @@
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
 namespace OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
@@ -14,7 +16,10 @@ internal interface IAgentRuntime
     /// </summary>
     IAsyncEnumerable<AgentEvent> ReadEventsAsync(OperationId operation, CancellationToken cancellation);
 
-    /// <summary>Answers an open question. An answer that matches none changes nothing.</summary>
+    /// <summary>
+    /// Answers an open question once. A repeated answer changes nothing, because a caller repeats it when
+    /// the reply was lost. An answer that matches no question changes nothing either.
+    /// </summary>
     Task<AnswerOutcome> AnswerAsync(AgentAnswer answer, CancellationToken cancellation);
 
     /// <summary>Asks the agent to stop, and says whether it did.</summary>

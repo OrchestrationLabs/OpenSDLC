@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
-using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime;
+using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Events;
 
 namespace OpenSDLC.Integrations.OfflineAgent;
 

@@ -4,8 +4,8 @@
 
 - **Goal** — Give developers one board to assign work to agents, check results and decide when to intervene.
 - **Status** — Early development. No release yet.
-- **Built** — [API, UI, database and CI](../src/backend/README.md#run-everything), and an [offline agent](../src/backend/README.md#offline-agent) that no screen uses yet.
-- **Build next** — The [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), then the [two-column demo](../openspec/changes/review-local-change/tasks.md).
+- **Built** — [API, UI, database and CI](../src/backend/README.md#run-everything), and a [conversation](../src/backend/README.md#runs) with an [offline agent](../src/backend/README.md#offline-agent).
+- **Build next** — The [two-column demo](../openspec/changes/review-local-change/tasks.md) with plan approval and a simulated patch.
 - **Phase 0 exit** — Answer a question, approve a plan and see a fake patch.
 - **v0.1 goal** — A tested local patch. No push, pull request, merge or production access in v0.1.
 

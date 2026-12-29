@@ -1,0 +1,65 @@
+.thread-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.thread-filters button[aria-pressed='true'] {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.thread {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.thread-entry {
+  --accent: #57606a;
+  border: 1px solid var(--accent);
+  border-left-width: 0.5rem;
+  border-radius: 0.25rem;
+  padding: 0.5rem 1rem;
+}
+
+.thread-entry[data-kind='question'] {
+  --accent: #9a6700;
+}
+
+.thread-entry[data-kind='answer'],
+.thread-entry[data-kind='note'] {
+  --accent: #0969da;
+}
+
+.thread-entry p {
+  margin: 0;
+}
+
+.thread-entry__header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.thread-entry__text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .thread-entry {
+    --accent: #8b949e;
+  }
+
+  .thread-entry[data-kind='question'] {
+    --accent: #d29922;
+  }
+
+  .thread-entry[data-kind='answer'],
+  .thread-entry[data-kind='note'] {
+    --accent: #58a6ff;
+  }
+}

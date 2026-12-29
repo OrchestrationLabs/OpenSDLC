@@ -54,23 +54,24 @@ src/backend/
       Domain/                 internal: no framework types
         Entities/ ValueObjects/
       Application/            internal: use cases
-        Ports/                interfaces that Infrastructure implements
+        Ports/                interfaces that Infrastructure implements, or an integration from a folder below
       Infrastructure/         internal
         Persistence/          context, mappings, stores and Migrations/ in the module's own schema
-    Execution/                owns the agent port. The run logic follows.
+    Execution/                runs, their conversation and the agent port. In memory for now.
     Boards/ Workflows/ Agents/ Governance/ Artifacts/    planned
   Integrations/               implements the ports that modules own, one project each
     OfflineAgent/             scripted agent for the Phase 0 demo
     OpenCode/ Sandbox/ Git/ GitHub/    planned
   OpenSDLC.AppHost/           local startup with Aspire: PostgreSQL, the API and the UI
   OpenSDLC.ServiceDefaults/   telemetry that every service sends the same way
+  SharedKernel/               small types that several modules share, such as Result
 tests/
   Architecture/               module and code rules, with deliberate violations
     Support/{Rules,Subjects,Fixtures}/
   Integration/                runs the host in memory against PostgreSQL in a container
-    Support/{Fixtures,Snapshots,Telemetry}/
+    Support/{Fixtures,Snapshots,Streams,Telemetry}/
   Unit/                       domain rules, use cases and integrations
-    Support/Fakes/
+    Support/{Builders,Fakes}/
   EndToEnd/                   planned
 ```
 
@@ -79,18 +80,36 @@ References point one way:
 - The host references every module. Nothing references the host except tests.
 - A module uses another module only through its `Contracts`. Only the host uses a module's registration class.
 - `Contracts` uses nothing else inside its module.
+- Any module may use `SharedKernel`. It uses no module, integration or framework.
 - Inside a module, `Domain` uses only `Domain` and `Contracts`. `Application` coordinates and never uses `Infrastructure`. `Infrastructure` stores, and implements the ports `Application` declares.
 - A module owns the port for an external system it needs. `Integrations` implements the port, and no module references `Integrations`. The module names each integration that may see its internal port in an `InternalsVisibleTo`.
 
 Details:
 
-- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
-- `Modules/<Module>/` holds one project per module. Only `Contracts` and the registration class at the module root, `<Module>Module.cs`, are public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectsApi`, the module's entry point. Its implementation in `Application` applies the name rule and saves through `IProjectStore`. A refused name comes back as a result that says why. It is not a repository: it takes and returns plain data, never the `Project` entity.
-- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/http-contracts.txt) is a snapshot of every route, body, status and field, with the fields that are required, can be null or can be left out. It does not show enum values, subtypes or length limits. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules, use cases and the offline agent, and needs nothing running. One test calls `git`. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
-- `OpenSDLC.ServiceDefaults/` sends logs, metrics and traces for incoming HTTP and SQL, and metrics for the runtime: CPU time, memory, garbage collection and the thread pool. SQL needs no package: Npgsql publishes a meter and a trace source, and the defaults subscribe by name. Add a signal with the thing it measures: messages with Wolverine, outgoing HTTP with the first adapter that calls out.
+- `OpenSDLC.Api/` is the host. It answers `GET /health` with `{"status":"healthy"}` and references every module. `POST /projects` stores a project and `GET /projects/{id}` reads it. Both are open until [sign-in](../../openspec/changes/authenticate-local-operator/proposal.md) exists. The host answers only for the names `localhost`, `127.0.0.1` and `[::1]`, set as `AllowedHosts` in `appsettings.json`, so a page on another site cannot reach it by pointing its own name at this machine. [Runs](#runs) lists the other endpoints. `dotnet run` listens on `http://localhost:5000`, set in `Properties/launchSettings.json`. Pass `--urls` to change it.
+- `Modules/<Module>/` holds one project per module. Only `Contracts` and the registration class at the module root, `<Module>Module.cs`, are public. Projects is the first module. It stores a named project in the `projects` schema, and the host reaches it through `IProjectsApi`, the module's entry point. Its implementation in `Application` applies the name rule and saves through `IProjectStore`. A refused name comes back as a `Result` that says why. It is not a repository: it takes and returns plain data, never the `Project` entity.
+- `../../tests/Integration/` starts one PostgreSQL container for the whole run and the real host in memory, so Docker must be running. It holds its own copy of each HTTP contract, so a changed constant fails a test. [`http-contracts.txt`](../../tests/Integration/Api/http-contracts.txt) is a snapshot of every route, body, status and field, with the fields that are required, can be null or can be left out. It shows enum values and the payload of an event stream. It does not show subtypes or length limits. A changed contract fails `HttpContractSnapshotTests` and names the generated file. Check the UI types for each changed line, then copy that file over the snapshot. `../../tests/Unit/` covers domain rules, use cases and the offline agent, and needs nothing running. One test calls `git`. `../../tests/Architecture/` checks the module rules and holds the deliberate violations under `Support/Fixtures/`. `StrayModule` there is a project of its own, because its rule is about assemblies.
+- `OpenSDLC.ServiceDefaults/` sends logs, metrics and traces for incoming HTTP and SQL, and metrics for the runtime: CPU time, memory, garbage collection and the thread pool. SQL needs no package: Npgsql publishes a meter and a trace source, and the defaults subscribe by name. Log lines carry their scopes, so a line logged while an agent works holds its `RunId`. Add a signal with the thing it measures: messages with Wolverine, outgoing HTTP with the first adapter that calls out.
 - `../../global.json` pins the SDK to the .NET 10 line. Any 10.0 SDK works and a newer major version is refused. It also selects the Microsoft Testing Platform runner, which xunit v3 needs on SDK 10.
 
 Set `DOTNET_CLI_TELEMETRY_OPTOUT=1` to stop the .NET CLI and the test runner from sending usage data to Microsoft.
+
+## Runs
+
+A run is one conversation with the [offline agent](#offline-agent). It lives in memory, so it is gone after a restart.
+
+| Request | Result |
+| --- | --- |
+| `POST /runs` | Starts Planning for an objective. The client chooses the id, and repeating the request returns the same run. |
+| `GET /runs/{id}` | The objective and the current stage. |
+| `GET /runs/{id}/events` | The conversation as server-sent events. Each event id is the entry's sequence. |
+| `POST /runs/{id}/stages/{stageRunId}/messages` | Adds an answer when it names the open question, otherwise a note. The client chooses the id. |
+
+- The stream first repeats what is stored, then stays open. To continue after entry 7, send `Last-Event-ID: 7`, as a browser does by itself, or `?after=7`.
+- One answer wins. A second one is refused with 409. Repeating a message never sends the agent an answer it already took. If the answer did not reach the agent, the request fails and repeating the message sends it again.
+- No message approves anything. The approval command comes with the [two-column demo](../../openspec/changes/review-local-change/tasks.md).
+- The log says when the agent of a run starts, finishes or fails. A failure names only the type of the error, because its text can hold what a provider sent.
+- An objective or a message holds at most 4,000 characters, a stage takes 200 messages and the API keeps 100 runs. At a limit it refuses new work and drops nothing. An open question can always be answered.
 
 ## Offline agent
 
@@ -104,7 +123,6 @@ dotnet test --project tests/Unit --filter-namespace "OpenSDLC.UnitTests.Integrat
 - A plan assignment proposes a plan, asks one question and revises the plan after the answer. Only a patch assignment returns a patch, and it needs an approved plan.
 - Every event says that it is simulated.
 - The script is for the Phase 0 demo. Its attempts are gone after a restart. To remove it, delete the project, its tests, the references to it and `AddOfflineAgent()` in the host.
-- No endpoint uses it yet. The [stage thread](../../openspec/changes/human-agent-collaboration/tasks.md) connects it.
 
 ## Migrations
 
@@ -127,11 +145,12 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 - **Module boundary** — a module uses another module only through its `Contracts`.
 - **Public surface** — only the types under `Contracts` and the registration class at the module root are public. Another module may not use that class.
 - **Contracts stand alone** — inside its module, `Contracts` uses only `Contracts`. The rule does not see a constant, because the compiler copies its value.
-- **Namespace** — every type of a module or integration assembly sits under the namespace named after the assembly. The other rules find both by namespace.
-- **Framework-free domain** — `Domain` uses only `System` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
+- **Namespace** — every type of a module, integration or shared assembly sits under the namespace named after the assembly. The other rules find them by namespace.
+- **Framework-free domain** — `Domain` uses only `System`, `SharedKernel` and module types. That keeps ASP.NET Core, Wolverine, Marten, EF Core and logging out.
 - **Domain direction** — inside its module, `Domain` uses only `Domain` and `Contracts`, never `Application` or `Infrastructure`.
+- **Shared kernel** — `SharedKernel` uses only `System` and itself.
 - **Application direction** — inside its module, `Application` never uses `Infrastructure`.
-- **Integrations plug in** — no module uses a type under `Integrations`. A module declares the port and the host registers the implementation. An integration uses only the `Contracts`, `Application/Ports` and `Domain/ValueObjects` of a module. The rule does not check which port, so review that.
+- **Integrations plug in** — no module uses a type under `Integrations`. A module declares the port and the host registers the implementation. An integration uses only the `Contracts` and `Domain/ValueObjects` of a module and the ports in a folder below `Application/Ports`, such as `AgentRuntime/`. A port directly in `Ports` is for the module's own `Infrastructure`.
 - **Nothing hidden** — the host references every project under `Modules/` and `Integrations/`, so the rules see them.
 - **Schema access** — every table a module maps is in the schema named after the module. The rule reads every table of each module's EF Core relational model, so split and join tables count. It does not see raw SQL.
 - **No nested types** — no C# file under `src/backend` or `tests` declares a type inside another type.
@@ -148,21 +167,24 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 | One type per file, named after it | `MA0048` |
 | No nested types | `NestedTypeTests`. No adopted analyzer reports every nested type. |
 | Production code takes time from an injected `TimeProvider` | `ClockReadTests`. It reports clock properties, `Stopwatch`, `Environment.TickCount`, `Thread.Sleep`, and delays, timers and timeouts without a provider. It always reports `CancelAfter`, because the call does not show its clock. Pass the delay and the provider to the `CancellationTokenSource` constructor instead. Aliases and static usings are resolved. It does not see reflection, SQL, other library calls that use a clock inside, such as `Guid.CreateVersion7()`, `HttpClient.Timeout` or `SemaphoreSlim.Wait`, or a delay whose argument type is unknown to the test, such as an Aspire type in the AppHost. |
+| Log only through source-generated messages with PascalCase names | `CA1848`, `CA2254` and `CA1727`. One class per area is checked in review. |
+| What a person writes reaches no log and no trace | `PrivateTextTests`. It sends marked text through every endpoint that takes some and searches all log lines and spans. Extend it with each new endpoint that takes text. |
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
 | Package versions are pinned in one place | `../../Directory.Packages.props`. `[x.y.z]` accepts that version only. The Aspire packages carry no brackets, because Aspire's own tooling rejects a range. |
 | A module uses another module only through its `Contracts` | `ModuleBoundaryTests` |
 | Only the `Contracts` and the registration class of a module are public | `PublicSurfaceTests` |
 | Inside its module, `Contracts` uses only `Contracts` | `ContractsDependencyTests` |
-| Every type of a module or integration sits under the namespace named after its assembly | `AssemblyNamespaceTests`. The other rules find both by namespace, so this one closes the gap. |
-| `Domain` uses no framework type, only `System` and module types | `DomainDependencyTests` |
+| Every type of a module, integration or shared project sits under the namespace named after its assembly | `AssemblyNamespaceTests`. The other rules find them by namespace, so this one closes the gap. |
+| `Domain` uses no framework type, only `System`, `SharedKernel` and module types | `DomainDependencyTests` |
+| `SharedKernel` uses no module and no framework | `SharedKernelTests` |
 | Inside its module, `Domain` uses only `Domain` and `Contracts` | `DomainDependencyTests` |
 | Inside its module, `Application` never uses `Infrastructure` | `ApplicationDependencyTests` |
 | No module uses an integration | `IntegrationDependencyTests` |
-| An integration uses only the ports, value objects and contracts of a module | `IntegrationDependencyTests` |
+| An integration uses only the ports meant for it, and the value objects and contracts of a module | `IntegrationDependencyTests` |
 | The rules see every module and integration | `ModuleDiscoveryTests` and `IntegrationDependencyTests` fail when the host does not reference a project under `Modules/` or `Integrations/` |
 | A module maps tables only in its own schema | `SchemaAccessTests` |
 
-[CodeRules.globalconfig](CodeRules.globalconfig) makes `AV1561` and `MA0048` fail the build, keeps `MA0051` as a suggestion and switches every other rule of the two analyzers off. The limits apply to production and test code. Analyzers skip generated code.
+[CodeRules.globalconfig](CodeRules.globalconfig) makes `AV1561`, `MA0048` and the logging rules fail the build, keeps `MA0051` as a suggestion and switches every other rule of the two third-party analyzers off. The limits apply to production and test code. Analyzers skip generated code.
 
 The remaining [code rules](../../AGENTS.md#code-rules) need judgement and are checked in review. That includes whether a constructor takes only injected dependencies. A command may share a file with its handler, but `MA0048` rejects that today. Configure `MA0048.mode` when the first command arrives.
 
@@ -179,6 +201,7 @@ Versions are in `../../Directory.Packages.props`. Each license was read from the
 | [TngTech.ArchUnitNET](https://github.com/TNG/ArchUnitNET) | Apache-2.0 | Type dependencies for the architecture tests |
 | [Microsoft.CodeAnalysis.CSharp](https://github.com/dotnet/roslyn) | MIT | Parser and symbol lookup for the nested type and clock tests |
 | [Microsoft.Extensions.DependencyInjection.Abstractions](https://github.com/dotnet/dotnet) | MIT | Lets an integration register its services |
+| [Microsoft.Extensions.Hosting.Abstractions](https://github.com/dotnet/dotnet) | MIT | Lets a module run background work |
 | [Microsoft.EntityFrameworkCore](https://github.com/dotnet/efcore) | MIT | Persistence, migrations and the `dotnet-ef` tool |
 | [Npgsql.EntityFrameworkCore.PostgreSQL](https://github.com/npgsql/efcore.pg) | PostgreSQL | EF Core provider for PostgreSQL. The license is permissive, like MIT. |
 | [Aspire.Hosting](https://github.com/microsoft/aspire) | MIT | Local startup. Four packages: AppHost, Dotnet, JavaScript and PostgreSQL. |

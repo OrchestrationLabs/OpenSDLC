@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Tasks](../../openspec/changes/bootstrap-local-stack/tasks.md#ui) · [Module layout](../../docs/ARCHITECTURE.md#module-layout) · [Code rules](../../AGENTS.md#code-rules)
 
-React, TypeScript and Vite. One page shows whether the API is reachable. The board, shadcn/ui and routing come with later tasks.
+React, TypeScript and Vite. Start a run, follow its conversation and answer the agent. Another page shows whether the API is reachable. The board and shadcn/ui come with later tasks.
 
 ## Commands
 
@@ -12,7 +12,7 @@ Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the rele
 | --- | --- | --- |
 | Install | `npm ci` | Installs the pinned versions from `package-lock.json`. |
 | Start with the API | `dotnet run --project src/backend/OpenSDLC.AppHost` from the repository root | Starts PostgreSQL, the API and this UI on <http://localhost:5173>. See [run everything](../backend/README.md#run-everything). |
-| Start alone | `npm run dev` | Serves <http://localhost:5173> with reload. The page shows **Unavailable** unless an API runs on the proxy target. |
+| Start alone | `npm run dev` | Serves <http://localhost:5173> with reload. Every page needs an API on the proxy target. |
 | Type check | `npm run typecheck` | Checks `src`, `tests` and the config files in strict mode. |
 | Lint | `npm run lint` | Fails on any error or warning. |
 | Test | `npm test` | Runs the unit and component tests once. |
@@ -21,16 +21,16 @@ Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the rele
 
 ## Configuration
 
-The API contract is `GET /health`, which answers HTTP 200 with `{"status":"healthy"}`. The path and the expected values are constants in [`healthEndpoint.ts`](src/features/health/api/healthEndpoint.ts).
+The [API contracts](../backend/README.md#runs) have a [snapshot](../../tests/Integration/Api/http-contracts.txt). When it changes, check the types under `src/features/<name>/api/`. Each feature holds its paths there, such as [`runEndpoints.ts`](src/features/runs/api/runEndpoints.ts).
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `VITE_API_CLIENT` | `http` | `http` calls the API. `stub` answers connected without a request. Any other value means `http`. |
+| `VITE_API_CLIENT` | `http` | `http` calls the API. `stub` answers from a script without a request. Any other value means `http`. |
 | `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. The AppHost sets it to the API it started. |
 
-- Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time.
-- The proxy keeps requests on one origin, so the API needs no CORS change.
-- The defaults live in [`apiSettings.ts`](src/shared/config/apiSettings.ts) and [`vite.config.ts`](vite.config.ts).
+- Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time, and a build for the API holds no stub code.
+- The proxy keeps requests on one origin, so the API needs no CORS change. It also closes an event stream when the API goes away. Without that the page would not notice.
+- The defaults live in [`configSettings.ts`](src/shared/config/configSettings.ts) and [`vite.config.ts`](vite.config.ts).
 
 ### API address
 
@@ -52,7 +52,29 @@ The UI reads the API address from `/config.json` each time the page loads, so on
 
 After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` for seven days as the workflow artifact `opensdlc-ui-<version>`. `version.txt` inside holds the version, which names the commit. The [API artifact](../backend/README.md#build-artifact) of the same run carries the same version.
 
-## See each state
+## Pages
+
+| Address | Page |
+| --- | --- |
+| `/` | Start a run. |
+| `/runs/<id>` | The run's conversation. Answer the open question or add a note. |
+| `/connectivity` | Whether the API is reachable. |
+
+[`routes.ts`](src/shared/routes.ts) holds every address. The browser loads a page's code when it is first opened. When that code is missing because a newer build replaced it, the page reloads once.
+
+- The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
+- When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
+- A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
+- A text stays an answer when its question closes meanwhile. The page says so, and the operator chooses whether it becomes a note.
+- The filters **All**, **Plan** and **Activity** only hide entries. No message approves a plan.
+
+## Calling the API
+
+[`createApiClient.ts`](src/shared/api/createApiClient.ts) owns the base address, JSON, the five-second timeout and the words of a refusal. It returns a result and never rejects. A feature adds a small typed client on top. The event stream uses the browser's `EventSource`.
+
+## See each connectivity state
+
+Open `/connectivity`.
 
 | State | How to reach it | What the page shows |
 | --- | --- | --- |
@@ -74,7 +96,7 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 src/
   app/                  composition root
   features/<name>/      api, components, hooks, pages
-  shared/               code with no feature knowledge
+  shared/               code with no feature knowledge: API client, configuration, addresses
 tests/                  mirrors src, plus support/ and lint/
 eslint/                 the project's own lint rule
 ```
@@ -87,7 +109,7 @@ Imports point one way, and lint enforces it.
 | `features/<name>/` | Its own folders, `shared/` and another feature's `api/`. |
 | `shared/` | Only `shared/`. |
 
-Add a new capability as a new feature folder. Tests replace every external call with a fake from `tests/support/` or with the stub client. Files named `*.test.tsx` run in jsdom. Files named `*.test.ts` run in Node.
+Add a new capability as a new feature folder. Tests replace every external call with a fake from `tests/support/` or with a stub client. Files named `*.test.tsx` run in jsdom. Files named `*.test.ts` run in Node.
 
 ## Lint rules
 
