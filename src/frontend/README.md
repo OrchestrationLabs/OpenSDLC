@@ -64,6 +64,18 @@ The UI reads the API address from `/config.json` each time the page loads, so on
 - Every visitor can read this file. Never put a secret in it.
 - For local development keep `/api` and set `API_PROXY_TARGET`.
 
+### Content Security Policy
+
+The build writes a policy into `dist/index.html`. The page may load and call only its own origin, and it may hold no inline script or style. [`contentSecurityPolicy.ts`](vite/contentSecurityPolicy.ts) holds the policy.
+
+- A server that hosts `dist/` must also send this header with the page. It keeps another site from showing the page in a frame and tricking the operator into a click. Browsers ignore this rule inside a page.
+
+```text
+Content-Security-Policy: frame-ancestors 'none'
+```
+
+- `npm run dev` and `npm run preview` send that header. The policy itself is only in the build, because the development server needs an inline script.
+
 ## Build artifact
 
 After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` for seven days as the workflow artifact `opensdlc-ui-<version>`. `version.txt` inside holds the version, which names the commit. The [API artifact](../backend/README.md#build-artifact) of the same run carries the same version.
@@ -92,6 +104,8 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
 - The card stands in the current stage and shows one status. **Read Planning** goes to that stage in the conversation and does not move the card.
 - **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays. If the connection is down, the page says that the plan is approved and that the card will follow.
+- The conversation, the open question and the plan to approve show a hidden character as a code, such as `[U+202E]`. That covers control characters, invisible ones, those that change the direction of text, and every space but the plain one. Line breaks and tabs stay. Some emoji and scripts such as Persian use such characters rightly, and they show codes too. Only the display changes: the approval names a revision, and the agent gets the stored text. Letters that merely look alike are not marked.
+- A plan or patch over the [limit of the API](../backend/README.md#runs) never appears. The conversation says why it was refused.
 - The filters **All**, **Plan**, **Changes** and **Activity** and the choice of a stage only hide entries. No message approves a plan.
 
 ## Calling the API
@@ -127,6 +141,7 @@ src/
   shared/               code with no feature knowledge: API client, configuration, addresses, theme
 tests/                  mirrors src, plus support/ and lint/
 eslint/                 the project's own lint rule
+vite/                   the project's own build step: the Content Security Policy
 ```
 
 `rules/` holds pure functions that read a conversation, such as which plan waits for approval or where a stage starts. They use no React.

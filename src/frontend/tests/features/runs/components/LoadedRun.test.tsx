@@ -165,7 +165,7 @@ test('reading Planning from the board moves only the reader', async () => {
 });
 
 /** Opens a run whose stream the test drives by hand. */
-async function openDrivenRun() {
+async function openDrivenRun(plan = 'A plan') {
   const runs = createStubRunClient();
   const followers: ThreadFollower[] = [];
   const reconnect = vi.fn();
@@ -176,13 +176,13 @@ async function openDrivenRun() {
   await openRun(runs);
   const drive = (connection: ThreadConnection) => {
     act(() => {
-      followers.at(-1)?.onEntry(entryWith({ kind: 'plan', revision: 2 }));
+      followers.at(-1)?.onEntry(entryWith({ kind: 'plan', revision: 2, text: plan }));
       followers.at(-1)?.onEntry(entryWith({ kind: 'stageFinished', sequence: 2 }));
       followers.at(-1)?.onConnection(connection);
     });
     return followers.at(-1);
   };
-  return { drive, reconnect };
+  return { drive, reconnect, runs };
 }
 
 test('an agent that stops with an error is shown', async () => {
@@ -294,6 +294,44 @@ test('a live conversation needs no button to connect', async () => {
   drive('live');
 
   expect(screen.queryByRole('button', CONNECT)).not.toBeInTheDocument();
+});
+
+test('shows hidden characters of a plan as codes, and approves the revision as it is', async () => {
+  const { drive, runs } = await openDrivenRun('Pay \u202Eeno\u202C\u200B now');
+  const approve = vi.spyOn(runs, 'approve');
+  drive('live');
+  const shown = 'Pay [U+202E]eno[U+202C][U+200B] now';
+  expect(screen.getByRole('region', { name: 'Plan to approve' }).textContent).toBe(shown);
+  expect(within(screen.getByRole('log')).getByText(shown)).toBeVisible();
+
+  await userEvent.click(screen.getByRole('button', APPROVE));
+
+  expect(approve).toHaveBeenCalledWith(expect.objectContaining({ id: RUN_ID }), 2);
+});
+
+test.each(['question', 'patch'] as const)('shows hidden characters of a %s as codes', async (kind) => {
+  const { drive } = await openDrivenRun();
+  const follower = drive('live');
+
+  act(() => {
+    follower?.onEntry(entryWith({ kind, sequence: 3, questionId: 'q', text: '+ a\u2066b\r\n+\tc\n' }));
+  });
+
+  expect(screen.getByRole('log').textContent).toContain('a[U+2066]b\r\n+\tc');
+  expect(document.body.textContent).not.toContain('\u2066');
+});
+
+test('says why the output of an agent was refused', async () => {
+  const { drive } = await openDrivenRun();
+  const follower = drive('live');
+  const reason = 'The plan was refused, because it is longer than 20,000 characters.';
+
+  act(() => {
+    follower?.onEntry(entryWith({ kind: 'agentStopped', sequence: 3, text: reason }));
+  });
+
+  expect(within(screen.getByRole('log')).getByText(reason)).toBeVisible();
+  expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
 });
 
 test('a run that is gone cannot be approved', async () => {

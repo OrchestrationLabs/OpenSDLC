@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using OpenSDLC.Api.Runs.Responses;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 
@@ -26,9 +27,20 @@ internal static class ThreadEntryMapping
         },
         StageEnteredEntry entered => Create(ThreadEntryKind.StageEntered, null, entered),
         PatchEntry proposed => Create(ThreadEntryKind.Patch, proposed.Patch, proposed),
-        AgentStoppedEntry stopped => Create(ThreadEntryKind.AgentStopped, null, stopped),
+        AgentStoppedEntry stopped => Create(ThreadEntryKind.AgentStopped, stopped.Refused?.Explain(), stopped),
         _ => throw new UnreachableException($"No response for {entry.GetType().Name}."),
     };
+
+    private static string Explain(this RefusedOutput refused) => refused.Refusal switch
+    {
+        AgentOutputRefusal.PlanTooLong => TooLong("plan", refused.MaxLength),
+        AgentOutputRefusal.PatchTooLong => TooLong("patch", refused.MaxLength),
+        _ => throw new UnreachableException($"No words for the refusal '{refused.Refusal}'."),
+    };
+
+    private static string TooLong(string output, int maxLength) => string.Create(
+        CultureInfo.InvariantCulture,
+        $"The {output} was refused, because it is longer than {maxLength:N0} characters. Nothing of it was kept.");
 
     private static ThreadEntryResponse Create(ThreadEntryKind kind, string? text, ThreadEntry entry) => new(kind, text)
     {

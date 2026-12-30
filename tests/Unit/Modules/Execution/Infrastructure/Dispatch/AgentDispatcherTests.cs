@@ -2,6 +2,7 @@ using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
+using OpenSDLC.Modules.Execution.Domain.Rules;
 using OpenSDLC.Modules.Execution.Infrastructure.Dispatch;
 using OpenSDLC.Modules.Execution.Infrastructure.Memory;
 using OpenSDLC.UnitTests.Support.Builders;
@@ -44,6 +45,18 @@ public sealed class AgentDispatcherTests
 
         var thread = await _runs.FollowAsync(_run.Id, after: 0, Token);
         Assert.IsType<AgentStoppedEntry>(await thread!.FirstAsync(Token));
+    }
+
+    [Fact]
+    public async Task AnAgentWhosePlanIsRefusedIsCancelled()
+    {
+        var agent = new FakeAgentRuntime { Plan = new string('a', AgentOutputLimits.MaxPlanLength + 1) };
+
+        var lines = await DispatchAsync(agent);
+
+        Assert.EndsWith("stopped with RefusedOutputException.", lines[^1], StringComparison.Ordinal);
+        Assert.Equal([_run.Operation], agent.Cancelled);
+        Assert.IsType<AgentStoppedEntry>(Assert.Single(_run.Thread));
     }
 
     private async Task<IReadOnlyList<string>> DispatchAsync(FakeAgentRuntime agent)

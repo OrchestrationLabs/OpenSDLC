@@ -3,6 +3,7 @@ using OpenSDLC.Modules.Execution.Contracts.Approvals;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
+using OpenSDLC.Modules.Execution.Domain.Rules;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 using OpenSDLC.SharedKernel;
 
@@ -67,8 +68,19 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         return true;
     }
 
-    public void ProposePlan(int revision, string text, DateTimeOffset time, bool isSimulated) =>
-        _thread.Add(new PlanEntry(Next(time, isSimulated), revision, text));
+    /// <summary>Adds the plan exactly as the agent wrote it. A plan over the limit is refused and ends the stage.</summary>
+    public Result<PlanEntry, AgentOutputRefusal> ProposePlan(
+        int revision, string text, DateTimeOffset time, bool isSimulated)
+    {
+        if (text.Length > AgentOutputLimits.MaxPlanLength)
+        {
+            return Refuse(AgentOutputRefusal.PlanTooLong, AgentOutputLimits.MaxPlanLength, time);
+        }
+
+        var plan = new PlanEntry(Next(time, isSimulated), revision, text);
+        _thread.Add(plan);
+        return plan;
+    }
 
     public void Ask(QuestionId question, string prompt, DateTimeOffset time, bool isSimulated)
     {
@@ -88,19 +100,26 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         _thread.Add(new StageFinishedEntry(Next(time, isSimulated)));
     }
 
-    public void ProposePatch(string patch, DateTimeOffset time, bool isSimulated) =>
-        _thread.Add(new PatchEntry(Next(time, isSimulated), patch));
+    /// <summary>Adds the patch exactly as the agent wrote it. A patch over the limit is refused and ends the stage.</summary>
+    public Result<PatchEntry, AgentOutputRefusal> ProposePatch(string patch, DateTimeOffset time, bool isSimulated)
+    {
+        if (patch.Length > AgentOutputLimits.MaxPatchLength)
+        {
+            return Refuse(AgentOutputRefusal.PatchTooLong, AgentOutputLimits.MaxPatchLength, time);
+        }
+
+        var proposed = new PatchEntry(Next(time, isSimulated), patch);
+        _thread.Add(proposed);
+        return proposed;
+    }
 
     /// <summary>Closes the stage after an error of its agent. Work that already ended changes nothing.</summary>
     public void StopAgent(OperationId operation, DateTimeOffset time)
     {
-        if (operation != Operation || HasEnded)
+        if (operation == Operation && !HasEnded)
         {
-            return;
+            Stop(refused: null, time);
         }
-
-        _openQuestion = null;
-        _thread.Add(new AgentStoppedEntry(Next(time, isSimulated: false)));
     }
 
     public bool HasApproved(PlanApproval approval) => _thread
@@ -164,6 +183,18 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         StageName.Implementation => entry is PatchEntry,
         _ => throw new UnreachableException($"No result is known for {Stage.Name}."),
     };
+
+    private AgentOutputRefusal Refuse(AgentOutputRefusal refusal, int maxLength, DateTimeOffset time)
+    {
+        Stop(new RefusedOutput(refusal, maxLength), time);
+        return refusal;
+    }
+
+    private void Stop(RefusedOutput? refused, DateTimeOffset time)
+    {
+        _openQuestion = null;
+        _thread.Add(new AgentStoppedEntry(Next(time, isSimulated: false), refused));
+    }
 
     private PlanEntry? WaitingPlan() => StageThread.Any(entry => entry is StageFinishedEntry)
         ? StageThread.OfType<PlanEntry>().LastOrDefault()
