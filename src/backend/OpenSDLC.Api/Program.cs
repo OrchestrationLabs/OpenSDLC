@@ -14,6 +14,7 @@ builder.AddServiceDefaults();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOperatorSession();
 builder.Services.AddRequestLimits();
+builder.Services.AddEmptyErrorResponses();
 builder.Services.AddSingleton<EventStreamLifetime>();
 builder.Services.AddOfflineAgent();
 builder.Services.AddExecutionModule();
@@ -24,6 +25,7 @@ var app = builder.Build();
 
 await app.Services.MigrateProjectsAsync(app.Lifetime.ApplicationStopping);
 
+app.UseEmptyErrorResponses();
 app.UseOperatorSession();
 app.UseRateLimiter();
 

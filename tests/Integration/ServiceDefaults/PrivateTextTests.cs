@@ -28,15 +28,16 @@ public sealed class PrivateTextTests(ApiFixture api)
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task WhatAPersonWritesAndTheSecretReachNoLogAndNoTrace()
+    public async Task NoPrivateTextSecretCookieOrTokenReachesALogOrATrace()
     {
         using var logs = new LogRecorder();
         using var spans = new SpanRecorder();
         await using var host = Start(logs, spans);
-        using var client = await host.CreateSignedInClientAsync();
+        using var client = host.CreatePageClient();
+        using var signedIn = await client.SignInAsync();
+        var token = await client.UseTokenOfAsync(signedIn);
+        string[] privateTexts = [Marker, ApiFixture.Secret, token, .. CookiesOf(signedIn)];
 
-        using var session = await client.GetAsync(OperatorClients.Session, Token);
-        var token = await client.UseTokenOfAsync(session);
         await PostAsync(client, SessionEndpoints.Path, $"{{\"secret\":\"{Marker}\"}}");
         await PostAsync(client, SessionEndpoints.Path, $"{{{Marker}");
         await PostAsync(client, ProjectEndpoints.Path, $"{{\"name\":\"{Marker}\"}}");
@@ -50,8 +51,12 @@ public sealed class PrivateTextTests(ApiFixture api)
         Assert.Contains(spans.Lines, line => line.Contains("INSERT INTO projects", StringComparison.Ordinal));
         Assert.DoesNotContain(
             logs.Lines.Concat(spans.Lines),
-            line => new[] { Marker, ApiFixture.Secret, token }.Any(text => line.Contains(text, StringComparison.Ordinal)));
+            line => privateTexts.Any(text => line.Contains(text, StringComparison.Ordinal)));
     }
+
+    /// <summary>The values of the session cookie and the CSRF cookie.</summary>
+    private static IEnumerable<string> CookiesOf(HttpResponseMessage signedIn) =>
+        signedIn.Headers.GetValues("Set-Cookie").Select(cookie => cookie.Split(';')[0].Split('=', 2)[1]);
 
     private WebApplicationFactory<Program> Start(LogRecorder logs, SpanRecorder spans) => api.StartApi(services =>
     {
