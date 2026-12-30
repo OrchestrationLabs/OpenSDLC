@@ -14,6 +14,16 @@ The adapter SHALL enforce permissions and limits throughout a session.
 - **WHEN** quota, retry allowance or an enforced budget is exhausted
 - **THEN** work pauses without another attempt or paid fallback
 
+#### Scenario: Endless requests
+
+- **WHEN** the provider ends every reply early, the runtime keeps asking and the adapter is not running
+- **THEN** the gateway refuses the next request at the limit and the run pauses with the reason
+
+#### Scenario: Agent approves itself
+
+- **WHEN** an agent uses the runtime's own password to approve its request
+- **THEN** the sandbox and the gateway still block what the assignment does not allow, and no other assignment is reachable
+
 #### Scenario: Unknown cost
 
 - **WHEN** a provider omits spend
@@ -32,6 +42,21 @@ The adapter SHALL preserve the outcome across reconnects.
 
 - **WHEN** an authorized assignment completes
 - **THEN** the caller receives ordered progress and a patch tied to the base commit
+
+#### Scenario: Interrupted work
+
+- **WHEN** the runtime crashed during the work and the same start arrives again
+- **THEN** the adapter inspects the session and the run pauses, without a second execution
+
+#### Scenario: Simultaneous starts
+
+- **WHEN** one operation is started several times at the same moment
+- **THEN** one session exists
+
+#### Scenario: Stopping
+
+- **WHEN** a run is cancelled while a detached process of the agent still runs
+- **THEN** the run shows Stopping and no replacement starts until the sandbox and its processes are verified gone
 
 #### Scenario: Cancellation
 

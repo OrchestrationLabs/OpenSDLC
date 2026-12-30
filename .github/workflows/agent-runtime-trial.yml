@@ -1,0 +1,41 @@
+name: Agent runtime trial
+
+# Repeats the offline OpenCode probes when they change, and by hand before an upgrade of OpenCode.
+# npm checks the download against the lockfile. The model is a fake, and no secret is used.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - trials/AgentRuntime/**
+      - Directory.*.props
+      - global.json
+      - .github/workflows/agent-runtime-trial.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: agent-runtime-trial-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  probes:
+    name: OpenCode probes with a fake model
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: src/frontend/.node-version
+      - run: dotnet test --project trials/AgentRuntime --output Detailed

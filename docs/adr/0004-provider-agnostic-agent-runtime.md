@@ -18,6 +18,7 @@
 | Pause and resume | Not supported. Only an abort followed by new input | Wait for a safe boundary |
 | Abort and confirm stop | Offline: partly. The shell and its child end. A detached process survives, and the reply is always `true` | Block work requiring cancellation |
 | Keep the assignment and the approved plan when a long session is shortened | Offline: not guaranteed. Only what the summary repeats survives. Shortening can be turned off, or the plan kept in an instructions file | Keep each session short enough that nothing is shortened |
+| Repeat a start after a crash | Offline: unsafe. Interrupted work runs again, and simultaneous starts create a session each | Inspect the session, then pause for a person |
 | Report token use | Offline: works. Missing numbers look like zero, and a reply that ends early is requested again without a limit | Enforce time and attempt limits only |
 | OpenCode runs inside OpenShell with injected provider credentials | Untested | Block live access until gateway-only injection is verified |
 | Host reaches the OpenCode API inside the sandbox and rejoins a session after a disconnect | Untested | Pause for manual inspection |

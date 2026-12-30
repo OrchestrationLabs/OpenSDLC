@@ -9,3 +9,13 @@
 - [ ] 1.3 After [operator authentication](../authenticate-local-operator/tasks.md) and with explicit authorization, verify OpenCode inside OpenShell with gateway injection using a dummy credential first. Then compare live streaming, cancellation and patch collection against the fake.
 - [ ] 1.4 From the .NET host, reach the OpenCode API inside OpenShell. Disconnect, then rejoin the original session by ID. Verify no second edit starts. If the session cannot be confirmed, pause for manual inspection.
 - [ ] 1.5 Record commands, versions, limits and results for the [scenarios](specs/agent-session/spec.md). Have another contributor reproduce them.
+
+## Safeguards
+
+Finish 2.1 to 2.4 before 1.3 uses a live model. The [design](design.md#safeguards) gives the reasons.
+
+- [ ] 2.1 Limit model requests and time per assignment at the gateway. Let a fake provider end every reply early, stop the adapter and count the requests that arrive.
+- [ ] 2.2 Give every assignment its own server, sandbox and password. Let a fake agent read the password and approve its own request. Verify that it still reaches nothing that the sandbox forbids, and no other assignment.
+- [ ] 2.3 Cancel by ending the sandbox. Leave a detached process and a stubborn one behind. Verify that both are gone before the run shows Cancelled or a replacement starts.
+- [ ] 2.4 Start one operation several times at once and count one session. Crash the server during the work, repeat the start and verify that nothing runs twice.
+- [ ] 2.5 Verify that the approved plan survives a shortened session with a live model.

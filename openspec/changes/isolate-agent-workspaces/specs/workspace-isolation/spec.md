@@ -16,8 +16,8 @@ The runner SHALL enforce the same restrictions on agents and test children.
 
 #### Scenario: Cleanup
 
-- **WHEN** a test is cancelled
-- **THEN** no child survives and the workspace cannot be reused until cleanup is verified
+- **WHEN** a test or an agent's assignment is cancelled
+- **THEN** no process survives, also none that left its process group, and the workspace cannot be reused until cleanup is verified
 
 #### Scenario: Evidence survives
 
