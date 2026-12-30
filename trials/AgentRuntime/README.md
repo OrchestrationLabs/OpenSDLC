@@ -29,7 +29,7 @@ Run on 2026-12-30 with OpenCode 1.19.6 and .NET 10 on Ubuntu, x64.
 | 3. [Input during work](Probes/MidSessionInputTests.cs) | **Works** | The model sees it at its next request: after the running command, or after the running reply. The same message and part IDs sent three times count once. |
 | 4. [Pause](Probes/PauseTests.cs) | **Cannot** | The API has no such call. After an abort the session takes new input, but the stopped command does not continue. |
 | 5. [Abort](Probes/AbortTests.cs) | **Partly** | The shell and its child end and no further request follows. A child in its own process group survives. The reply is `true` in every case, even for an unknown session. |
-| 6. [Shortening](Probes/ShorteningTests.cs) | **Lost by default** | The next request holds neither the assignment nor the plan, only the model's summary. A plan in an instructions file survives. Shortening can be turned off. |
+| 6. [Shortening](Probes/ShorteningTests.cs) | **Not guaranteed** | The next request holds only the model's summary, so the assignment and the plan are gone unless the summary repeats them. A plan in an instructions file survives. Shortening can be turned off. |
 | 7. [Tokens and cost](Probes/UsageTests.cs) | **Partly** | Reported numbers arrive. Missing numbers and missing prices both look like zero. |
 | 7. [Failing provider](Probes/DroppedConnectionTests.cs) | **Unsafe** | A reply that ends early is requested again at once, without a limit. Status 429 and 500 cause six requests, 401 and 402 one. |
 | 8. [Rejoin](Probes/RejoinTests.cs) | **Partly** | A new client finds the session at work. After a server restart the session is there, but interrupted work looks idle, an open question is gone and a running command goes on. |
@@ -44,7 +44,7 @@ Run on 2026-12-30 with OpenCode 1.19.6 and .NET 10 on Ubuntu, x64.
 - **An abort can return too early.** A child that ignores the first signal still ran when the reply came, and ended seconds later.
 - **An aborted question stays open.** OpenCode accepts its answer with `true`, and nothing happens.
 - **A stopped server does not stop its commands.** After a crash and after a normal stop, the command went on and changed a file while the restarted server called the session idle.
-- **The agent can read OpenCode's own secrets.** An approved command sees the server password and the model key in its environment. With the password it could approve its own requests.
+- **The agent can read OpenCode's own secrets.** An approved command sees the server password and the model key in its environment. That password opens the API that approves requests.
 - **`always` reaches further than one session.** The [documentation](https://opencode.ai/docs/permissions/) limits it to "the current OpenCode session". Another session on the same server was allowed too.
 - **There are two APIs.** The newer one under `/api` ignores the documented [`enabled_providers`](https://opencode.ai/docs/config/) and lists only OpenCode's hosted provider. Its `wait` answers "not available yet". Use the API under `/session`.
 - **Seen by hand, not in a probe.** With the npm registry in reach, the server installed a package on its first request and stopped answering for many seconds. With project configuration allowed, it rewrote a tracked `opencode.json`.

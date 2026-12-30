@@ -63,7 +63,10 @@ public sealed class ProgressStreamTests
         var missed = await HistoryAsync(trial, new Dictionary<string, int> { [session] = 3 });
 
         Assert.Equal(Enumerable.Range(0, all.Count), all.Select(Sequence));
-        Assert.Equal(all.Skip(4).Select(Sequence), missed.Select(Sequence));
+
+        // OpenCode may still write a step after it reports the session as idle.
+        Assert.True(missed.Count >= all.Count - 4);
+        Assert.Equal(Enumerable.Range(4, missed.Count), missed.Select(Sequence));
         Assert.DoesNotContain(all, one => one.GetProperty("type").GetString()!.Contains("delta", StringComparison.Ordinal));
     }
 
