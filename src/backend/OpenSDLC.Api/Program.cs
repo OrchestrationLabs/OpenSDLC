@@ -16,6 +16,7 @@ builder.Services.AddOperatorSession();
 builder.Services.AddRequestLimits();
 builder.Services.AddEmptyErrorResponses();
 builder.Services.AddSingleton<EventStreamLifetime>();
+builder.Services.AddSingleton<RunEventStream>();
 builder.Services.AddOfflineAgent();
 builder.Services.AddExecutionModule();
 builder.Services.AddProjectsModule(

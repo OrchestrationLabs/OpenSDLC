@@ -1,12 +1,10 @@
-import type { ApiClient, ApiFailureReason } from '../../../shared/api';
+import { type ApiClient, type ApiFailureReason, isRecord } from '../../../shared/api';
 import type { HealthClient, HealthStatus, UnavailableReason } from './healthTypes';
 import { HEALTH_PATH, HEALTHY_STATUS } from './healthEndpoint';
 import { CONNECTED, unavailable } from './healthStatuses';
 
 function isHealthy(body: unknown): boolean {
-  return (
-    typeof body === 'object' && body !== null && 'status' in body && body.status === HEALTHY_STATUS
-  );
+  return isRecord(body) && body.status === HEALTHY_STATUS;
 }
 
 function reasonFor(failure: ApiFailureReason): UnavailableReason {

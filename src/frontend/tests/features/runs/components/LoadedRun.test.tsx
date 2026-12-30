@@ -19,6 +19,7 @@ import {
 } from '../../../support/openRun';
 
 const APPROVE = { name: 'Approve revision 2' };
+const CONNECT = { name: 'Connect now' };
 const REMOVE = { name: 'Remove run' };
 const KEEP = { name: 'Keep it' };
 const DELETE = { name: 'Delete for good' };
@@ -167,12 +168,13 @@ test('reading Planning from the board moves only the reader', async () => {
 async function openDrivenRun() {
   const runs = createStubRunClient();
   const followers: ThreadFollower[] = [];
+  const reconnect = vi.fn();
   vi.spyOn(runs, 'follow').mockImplementation((_id, follower) => {
     followers.push(follower);
-    return () => undefined;
+    return { reconnect, stop: () => undefined };
   });
   await openRun(runs);
-  return (connection: ThreadConnection) => {
+  const drive = (connection: ThreadConnection) => {
     act(() => {
       followers.at(-1)?.onEntry(entryWith({ kind: 'plan', revision: 2 }));
       followers.at(-1)?.onEntry(entryWith({ kind: 'stageFinished', sequence: 2 }));
@@ -180,10 +182,11 @@ async function openDrivenRun() {
     });
     return followers.at(-1);
   };
+  return { drive, reconnect };
 }
 
 test('an agent that stops with an error is shown', async () => {
-  const drive = await openDrivenRun();
+  const { drive } = await openDrivenRun();
   const follower = drive('live');
 
   act(() => {
@@ -196,7 +199,7 @@ test('an agent that stops with an error is shown', async () => {
 });
 
 test('an approval that the conversation has not confirmed yet says so and cannot be sent again', async () => {
-  const drive = await openDrivenRun();
+  const { drive } = await openDrivenRun();
   drive('reconnecting');
 
   await userEvent.click(screen.getByRole('button', APPROVE));
@@ -269,8 +272,32 @@ test('says why a run was not removed and keeps it', async () => {
   expect(cardIn('Implementation')).toBeVisible();
 });
 
+test.each([
+  ['reconnecting', 'The connection was lost'],
+  ['unreadable', 'cannot read'],
+] as const)('an operator can connect at once while the conversation is %s', async (connection, reason) => {
+  const { drive, reconnect } = await openDrivenRun();
+  drive(connection);
+  expect(screen.getByRole('status')).toHaveTextContent(reason);
+  expect(entries()).toEqual(['Plan, revision 2', 'Planning finished']);
+
+  screen.getByRole('button', CONNECT).focus();
+  await userEvent.keyboard('{Enter}');
+
+  expect(reconnect).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole('status')).toHaveFocus();
+});
+
+test('a live conversation needs no button to connect', async () => {
+  const { drive } = await openDrivenRun();
+
+  drive('live');
+
+  expect(screen.queryByRole('button', CONNECT)).not.toBeInTheDocument();
+});
+
 test('a run that is gone cannot be approved', async () => {
-  const drive = await openDrivenRun();
+  const { drive } = await openDrivenRun();
 
   drive('gone');
 

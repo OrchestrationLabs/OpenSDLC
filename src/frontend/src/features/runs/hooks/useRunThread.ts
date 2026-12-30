@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import type { RunClient } from '../api';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RunClient, ThreadSubscription } from '../api';
 import type { OpenRunThread, RunThread } from './RunThread';
 
 const LOADING: RunThread = { kind: 'loading' };
@@ -8,10 +8,10 @@ const LOADING: RunThread = { kind: 'loading' };
 export function useRunThread(client: RunClient, runId: string) {
   const [attempt, setAttempt] = useState(0);
   const [thread, setThread] = useState(LOADING);
+  const subscription = useRef<ThreadSubscription>(undefined);
 
   useEffect(() => {
     const controller = new AbortController();
-    let stop: (() => void) | undefined;
     const update = (change: (open: OpenRunThread) => OpenRunThread) => {
       setThread((current) => (current.kind === 'open' ? change(current) : current));
     };
@@ -24,8 +24,8 @@ export function useRunThread(client: RunClient, runId: string) {
         setThread({ kind: 'failed', failure: result });
         return;
       }
-      setThread({ kind: 'open', run: result.value, entries: [], connection: 'reconnecting' });
-      stop = client.follow(runId, {
+      setThread({ kind: 'open', run: result.value, entries: [], connection: 'connecting' });
+      subscription.current = client.follow(runId, {
         onEntry: (entry) => {
           update((open) => ({ ...open, entries: [...open.entries, entry] }));
         },
@@ -37,7 +37,8 @@ export function useRunThread(client: RunClient, runId: string) {
 
     return () => {
       controller.abort();
-      stop?.();
+      subscription.current?.stop();
+      subscription.current = undefined;
     };
   }, [client, runId, attempt]);
 
@@ -45,5 +46,8 @@ export function useRunThread(client: RunClient, runId: string) {
     setThread(LOADING);
     setAttempt((count) => count + 1);
   }, []);
-  return { thread, retry };
+  const reconnect = useCallback(() => {
+    subscription.current?.reconnect();
+  }, []);
+  return { thread, retry, reconnect };
 }

@@ -94,6 +94,16 @@ test.each([
 });
 
 test.each([
+  ['fields of the wrong type', '{"errors":{"text":[{"a":1}]},"detail":{"b":2}}', undefined],
+  ['field errors that cannot be read', '{"errors":{"text":null},"detail":"No."}', 'No.'],
+  ['no object', '["No."]', undefined],
+])('a refusal with %s never passes on anything but text', async (_case, body, detail) => {
+  const result = await clientWith(fetchAnswering(409, body, PROBLEM_TYPE)).get('/things');
+
+  expect(result).toEqual(failed('refused', detail));
+});
+
+test.each([
   ['a missing thing', fetchAnswering(NOT_FOUND_STATUS, ''), 'not-found'],
   ['a server error', fetchAnswering(500, 'oops', 'text/plain'), 'unexpected-response'],
   ['a body that is not JSON', fetchAnswering(200, '<html></html>'), 'unexpected-response'],
