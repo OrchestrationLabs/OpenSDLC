@@ -12,7 +12,7 @@
 
 ## Why OpenSDLC?
 
-[Vibe Kanban](https://vibekanban.com/docs/workspaces/index) organizes coding sessions in workspaces. OpenSDLC is for people who want each column to define the work, required evidence and approval rules. The stage thread shows why a card advanced or stopped.
+[Aixle Flow](https://github.com/AixleHQ/flow), [Fusion](https://github.com/Runfusion/Fusion) and [Kandev](https://github.com/kdlbs/kandev) also run coding agents from a board. OpenSDLC aims for the same basics in a small tool that one person runs. Each column defines the work, the required evidence and the approval rules. The stage thread shows why a card advanced or stopped.
 
 It is a board, not a waterfall. The stages apply to one small card at a time, and many cards move independently. From v0.2 agents pull ready cards within a [work limit](../openspec/changes/pull-ready-work/design.md#pull), as in Kanban.
 
