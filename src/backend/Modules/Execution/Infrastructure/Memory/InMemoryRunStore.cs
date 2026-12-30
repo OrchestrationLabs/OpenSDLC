@@ -2,6 +2,7 @@ using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
+using OpenSDLC.SharedKernel;
 
 namespace OpenSDLC.Modules.Execution.Infrastructure.Memory;
 
@@ -45,19 +46,26 @@ internal sealed class InMemoryRunStore : IRunStore
     public Task<IAsyncEnumerable<ThreadEntry>?> FollowAsync(RunId id, int after, CancellationToken cancellation) =>
         Task.FromResult(Find(id)?.FollowAsync(after, cancellation));
 
-    public Task RemoveAsync(RunId id, CancellationToken cancellation)
+    public Task<Result<TValue, TRefusal>?> RemoveAsync<TValue, TRefusal>(
+        RunId id, Func<Run, Result<TValue, TRefusal>> decide, CancellationToken cancellation)
+        where TValue : class
+        where TRefusal : struct, Enum
     {
         cancellation.ThrowIfCancellationRequested();
 
         lock (_gate)
         {
-            if (_runs.Remove(id, out var removed))
-            {
-                removed.Close();
-            }
-        }
+            var stored = _runs.GetValueOrDefault(id);
+            var decided = stored?.Use(decide);
 
-        return Task.CompletedTask;
+            if (decided?.Value is not null)
+            {
+                _runs.Remove(id);
+                stored!.Close();
+            }
+
+            return Task.FromResult(decided);
+        }
     }
 
     private StoredRun? Find(RunId id)

@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.AspNetCore.Mvc.Testing;
 using OpenSDLC.IntegrationTests.Support.Clients;
+using OpenSDLC.IntegrationTests.Support.Files;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 
 namespace OpenSDLC.IntegrationTests.Api.Sessions;
@@ -37,7 +38,7 @@ public sealed class OperatorSecretTests(ApiFixture api) : IDisposable
     {
         if (OperatingSystem.IsWindows())
         {
-            Assert.Skip("Windows protects the user folder itself.");
+            Assert.Skip("On Windows the folder decides who may open the file.");
             return;
         }
 
@@ -56,10 +57,35 @@ public sealed class OperatorSecretTests(ApiFixture api) : IDisposable
     public async Task AnIncompleteSecretStopsTheStart(string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(SecretFile)!);
-        await File.WriteAllTextAsync(SecretFile, content, Token);
+        await OwnerFile.WriteAsync(SecretFile, content);
         await using var host = Start();
 
-        Assert.Contains(SecretFile, Assert.Throws<InvalidOperationException>(host.CreateClient).Message, StringComparison.Ordinal);
+        Assert.Equal(
+            $"{SecretFile} holds no complete secret. Delete it and start again.",
+            Assert.Throws<InvalidOperationException>(host.CreateClient).Message);
+    }
+
+    [Theory]
+    [InlineData(UnixFileMode.GroupRead)]
+    [InlineData(UnixFileMode.OtherRead)]
+    [InlineData(UnixFileMode.OtherWrite)]
+    public async Task ASecretThatOtherUsersMayOpenStopsTheStart(UnixFileMode opened)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("On Windows the folder decides who may open the file.");
+            return;
+        }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(SecretFile)!);
+        await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
+        File.SetUnixFileMode(SecretFile, File.GetUnixFileMode(SecretFile) | opened);
+        await using var host = Start();
+
+        Assert.StartsWith(
+            $"Other users may open {SecretFile}.",
+            Assert.Throws<InvalidOperationException>(host.CreateClient).Message,
+            StringComparison.Ordinal);
     }
 
     public void Dispose() => _userFolder.Delete(recursive: true);

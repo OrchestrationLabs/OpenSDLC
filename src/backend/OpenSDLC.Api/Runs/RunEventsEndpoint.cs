@@ -18,6 +18,9 @@ public static class RunEventsEndpoint
 
     public const string LastEventIdHeader = "Last-Event-ID";
 
+    /// <summary>An empty comment. Browsers ignore it, and it opens the stream before there is an entry.</summary>
+    private const string Opening = ":\n\n";
+
     internal static IEndpointRouteBuilder MapRunEvents(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet(Path, StreamAsync)
@@ -45,6 +48,7 @@ public static class RunEventsEndpoint
     {
         using var ending = lifetime.EndOf(http);
         await using var reader = entries.GetAsyncEnumerator(ending.Token);
+        await http.Response.WriteAsync(Opening, http.RequestAborted);
 
         while (await HasNextAsync(reader, ending.Token))
         {

@@ -65,6 +65,19 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task AStreamWithNothingNewOpensAtOnce()
+    {
+        var run = await Runs.StartAsync(DemoRun.New());
+        await QuestionAsync(run);
+        var address = RunApi.Relative($"{RunApi.EventsOf(run)}?after={DemoRun.EntriesBeforeTheAnswer}");
+
+        using var stream = await _client.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, Token)
+            .WaitAsync(TimeSpan.FromSeconds(10), Token);
+
+        Assert.Equal(HttpStatusCode.OK, stream.StatusCode);
+    }
+
+    [Fact]
     public async Task ARepeatedStartReturnsTheSameRun()
     {
         var start = DemoRun.New();

@@ -27,7 +27,9 @@ The API creates a secret for this installation on its first start. Print it, the
 cat ~/.opensdlc/operator-secret
 ```
 
-- Only your user account can read the file. The API logs where the file is, never what it holds.
+- On Linux and macOS only your user account can read the file. The API does not start when other users may open it.
+- On Windows the folder decides who can read it. Your user folder keeps other users out, but not administrators. Choose a private folder if you move the file.
+- The API logs where the file is, never what it holds.
 - The setting `OperatorSecretFile` of the API names another file, for example as an environment variable.
 - To replace the secret, delete the file and restart the API.
 - A session lasts 12 hours. It ends earlier when you press **Sign out** or the API restarts.
@@ -79,7 +81,7 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
 - When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
 - The sign-in form takes the place of a page that needs a session, at the same address. When a session expires, the page stays loaded behind the form and keeps its unsent text.
-- **Remove run** appears on a finished run. It deletes the conversation and makes room in the API for another run. No page lists the runs, so open a finished one by its address.
+- **Remove run** appears on a finished run and asks again before it deletes the conversation. That makes room in the API for another run. No page lists the runs, so open a finished one by its address.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
 - A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
 - The card stands in the current stage and shows one status. **Read Planning** opens an earlier conversation and does not move the card.

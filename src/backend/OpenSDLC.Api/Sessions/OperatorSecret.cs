@@ -3,7 +3,7 @@ using System.Text;
 
 namespace OpenSDLC.Api.Sessions;
 
-/// <summary>The secret of this installation, kept in a file that only the current user may read.</summary>
+/// <summary>The secret of this installation, kept in a file. On Windows the folder decides who may read it.</summary>
 internal sealed class OperatorSecret
 {
     /// <summary>Hexadecimal digits, so 256 random bits.</summary>
@@ -13,11 +13,15 @@ internal sealed class OperatorSecret
 
     private const UnixFileMode OwnerFile = UnixFileMode.UserRead | UnixFileMode.UserWrite;
 
+    private const UnixFileMode OtherUsers =
+        UnixFileMode.GroupRead | UnixFileMode.GroupWrite | UnixFileMode.GroupExecute
+        | UnixFileMode.OtherRead | UnixFileMode.OtherWrite | UnixFileMode.OtherExecute;
+
     private readonly byte[] _value;
 
     private OperatorSecret(string value) => _value = Encoding.UTF8.GetBytes(value);
 
-    /// <summary>Reads the secret, and generates it first when the file does not exist.</summary>
+    /// <summary>Reads the secret, and generates it first when the file does not exist. Throws when other users may open the file.</summary>
     public static OperatorSecret ReadOrCreate(string path)
     {
         if (!File.Exists(path))
@@ -25,6 +29,7 @@ internal sealed class OperatorSecret
             Create(path);
         }
 
+        RefuseOtherUsers(path);
         var value = File.ReadAllText(path).Trim();
 
         return value.Length >= Length
@@ -36,12 +41,19 @@ internal sealed class OperatorSecret
     public bool Matches(string? given) =>
         given is not null && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given.Trim()), _value);
 
+    private static void RefuseOtherUsers(string path)
+    {
+        if (!OperatingSystem.IsWindows() && (File.GetUnixFileMode(path) & OtherUsers) != UnixFileMode.None)
+        {
+            throw new InvalidOperationException($"Other users may open {path}. Allow only its owner, or delete it and start again.");
+        }
+    }
+
     private static void Create(string path)
     {
         var folder = Path.GetDirectoryName(Path.GetFullPath(path))!;
         var options = new FileStreamOptions { Mode = FileMode.CreateNew, Access = FileAccess.Write };
 
-        // On Windows the user folder already keeps other users out.
         if (OperatingSystem.IsWindows())
         {
             Directory.CreateDirectory(folder);

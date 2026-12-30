@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using OpenSDLC.IntegrationTests.Support.Files;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 using Testcontainers.PostgreSql;
 
@@ -32,7 +33,7 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await File.WriteAllTextAsync(SecretFile, Secret);
+        await OwnerFile.WriteAsync(SecretFile, Secret);
         await _database.StartAsync();
     }
 
