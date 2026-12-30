@@ -33,6 +33,7 @@ public static class TrialHost
         builder.Services.AddSingleton(_ => NpgsqlDataSource.Create(connection));
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddSingleton<AgentLedger>();
+        builder.Services.AddSingleton<RemoteWork>();
         builder.Services.AddSingleton<IWorkflowStore, PostgresWorkflowStore>();
         builder.Services.AddSingleton<IAgent, PromptAgent>();
         replace?.Invoke(builder.Services);

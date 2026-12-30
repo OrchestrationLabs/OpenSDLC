@@ -32,6 +32,7 @@ public sealed class TrialDatabase : IAsyncDisposable
             create table assignments (
                 run uuid not null, attempt uuid not null, agent int not null, stage text not null,
                 deliveries int not null, primary key (attempt, agent));
+            create table remote_work (run uuid not null, attempt uuid not null, agent int not null, stage text not null);
             """);
         await create.ExecuteNonQueryAsync(Token);
         return database;
@@ -113,6 +114,15 @@ public sealed class TrialDatabase : IAsyncDisposable
         }
 
         return found;
+    }
+
+    /// <summary>The stage of every piece of work done outside OpenSDLC. Work done twice is listed twice.</summary>
+    public async Task<string[]> RemoteWorkAsync(Guid run)
+    {
+        await using var select = _database.CreateCommand(
+            "select coalesce(array_agg(stage order by stage), '{}') from remote_work where run = $1");
+        select.Parameters.AddWithValue(run);
+        return (string[])(await select.ExecuteScalarAsync(Token))!;
     }
 
     public Task<long> DeadLettersAsync() => ScalarAsync<long>("select count(*) from wolverine.wolverine_dead_letters");

@@ -19,6 +19,9 @@ public static class TrialFaults
             case nameof(HangingAgent):
                 services.AddSingleton<IAgent, HangingAgent>();
                 break;
+            case nameof(HangingAfterWorkAgent):
+                services.AddSingleton<IAgent, HangingAfterWorkAgent>();
+                break;
             case nameof(HangingWorkflowStore):
                 services.AddSingleton<PostgresWorkflowStore>();
                 services.AddSingleton<IWorkflowStore, HangingWorkflowStore>();

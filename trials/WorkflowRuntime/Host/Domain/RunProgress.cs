@@ -41,6 +41,12 @@ public sealed class RunProgress
             return null;
         }
 
+        if (result.Agent < 1 || result.Agent > workflow.Find(Column).Agents)
+        {
+            Add(RunEventKind.Ignored, $"Agent {result.Agent} has no assignment.", now);
+            return null;
+        }
+
         if (!Results.TryAdd(result.Agent, result.Text))
         {
             Add(RunEventKind.Ignored, $"Agent {result.Agent} already has a result.", now);

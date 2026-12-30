@@ -7,11 +7,12 @@ namespace OpenSDLC.Trials.WorkflowRuntime.Tests.Gates;
 /// <summary>Gate 1. The process dies while a handler runs, and a fresh host starts on the same database.</summary>
 public sealed class KilledMidStepTests(PostgresFixture postgres)
 {
-    /// <param name="fault">Where the process dies: in the agent's handler or in the saga's.</param>
-    /// <param name="deliveries">How often the agent gets the assignment. It starts the work once.</param>
+    /// <param name="fault">Where the process dies: before or after the agent's work, or in the saga's handler.</param>
+    /// <param name="deliveries">How often the agent gets the assignment. The work is done once.</param>
     /// <param name="ordered">Whether each run is handled in order.</param>
     [Theory]
     [InlineData(nameof(HangingAgent), 2, false)]
+    [InlineData(nameof(HangingAfterWorkAgent), 2, false)]
     [InlineData(nameof(HangingWorkflowStore), 1, false)]
     [InlineData(nameof(HangingWorkflowStore), 1, true)]
     public async Task TheStepCompletesOnceAfterAKill(string fault, int deliveries, bool ordered)
@@ -41,5 +42,6 @@ public sealed class KilledMidStepTests(PostgresFixture postgres)
         Assert.Equal(
             [(Columns.Build, 1), (Columns.Plan, deliveries)],
             (await database.AssignmentsAsync(run)).Select(one => (one.Stage, one.Deliveries)));
+        Assert.Equal([Columns.Build, Columns.Plan], await database.RemoteWorkAsync(run));
     }
 }

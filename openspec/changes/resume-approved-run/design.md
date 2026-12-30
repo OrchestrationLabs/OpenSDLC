@@ -18,6 +18,8 @@ Test [workflow recovery](../../../docs/adr/0002-workflow-orchestration.md) and [
 - Handle a message for a finished run without throwing.
 - v0.1 routes stay linear with one agent per stage. The trial completes two fake assignments together only to prove the v0.2 join.
 - Retry on a saga concurrency conflict. The [trial](../../../trials/WorkflowRuntime/README.md#what-it-showed) showed that retries run out when many agents of one stage finish together. Handle each run's messages in order before a stage may have more than one agent.
+- On Resume, [inspect the previous attempt](../recover-interrupted-execution/design.md#dispatch) of each unfinished agent before replacing it, because it may still be working. Before a stage may have more than one agent, keep the accepted results and start only the agents without one. Start all of them again only when their inputs changed.
+- Accept a result only from an agent that the current attempt assigned.
 - Set retry policies per exception type. Turn on fault events so a dead-lettered message pauses its run with the reason shown.
 - Store run events with Marten or with EF Core saga storage and an events table. A [comparison after acceptance](tasks.md#after-acceptance) decides which.
 

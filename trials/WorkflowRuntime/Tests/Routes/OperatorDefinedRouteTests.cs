@@ -1,4 +1,7 @@
+using Microsoft.Extensions.DependencyInjection;
+using OpenSDLC.Trials.WorkflowRuntime.Agents;
 using OpenSDLC.Trials.WorkflowRuntime.Domain;
+using OpenSDLC.Trials.WorkflowRuntime.Fakes;
 using OpenSDLC.Trials.WorkflowRuntime.Messages;
 using OpenSDLC.Trials.WorkflowRuntime.Tests.Support;
 
@@ -38,6 +41,27 @@ public sealed class OperatorDefinedRouteTests(PostgresFixture postgres)
 
         await database.PublishAsync(3, "Triage", OtherColumns);
         Assert.Equal(["Triage", "Security", "Release notes"], await RouteAsync(database, host, 3));
+    }
+
+    [Fact]
+    public async Task AWaitingRunKeepsItsVersionWhenANewOneIsPublished()
+    {
+        await using var database = await postgres.CreateDatabaseAsync();
+        await database.PublishAsync(1, "Plan", Columns.PlanThenBuild);
+        await using var host = await RunningHost.StartAsync(
+            database, services => services.AddSingleton<IAgent, SilentAgent>());
+        var (waiting, later) = (Guid.NewGuid(), Guid.NewGuid());
+        await host.SendAsync(new StartRun(waiting, 1));
+        var plan = await database.WaitForAsync(waiting, progress => progress.Column == "Plan");
+
+        // In version 2 Plan is the last column, so a run that followed it would finish.
+        await database.PublishAsync(2, "Build", BuildThenPlan);
+        await host.SendAsync(new StartRun(later, 2));
+        await database.WaitForAsync(later, progress => progress.Column == "Build");
+        await host.SendAsync(new AssignmentCompleted(waiting, plan.Attempt, 1, "Planned"));
+
+        var moved = await database.WaitForAsync(waiting, progress => progress.Attempt != plan.Attempt || progress.Status == RunStatus.Finished);
+        Assert.Equal((1, "Build", RunStatus.Running), (moved.WorkflowVersion, moved.Column, moved.Status));
     }
 
     private static async Task<IEnumerable<string>> RouteAsync(TrialDatabase database, RunningHost host, int version)

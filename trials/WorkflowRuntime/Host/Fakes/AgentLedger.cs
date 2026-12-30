@@ -4,8 +4,7 @@ using OpenSDLC.Trials.WorkflowRuntime.Messages;
 namespace OpenSDLC.Trials.WorkflowRuntime.Fakes;
 
 /// <summary>
-/// What a fake agent remembers, outside the saga's transaction. A repeated delivery of the same assignment
-/// raises the count and starts nothing new.
+/// How often a fake agent received each assignment. It is written outside the saga's transaction, so a kill keeps it.
 /// </summary>
 public sealed class AgentLedger(NpgsqlDataSource database)
 {
