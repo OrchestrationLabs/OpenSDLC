@@ -13,6 +13,7 @@
 ## One-time link
 
 - The operator runs a command. It reads the secret file, asks the running API for a code and prints a link. Pasting the secret keeps working.
+- The sign-in page shows the command with a **Copy** button. It cannot create the link itself: before sign-in, any other program on the computer could ask for one too. The command proves who asks, because it can read the secret file.
 - The link carries a random code, never the secret. The code works once, for two minutes, and is kept in memory only.
 - Put the code after the `#` of the address, because a browser does not send that part to a server. The page removes it from the address and exchanges it for a session with a normal sign-in request. Origin check and attempt limit stay the same.
 

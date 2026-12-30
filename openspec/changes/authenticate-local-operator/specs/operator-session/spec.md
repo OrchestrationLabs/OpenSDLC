@@ -19,6 +19,11 @@ OpenSDLC SHALL require a current operator session and protect every write agains
 - **WHEN** the operator opens a fresh sign-in link
 - **THEN** a session starts, and the address and the logs keep neither the code nor the secret
 
+#### Scenario: Link asked for without the secret
+
+- **WHEN** a page or program asks the API for a sign-in link without the secret
+- **THEN** it gets no link, and the sign-in page shows the command to run instead
+
 #### Scenario: Used or expired link
 
 - **WHEN** a sign-in link is opened a second time or after it has expired
