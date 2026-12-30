@@ -26,7 +26,7 @@ function withImportBoundaries(root) {
 }
 
 export default defineConfig([
-  globalIgnores(['dist', 'coverage', `${LINT_FIXTURES}/**`]),
+  globalIgnores(['dist', 'coverage', '.stryker-tmp', `${LINT_FIXTURES}/**`]),
   {
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended],

@@ -69,7 +69,7 @@ The build fails on a warning or a broken [code rule](src/backend/README.md#code-
 |---|---|
 | OpenSpec | Run `openspec validate --all --strict`. Test the scenarios separately. Keep proposals out of current specs until verified and merged. |
 | Documentation | Run `python scripts/check_docs.py` for links, anchors, reachability and the ADR index. Check diagrams, examples and milestone claims by hand. |
-| Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs. Once wired, a [mutation run](#mutation-testing) on the changed code. |
+| Domain or policy | Unit tests for allowed, denied, unknown and boundary inputs. A [mutation run](#mutation-testing) on the changed code. |
 | Module boundary or port | Architecture tests for module references, layer direction, schema access and a framework-free domain. Prove each detector fires on a deliberate violation. |
 | Persistence or execution | PostgreSQL integration test for replay, restart, duplicate delivery, timeout or cancellation as applicable |
 | Agent adapter | Contract tests with fake events, partial failure and lost acknowledgement |
@@ -80,13 +80,25 @@ Run the narrow tests first and then the available suite. Report what passed, wha
 
 ## Mutation testing
 
-Not wired yet. [Task 2.6](openspec/changes/resume-approved-run/tasks.md#after-acceptance) adds Stryker.NET and StrykerJS with the first domain rules. From then on:
+[Stryker.NET](tests/Unit/stryker-config.json) mutates the `Domain` code of each module and runs the unit tests. [StrykerJS](src/frontend/stryker.config.json) mutates the `rules` folders of the UI. Neither runs in CI.
 
-- Mutate `Domain` code in each module and pure logic in the UI. Skip hosts, generated code and tests.
+| Scope | Backend, from `tests/Unit` after `dotnet tool restore` | UI, from `src/frontend` |
+|---|---|---|
+| Full | `for module in Execution Projects; do dotnet stryker -p OpenSDLC.Modules.$module.csproj; done` | `npm run mutation` |
+| Changed code | `for module in Execution Projects; do dotnet stryker -p OpenSDLC.Modules.$module.csproj --since:origin/main; done` | `npm run mutation:changed` |
+
+- A full run takes about one minute for the backend and one and a half for the UI on four cores. Reports are in `tests/Unit/StrykerOutput` and `src/frontend/reports`. Git ignores both.
+- `--since` compares files with your local copy of `origin/main`, so fetch it first. The UI compares with its last run on this machine. Without one it runs in full.
+- First scores on 2026-12-30: Execution 88.89%, Projects 100% and UI rules 94.27%. The tests added for the survivors raised Execution to 93.83% and the UI to 98.09%.
+- Stryker.NET calls its Microsoft Testing Platform runner a preview. Five runs of Execution gave the same result for every mutant. Check a surprising survivor by hand.
+
+Rules:
+
+- Mutate `Domain` code in each module and pure logic in the UI. Skip hosts, generated code and tests. Add a new module to both backend commands.
 - On a pull request that changes that code, run it after the unit tests pass, on the changed code only. Run it in full before a release.
 - For each surviving mutant, add a test for the missed behaviour or explain in the PR why it does not matter.
 - Never exclude files, lower a threshold or mirror the implementation in a test to raise the score.
-- Report the score and the survivors in the PR. Report only until a baseline exists. Then set a failing threshold.
+- Report the score and the survivors in the PR. No score fails a run yet.
 
 ## Collaboration
 

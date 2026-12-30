@@ -109,6 +109,21 @@ public sealed class RunApprovalTests
         Assert.All([stopped, RunBuilder.BuildFinished()], run => Assert.True(run.IsFinished));
     }
 
+    [Fact]
+    public void OnlyWhatTheAgentReportsIsSimulated()
+    {
+        var note = new HumanMessage(new MessageId(Guid.NewGuid()), _planning, null, HumanText.From("note")!);
+
+        _run.Send(note, DateTimeOffset.UnixEpoch);
+        Approve(_run);
+        _run.StopAgent(_run.Operation, DateTimeOffset.UnixEpoch);
+
+        Assert.All(
+            _run.Thread,
+            entry => Assert.Equal(entry is PlanEntry or StageFinishedEntry, entry.Header.IsSimulated));
+        Assert.IsType<AgentStoppedEntry>(_run.Thread[^1]);
+    }
+
     private static Result<PlanEntry, ApprovePlanRefusal> Approve(
         Run run, int revision = 2, StageRunId? stage = null, OperationId operation = default) =>
         run.Approve(

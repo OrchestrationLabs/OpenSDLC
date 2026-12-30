@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "mutate": ["src/features/*/rules/**/*.ts"],
+  "incremental": true,
+  "cleanTempDir": "always",
+  "reporters": ["clear-text", "html"],
+  "clearTextReporter": { "logTests": false, "reportTests": false, "skipFull": true }
+}
