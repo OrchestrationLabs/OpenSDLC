@@ -34,8 +34,10 @@
 
 ## Start
 
-- Start takes the card ID, the ready revision and a command ID. Boards checks that this revision is still ready. Then Execution creates the run.
+- Start takes the card ID, the ready revision and a command ID. In one transaction Boards checks that this revision is still ready, marks the card **Starting**, and saves the command for Execution with the ID of the new run. A second request therefore learns which run has the card, even before that run exists.
+- The command carries the text of that revision, so the run cannot get a later one. While the card is Starting, usually for a moment, nobody can change its text or return it to New. The card says why, with its own icon and word like New and Ready.
 - Execution allows [one active run per card](../review-local-change/design.md#api-and-events) with a unique constraint in PostgreSQL. That constraint prevents double work, whoever asks. A status that a client read earlier does not.
-- No transaction spans the two modules. If the run is refused, the card stays ready with the reason. If the answer is lost, a retry with the same command ID returns the same run.
+- No transaction spans the two modules. If the run is refused, the card is ready again with the reason. If the answer is lost, a retry with the same command ID returns the same run.
+- If no answer comes, Boards asks Execution to withdraw the command. Execution returns the run when it exists. Otherwise it records the command as withdrawn, so that a late delivery starts nothing, and the card is ready again. Never release a card because time has passed.
 - Boards moves the card when it receives the run's first event.
 - Dragging a ready card to the first stage previews Start with Cancel selected, like [every other drag](../../../docs/adr/0007-board-projection.md). Dragging it to a later stage is refused.

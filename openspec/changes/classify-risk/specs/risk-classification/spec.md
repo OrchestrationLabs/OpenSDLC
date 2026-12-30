@@ -56,7 +56,7 @@ Governance SHALL rate the plan and the actual change outside the model. It SHALL
 
 ### Requirement: Earn a low level
 
-The system SHALL rate a change low only when every question asked in that version was answered, the damage is low and the chance is small.
+The system SHALL rate a change low only when every question that is due at that point was answered, the damage is low and the chance is small.
 
 #### Scenario: Unknown file
 
@@ -73,9 +73,19 @@ The system SHALL rate a change low only when every question asked in that versio
 - **WHEN** the operator has not confirmed the project's areas
 - **THEN** no change in that project is low
 
+#### Scenario: Checks that are not due yet
+
+- **WHEN** a plan is rated before a patch exists or a check has run
+- **THEN** its level comes from the questions that a plan can answer, the others show Not due yet and the plan is not blocked for them
+
+#### Scenario: Plan estimate is not proof
+
+- **WHEN** a plan was rated low and the result of a required check is missing at review
+- **THEN** the risk is unknown and the card pauses
+
 #### Scenario: Unknown
 
-- **WHEN** required evidence is missing and a review times out
+- **WHEN** evidence that is due is missing and a review times out
 - **THEN** the card remains paused in the inbox until evidence is provided
 
 ### Requirement: Only raise

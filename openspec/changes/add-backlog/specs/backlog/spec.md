@@ -53,7 +53,17 @@ The system SHALL allow one active run per card.
 - **WHEN** a start succeeds, its answer is lost and the client repeats it
 - **THEN** the client receives the same run and no second agent starts
 
+#### Scenario: Edit during a start
+
+- **WHEN** the operator edits the objective of a card between the check of its revision and the creation of its run
+- **THEN** the edit is refused with the reason and the run has the text that was released
+
+#### Scenario: Start without an answer
+
+- **WHEN** no answer to a start arrives and its command is delivered after the card was released again
+- **THEN** no run starts from that command
+
 #### Scenario: Refused start
 
 - **WHEN** Execution refuses the run
-- **THEN** the card stays ready in the Backlog with the reason
+- **THEN** the card is ready again in the Backlog with the reason

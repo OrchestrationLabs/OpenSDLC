@@ -47,7 +47,7 @@ Download the screened `.patch` from the card. The UI shows the exact base commit
 
 - **New** — Nobody has released the card. Say what you want, how to verify it, which repository it changes and which workflow to use.
 - **Ready** — You read this version and released it. Changing any of those four returns it to New.
-- **Start** — The card moves to the first stage. A card has one active run, so two people or agents cannot start it twice.
+- **Start** — The card shows **Starting** for a moment and moves to the first stage. A card has one active run, so two people or agents cannot start it twice.
 
 **Proposed · v0.2** — Work flows in and starts by itself, within limits you set.
 

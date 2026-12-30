@@ -59,6 +59,16 @@ The system SHALL start at most one pipeline run per commit, environment and deci
 - **WHEN** GitHub accepts the trigger and the answer is lost
 - **THEN** the system finds the run by its operation ID and starts no second one
 
+#### Scenario: Lost answer and no run found
+
+- **WHEN** the answer to a trigger is lost and no pipeline run with its operation ID appears in time
+- **THEN** the deployment shows Unknown, nothing is triggered again and the environment stays blocked until the operator says what happened
+
+#### Scenario: Run appears late
+
+- **WHEN** a pipeline run with the operation ID appears after the deployment became Unknown
+- **THEN** the card links it and no second one starts
+
 #### Scenario: Older commit
 
 - **WHEN** a newer commit is already deployed to the environment

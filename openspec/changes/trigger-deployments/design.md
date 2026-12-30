@@ -26,7 +26,9 @@
 
 - Execution owns the trigger and its operation ID. Governance decides the risk. The pipeline sits behind a port. Start with GitHub Actions and one named workflow per environment. Pass only the commit and the operation ID. Never pass text that an agent or an issue wrote.
 - The host holds a credential that may only start and read that workflow. No agent, prompt, log or workspace sees it. OpenSDLC holds no production credential. Approval rules in GitHub still apply.
-- Save the operation ID before the call. If the answer is lost, look for a pipeline run with that ID before trying again.
+- Save the operation ID before the call. If the answer is lost, look for a pipeline run with that ID. GitHub may show a run only after a while, so not finding it does not prove that nothing started.
+- After 10 minutes without a run the deployment is **Unknown**. Keep looking, send no second trigger, block every other deployment to that environment, turn its automatic mode off and ask the operator to check the pipeline.
+- The operator links the run that they found, or confirms that nothing started. Only then can a new deployment start, with a new operation ID. Keep both in the history. If the first run still appears later, show both and tell the operator.
 
 ## Afterwards
 

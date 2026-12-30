@@ -31,6 +31,22 @@ The system SHALL start ready cards automatically only while the board has pullin
 - **WHEN** the operator starts a card at the moment the board pulls it
 - **THEN** one run exists
 
+#### Scenario: Two triggers together
+
+- **GIVEN** one slot is free, the budget covers one run and two cards are ready
+- **WHEN** two triggers look for work at the same moment
+- **THEN** one card starts and the limit and the budget are not exceeded
+
+#### Scenario: Start refused after the reservation
+
+- **WHEN** Execution refuses the run of a pulled card
+- **THEN** the slot and the reserved money are free again and the card shows the reason
+
+#### Scenario: Restart with an open reservation
+
+- **WHEN** the host stops between a reservation and the answer to its start
+- **THEN** after the restart the reservation belongs to the one run that exists, or is given back when none does
+
 ### Requirement: Stop before harm grows
 
 The system SHALL stop pulling when the budget or repeated failures say so, and SHALL leave the restart to a person.

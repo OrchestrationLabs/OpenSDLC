@@ -5,7 +5,7 @@
 - [ ] 1.1 Collect example changes with expected levels before writing a rule. Include at least twenty dangerous changes of one line or one file, and changes that hide behind a rename, a deletion, a file mode, a link or a generated file.
 - [ ] 1.2 Add the versioned rules for Area, Kind, Undo, Proof, Size and Surprise, and the escalation table. Test exact boundaries, renames, overlapping rules, every cell of the level table and both "two answers" rules.
 - [ ] 1.3 Add the area map with the proposal for a new project and its confirmation. Test that nothing is low before it and that a built-in area cannot be lowered.
-- [ ] 1.4 Evaluate plan and actual evidence. Keep every answer with its reason and invalidate superseded decisions.
+- [ ] 1.4 Evaluate plan and actual evidence. Test every question as answered, not analysed, not due yet, and due but missing. Keep every answer with its reason and invalidate superseded decisions.
 - [ ] 1.5 Wire the inbox to the [authenticated operator](../authenticate-local-operator/tasks.md). Show damage and chance with their deciding answers first. Test denial, unknowns, timeout and the separate confirmation of critical reasons.
 
 ## v0.2
