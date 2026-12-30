@@ -10,6 +10,11 @@ using OpenSDLC.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
+if (args.FirstOrDefault() == SignInLinkCommand.Name)
+{
+    return await SignInLinkCommand.RunAsync(builder.Configuration);
+}
+
 builder.AddServiceDefaults();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOperatorSession();
@@ -37,3 +42,4 @@ app.MapRunEvents();
 app.MapPlanApproval();
 
 await app.RunAsync();
+return 0;

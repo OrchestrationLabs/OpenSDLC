@@ -21,11 +21,17 @@ Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the rele
 
 ## Sign in
 
-The API creates a secret for this installation on its first start. Print it, then paste it into the sign-in page:
+While the API runs, print a sign-in link from the repository root and open it. The sign-in page shows the same command with a **Copy** button.
 
 ```sh
-cat ~/.opensdlc/operator-secret
+dotnet run --no-build --project src/backend/OpenSDLC.Api -- sign-in-link
 ```
+
+- The link works once and for two minutes. A newer link replaces it, and a restart of the API ends it. It holds a random code, never the secret, and the page removes the code from the address.
+- The command reads the secret file and the same settings as the API. If the API uses another address, add `--urls` with it. If the UI does, add `--PageAddress`.
+- For a [published API](../backend/README.md#build-artifact), run `dotnet OpenSDLC.Api.dll sign-in-link` from its folder.
+
+You can also paste the secret itself. The API creates it on its first start in `~/.opensdlc/operator-secret`.
 
 - On Linux and macOS only your user account can read the file. The API does not start when other users may open it.
 - On Windows the folder decides who can read it. Your user folder keeps other users out, but not administrators. Choose a private folder if you move the file.
@@ -33,7 +39,8 @@ cat ~/.opensdlc/operator-secret
 - The setting `OperatorSecretFile` of the API names another file, for example as an environment variable.
 - To replace the secret, delete the file and restart the API.
 - A session lasts 12 hours. It ends earlier when you press **Sign out** or the API restarts.
-- The API takes five attempts a minute. After that, wait a minute.
+- The API takes five attempts a minute. Printing a link and opening it are one attempt each. After that, wait a minute.
+- Signing in or out in one tab does the same in the other tabs of that browser. They keep their unsent text.
 
 ## Configuration
 

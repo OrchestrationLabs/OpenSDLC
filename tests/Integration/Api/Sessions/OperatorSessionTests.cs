@@ -12,7 +12,10 @@ using OpenSDLC.Modules.Execution.Contracts.Threads;
 
 namespace OpenSDLC.IntegrationTests.Api.Sessions;
 
-/// <summary>One test for each scenario of the operator session in <c>openspec/changes/authenticate-local-operator</c>.</summary>
+/// <summary>
+/// One test for each scenario of the operator session in <c>openspec/changes/authenticate-local-operator</c>.
+/// <see cref="OneTimeLinkTests"/> holds the scenarios of the link.
+/// </summary>
 public sealed class OperatorSessionTests(ApiFixture api) : IAsyncLifetime
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);

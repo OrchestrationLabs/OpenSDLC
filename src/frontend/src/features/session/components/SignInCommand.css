@@ -1,0 +1,10 @@
+.sign-in-command {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.sign-in-command code {
+  overflow-wrap: anywhere;
+}

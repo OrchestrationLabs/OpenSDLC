@@ -19,6 +19,8 @@ internal static class SessionSetup
     {
         services.AddSingleton(ReadSecret);
         services.AddSingleton<SessionStore>();
+        services.AddSingleton<SignInCodeStore>();
+        services.AddSingleton<SignInCheck>();
         services.AddSingleton<IAntiforgeryAdditionalDataProvider, SessionTokenBinding>();
         services.AddAntiforgery(options =>
         {
@@ -43,9 +45,11 @@ internal static class SessionSetup
         return app;
     }
 
+    public static string SecretFileIn(IConfiguration settings) => settings[SecretFileSetting] ?? DefaultSecretFile;
+
     private static OperatorSecret ReadSecret(IServiceProvider services)
     {
-        var path = services.GetRequiredService<IConfiguration>()[SecretFileSetting] ?? DefaultSecretFile;
+        var path = SecretFileIn(services.GetRequiredService<IConfiguration>());
         var secret = OperatorSecret.ReadOrCreate(path);
         SessionLog.SecretReady(services.GetRequiredService<ILogger<OperatorSecret>>(), path);
         return secret;

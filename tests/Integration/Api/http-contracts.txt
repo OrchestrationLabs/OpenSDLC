@@ -40,7 +40,12 @@ DELETE /session
 GET /session
   200 application/json SessionResponse { csrfToken: string }
 POST /session
-  body application/json SignInRequest { secret: string? }
+  body application/json SignInRequest { secret: string?, code: string? }
   200 application/json SessionResponse { csrfToken: string }
+  403 application/problem+json ProblemDetails
+  429 application/problem+json ProblemDetails
+POST /session/link
+  body application/json SignInLinkRequest { secret: string? }
+  200 application/json SignInLinkResponse { code: string }
   403 application/problem+json ProblemDetails
   429 application/problem+json ProblemDetails

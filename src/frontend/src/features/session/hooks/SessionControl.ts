@@ -5,6 +5,8 @@ export type SessionState = 'checking' | 'unavailable' | 'signedOut' | 'expired' 
 
 export interface SessionControl {
   readonly state: SessionState;
+  /** Why the last sign-in link opened no session, until the next attempt. */
+  readonly linkFailure: ApiFailure | undefined;
   /** Looks for the session again after the API could not be asked. */
   readonly retry: () => void;
   /** Returns why it failed, or nothing. */

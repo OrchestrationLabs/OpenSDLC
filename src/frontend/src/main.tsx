@@ -6,9 +6,13 @@ import './app/app.css';
 import { createApiClients } from './app/createApiClients';
 import { createAppRoutes } from './app/createAppRoutes';
 import { reloadOnMissingChunk } from './app/reloadOnMissingChunk';
+import { takeSignInCode } from './features/session/api';
 import { loadApiConfig } from './shared/config/loadApiConfig';
 
 const ROOT_ELEMENT_ID = 'root';
+
+// First of all, so that the code of a sign-in link leaves the address whatever happens next.
+const signInCode = takeSignInCode();
 
 const container = document.getElementById(ROOT_ELEMENT_ID);
 if (!container) {
@@ -20,7 +24,11 @@ reloadOnMissingChunk(() => {
 });
 
 const config = await loadApiConfig();
-const router = config && createBrowserRouter(createAppRoutes(createApiClients(config)));
+const clients = config && createApiClients(config);
+const opened =
+  signInCode === undefined ? undefined : await clients?.session.signInWithCode(signInCode);
+const linkFailure = opened?.kind === 'failed' ? opened : undefined;
+const router = clients && createBrowserRouter(createAppRoutes(clients, linkFailure));
 
 createRoot(container).render(
   <StrictMode>

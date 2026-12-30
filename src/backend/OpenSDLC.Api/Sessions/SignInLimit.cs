@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace OpenSDLC.Api.Sessions;
 
-/// <summary>Limits how often anyone may try the secret.</summary>
+/// <summary>Limits how often anyone may try a secret or a code. Every endpoint with this policy counts towards the same limit.</summary>
 internal static class SignInLimit
 {
     public const string Policy = "sign-in";
