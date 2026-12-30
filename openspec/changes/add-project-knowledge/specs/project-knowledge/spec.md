@@ -43,7 +43,7 @@ The system SHALL choose entries by fixed rules and SHALL record what every attem
 #### Scenario: Too much text
 
 - **WHEN** the matching entries exceed the limit
-- **THEN** fixed company-wide entries are sent first and the thread names each entry that was left out
+- **THEN** fixed company-wide entries are sent first and the conversation names each entry that was left out
 
 #### Scenario: Replace a fixed entry
 

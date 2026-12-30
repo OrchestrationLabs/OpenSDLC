@@ -27,7 +27,7 @@
 - Fixed rules choose. No model, search index or embedding.
 - Send entries without paths to every stage. Send an entry with paths when the approved plan or the patch touches them. Before a plan exists, send only the title and paths of those entries.
 - The default limit is 8,000 characters per assignment. Entries without paths may use half of it. Refuse to save one that would go over in any project, and show the longest entries.
-- If the matching entries are still too long, send **Fixed** entries first, then project entries, then other company-wide ones, newer before older. The thread names every entry that was left out.
+- If the matching entries are still too long, send **Fixed** entries first, then project entries, then other company-wide ones, newer before older. The conversation names every entry that was left out.
 - Pass entries as data with their source, separate from the instructions of the agent profile.
 - A run keeps the entries as they were when it started. Each attempt records the IDs, revisions and hash of what it received, as [an input of that stage](../reuse-stage-results/design.md).
 - A run reads only company-wide entries and those of its own project.

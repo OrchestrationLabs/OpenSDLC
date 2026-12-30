@@ -21,6 +21,7 @@ Read the relevant record before changing a design. A proposed decision still nee
 - [0015 · Pull ready work without a person](0015-automatic-pull.md) — Proposed
 - [0016 · Trigger the team's own pipeline](0016-deployment-trigger.md) — Proposed
 - [0017 · Keep project knowledge small and accepted by a person](0017-project-knowledge.md) — Proposed
+- [0018 · Let a Chief of staff advise, not decide](0018-chief-of-staff.md) — Proposed
 
 ## When to add an ADR
 

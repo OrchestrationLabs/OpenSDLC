@@ -6,9 +6,9 @@
 
 **Built · First demo.** It joins the [local app](../openspec/changes/bootstrap-local-stack/tasks.md) and [fake agent](../openspec/specs/offline-agent/spec.md). One card moves through two columns, Planning and Implementation. The [walkthrough](../openspec/changes/review-local-change/tasks.md) is recorded. Two setup checks are open: a [second developer's start](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup) and a pull request that fails CI on purpose.
 
-**Order** — Build the [API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Add [local startup and CI](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup). Once the API exists, add the fake agent and the stage thread. Finish with the walkthrough.
+**Order** — Build the [API](../openspec/changes/bootstrap-local-stack/tasks.md#api) and [UI](../openspec/changes/bootstrap-local-stack/tasks.md#ui) in parallel. Add [local startup and CI](../openspec/changes/bootstrap-local-stack/tasks.md#local-startup). Once the API exists, add the fake agent and the conversation. Finish with the walkthrough.
 
-**Exit** — In the [stage thread](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. Discard the hard-coded two-stage script after the demo. No workflow runtime, OpenCode or sandbox.
+**Exit** — In the [conversation](../openspec/changes/human-agent-collaboration/tasks.md), read a plan and question, answer it, approve the revision separately and see a simulated patch. Discard the hard-coded two-stage script after the demo. No workflow runtime, OpenCode or sandbox.
 
 ## v0.1
 
@@ -27,7 +27,7 @@
 3. After the run saga passes, add [board projection](../openspec/changes/project-board-from-runs/tasks.md), the [backlog](../openspec/changes/add-backlog/tasks.md) and [result reuse](../openspec/changes/reuse-stage-results/tasks.md).
 4. After checks and authentication, add [risk rules](../openspec/changes/classify-risk/tasks.md).
 5. After waits and OpenCode pass, add [interrupted-work recovery](../openspec/changes/recover-interrupted-execution/tasks.md).
-6. Close with the [local review](../openspec/changes/review-local-change/tasks.md) and its v0.1 thread controls.
+6. Close with the [local review](../openspec/changes/review-local-change/tasks.md) and the [conversation of the card](../openspec/changes/human-agent-collaboration/tasks.md).
 
 If an experiment is rejected, revise its ADR before starting dependent work.
 
@@ -40,7 +40,7 @@ If an experiment is rejected, revise its ADR before starting dependent work.
 | v0.2 · Software factory | [Links between cards](../openspec/changes/link-cards/proposal.md), then [automatic pull, GitHub issue import and triage](../openspec/changes/pull-ready-work/proposal.md). [Project knowledge](../openspec/changes/add-project-knowledge/proposal.md), [settings](../openspec/changes/add-settings/proposal.md), [deterministic Supervisor](../openspec/changes/supervise-runs/proposal.md), sequential and parallel assignments, typed handoffs, bounded corrections, conflict resolution and separately approved draft PRs. |
 | v0.3 · Workflow designer | Graph editing, conditions, history, version comparison and templates for bugs, features, documentation and regulated reviews. |
 | v0.4 · Integrations | Show progress on GitHub issues and extend PR handling. [Trigger a deployment](../openspec/changes/trigger-deployments/proposal.md) for low-risk changes, off by default. Explore [read-only MCP](INTEGRATIONS.md#mcp-server) and optional [native OpenSpec](INTEGRATIONS.md#openspec). |
-| v0.5 · Advanced orchestration | In-stage Lead delegation, voting, custom activities, skills and external tools. |
+| v0.5 · Advanced orchestration | [Chief of staff](../openspec/changes/add-chief-of-staff/proposal.md) for the board, in-stage Lead delegation, voting, custom activities, skills and external tools. |
 | v1.0 · Stable release | Reproducible self-hosting, provider switching, explainable approvals, upgrades, migration, retention and restore drills. |
 
 **Known gaps** — Wanted, but not designed yet. Write a proposal before building one.
@@ -52,7 +52,7 @@ If an experiment is rejected, revise its ADR before starting dependent work.
 | Turn a production incident into a card | v0.4 | A failure after a [deployment](../openspec/changes/trigger-deployments/design.md#afterwards) should return as work and as a [risk miss](../openspec/changes/classify-risk/design.md#trust-the-rules). It arrives as New. |
 | One change across several repositories | After v0.4 | A card has one repository. |
 
-**Parked ideas** include a [model-based Supervisor](../openspec/changes/supervise-runs/design.md), [inline comments, forms, mentions and feedback routing](../openspec/changes/human-agent-collaboration/design.md#later-options), plus [configurable re-entry, selective reruns and branching](../openspec/changes/project-board-from-runs/design.md#later-column-settings).
+**Parked ideas** include [inline comments, forms, mentions and feedback routing](../openspec/changes/human-agent-collaboration/design.md#later-options), plus [configurable re-entry, selective reruns and branching](../openspec/changes/project-board-from-runs/design.md#later-column-settings).
 
 <details>
 <summary>Early technical dependencies</summary>

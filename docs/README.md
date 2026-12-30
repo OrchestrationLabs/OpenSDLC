@@ -62,6 +62,7 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 | v0.2 | [Let users adjust how much runs by itself](../openspec/changes/add-settings/proposal.md) |
 | v0.2 | [Remember what a project has learned](../openspec/changes/add-project-knowledge/proposal.md) |
 | v0.4 | [Trigger a deployment for low-risk changes](../openspec/changes/trigger-deployments/proposal.md) |
+| v0.5 | [Talk to one Chief of staff for the board](../openspec/changes/add-chief-of-staff/proposal.md) |
 
 ## Shared vocabulary
 
@@ -73,13 +74,14 @@ Use OpenSpec as the internal backlog. Each proposal links to its design, scenari
 - **Goal** — A card that groups others and never runs itself.
 - **Project knowledge** — Short entries that a person accepted and agents receive.
 - **Stage** — An agent task, a check or a human-only Manual step.
-- **Gate** — A condition for leaving the stage, shown in its thread.
+- **Gate** — A condition for leaving the stage, shown on the card.
+- **Conversation** — Everything said on one card, divided by stage.
 - **Run** — One execution of the card's saved workflow.
 - **Stage run** — One visit to a stage within a workflow run.
 - **Attempt** — One try at an assignment in that stage run.
 - **Run saga** — The one handler in Execution that routes every run.
 - **Human wait** — A pending approval, required question, Manual result or pause.
-- **Lead** — Proposes workers inside a stage. **Supervisor** — A deterministic watchdog across stages in v0.2.
+- **Lead** — Proposes workers inside a stage. **Supervisor** — A deterministic watchdog across stages in v0.2. **Chief of staff** — An optional agent in v0.5 that answers for the whole board and decides nothing.
 
 ## Before changing code
 

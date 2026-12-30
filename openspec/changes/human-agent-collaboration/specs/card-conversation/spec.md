@@ -2,17 +2,33 @@
 
 ### Requirement: Card history
 
-OpenSDLC SHALL preserve authorized conversation history with the stage and attempt that produced each message.
+OpenSDLC SHALL keep one conversation per card and SHALL show the stage and attempt that produced each message.
 
-#### Scenario: Thread first
+#### Scenario: One conversation
 
-- **WHEN** the operator opens a running card
-- **THEN** its current stage thread shows output, questions and inline artifacts in sequence, with review buttons outside chat
+- **WHEN** the operator opens a card in Testing
+- **THEN** Planning, Implementation and Testing appear in one timeline in order, each under its own heading, with review buttons outside the chat
+
+#### Scenario: Stage runs again
+
+- **WHEN** Planning runs a second time after Testing
+- **THEN** a new Planning part appears at the end and the first one is unchanged
+
+#### Scenario: Question while reading older work
+
+- **WHEN** an agent asks a question while the operator reads an earlier stage
+- **THEN** the question appears above the text field and the reading position does not move
 
 #### Scenario: Read older work
 
 - **WHEN** the operator selects an earlier stage and filters for diffs
-- **THEN** the view shows matching references from that thread without moving the card or redirecting messages
+- **THEN** the view shows the matching entries without moving the card or changing who receives a message
+
+#### Scenario: Recipient ends
+
+- **GIVEN** the operator typed a message to the Planning agent and has not sent it
+- **WHEN** the card moves to Implementation
+- **THEN** the text stays and is sent to the coding agent only after the operator confirms the new recipient
 
 #### Scenario: Reconnect
 
@@ -89,5 +105,5 @@ The UI SHALL use independent board and selected-run sequences and show content-f
 #### Scenario: Working while a message is buffered
 
 - **WHEN** an agent is still writing a long response
-- **THEN** the thread shows a working indicator from a fixed activity code without exposing any partial text
+- **THEN** the conversation shows a working indicator from a fixed activity code without exposing any partial text
 - **AND** the indicator clears when the screened response arrives or the attempt stops

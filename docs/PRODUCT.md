@@ -2,7 +2,7 @@
 
 [Start here](README.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 
-**Proposed** — Two [system columns](#system-columns) frame the board. Every other column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see that stage’s thread.
+**Proposed** — Two [system columns](#system-columns) frame the board. Every other column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see its conversation across all stages.
 
 **Phase 0** — In Planning, a fake agent posts a plan and a question. Answer, then approve the revision separately. The card advances to Implementation and shows a simulated patch.
 
@@ -16,7 +16,7 @@ A customer gets two notifications for one payment. You pick a repository and cre
 | --- | --- |
 | Backlog | Your card waits as New. Mark it ready, then start it. |
 | Research | A read-only agent reproduces the bug. |
-| Planning | An agent proposes a fix and test. In this thread, approve the plan, request changes or stop. |
+| Planning | An agent proposes a fix and test. On the card, approve the plan, request changes or stop. |
 | Implementation | A coding agent edits a temporary copy. Your checkout stays untouched. |
 | Testing | The test sends the same event twice and expects one notification. Inspect the diff and results here. Failures include the log. |
 | Closed | The card rests here with its outcome, Completed. |
@@ -130,19 +130,21 @@ Choose **Add column** or **⋯ → Column settings**.
 
 ## Move a card
 
-**Proposed** — To reread Planning, select it in the card panel. The card stays in Testing. Dragging to a prior stage previews **Rerun** or **Revise from here** with **Cancel** selected. A drag alone never runs an agent. Only cards without active runs can be reordered. Renamed or removed columns stay marked **Retired** until their last pinned run ends. [Card statuses](../openspec/changes/project-board-from-runs/design.md#card-status)
+**Proposed** — To reread Planning, choose it in the card's conversation. The card stays in Testing. Dragging to a prior stage previews **Rerun** or **Revise from here** with **Cancel** selected. A drag alone never runs an agent. Only cards without active runs can be reordered. Renamed or removed columns stay marked **Retired** until their last pinned run ends. [Card statuses](../openspec/changes/project-board-from-runs/design.md#card-status)
 
 [Command rules](../openspec/changes/project-board-from-runs/design.md) · [When results expire](../openspec/changes/reuse-stage-results/design.md)
 
 ## Give feedback
 
-Open the card to read agent messages, answer questions and inspect plans, diffs and tests inline. Other views filter the same timeline. Chat never approves work.
+Open the card to read agent messages, answer questions and inspect plans, diffs and tests inline. Chat never approves work.
+
+**Proposed · v0.1** — A card has one conversation. A heading marks each stage, and you can filter by stage. What waits for you stays in view above the text field, and one line always says who receives your message, such as **To: Coding agent · PAY-41**. Phase 0 still shows one stage at a time.
 
 **Proposed · v0.1** — If the agent cannot take [live instructions](../openspec/changes/human-agent-collaboration/design.md), queue them for the next safe point in this attempt. If it ends, offer a revision.
 
 ## Human review
 
-A **gate** is an exit condition in the current stage’s thread. The demo requires plan approval before leaving Planning. A **Manual** stage gets its own human-only column when a person must supply the result.
+A **gate** is an exit condition of the current stage, shown on the card. The demo requires plan approval before leaving Planning. A **Manual** stage gets its own human-only column when a person must supply the result.
 
 - **Approve** this action on this revision only.
 - **Request changes** with a reason. This uses one revision.
@@ -164,6 +166,8 @@ A **gate** is an exit condition in the current stage’s thread. The demo requir
 ## More than one agent
 
 **Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) uses fixed rules to watch for stalled runs, loops and spending across the board. It can propose a pause. The server decides.
+
+**Proposed · v0.5** — The [Chief of staff](../openspec/changes/add-chief-of-staff/design.md) is one optional agent for the whole board. Ask what is stuck or what to do next. Ask it to tell another agent something, check the text and send it. It appears on that card as **From you, via Chief**. It cannot approve, start or deploy anything. You can always write to an agent directly.
 
 - **In order** — Pass results along. Stop on failure.
 - **In parallel** — Wait for required results. Test the combined patch.

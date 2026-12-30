@@ -17,6 +17,7 @@ Add a setting only with the feature that uses it.
 | Triage new cards | Board | Off, On | Off | [Triage](../pull-ready-work/design.md#triage) |
 | Suggest knowledge | Project | Off, On | Off | [Project knowledge](../add-project-knowledge/design.md#suggest-an-entry) |
 | Knowledge per assignment | Project | Characters | 8,000 | Project knowledge |
+| Chief of staff | Board | Off, or an agent profile and a daily budget | Off | [Chief of staff](../add-chief-of-staff/design.md) |
 | Deploy | Environment | Off, Ask, Automatic for low risk | Off | [Deployments](../trigger-deployments/design.md) |
 | Wait and daily limit for automatic deployments | Environment | Minutes, number | 10 minutes, 5 a day | [Deployments](../trigger-deployments/design.md) |
 

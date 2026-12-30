@@ -6,7 +6,7 @@ The board SHALL preserve the route and versions chosen at run start.
 
 #### Scenario: Inspect a prior stage
 
-- **WHEN** the operator opens the Planning thread during Testing
+- **WHEN** the operator selects Planning in the conversation during Testing
 - **THEN** Testing remains current and the agent receives no new work
 
 #### Scenario: Workflow edited
@@ -89,7 +89,7 @@ The local UI SHALL complete one simulated card without the workflow runtime, Ope
 #### Scenario: Two columns
 
 - **WHEN** the operator starts one Planning card, answers the fake question and explicitly approves the revised plan
-- **THEN** the same card enters Implementation and shows a clearly simulated patch in that thread without writing files
+- **THEN** the same card enters Implementation and shows a clearly simulated patch in its conversation without writing files
 
 #### Scenario: Before approval
 
@@ -108,7 +108,7 @@ The board SHALL distinguish exit gates from human-only stages and provide the re
 #### Scenario: Manual stage
 
 - **WHEN** the route reaches a human-only column
-- **THEN** show Needs input in its thread and dispatch no agent
+- **THEN** show Needs input on the card and dispatch no agent
 
 #### Scenario: Download
 

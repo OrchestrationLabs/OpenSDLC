@@ -7,7 +7,7 @@ The board SHALL show one column and one status derived from the run, with identi
 #### Scenario: Inspect history
 
 - **WHEN** the operator selects Planning while Testing is paused
-- **THEN** the Planning thread opens and the card remains paused in Testing with no writes or cost
+- **THEN** the conversation opens at Planning and the card remains paused in Testing with no writes or cost
 
 #### Scenario: Default cancellation
 
