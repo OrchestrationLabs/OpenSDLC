@@ -16,7 +16,7 @@
 |---|---|
 | POST /boards/{id}/order | Sort idle cards only. Never change stage or schedule work. |
 | POST /runs/{id}/commands | Confirm a named command against a target stage and expected revision. A drag sends nothing. |
-| POST /work-items/{id}/runs | Freeze base SHA and workflow version. Return run ID and initial status. |
+| POST /work-items/{id}/runs | Start the named [ready revision](../add-backlog/design.md#start). Freeze base SHA and workflow version. Return run ID and initial status. |
 | GET /runs/{id} | Return stage, projection revision, artifact references, permitted actions and last event sequence. |
 | POST /runs/{id}/stages/{stageRunId}/messages | Accept a note, instruction or correlated answer for an authorized attempt. Decisions require their own command. |
 | POST /approvals/{id}/decisions | Accept a decision, reason and evidence hash. Reject stale or previously resolved requests. |

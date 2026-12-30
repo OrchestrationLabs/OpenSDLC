@@ -20,8 +20,7 @@ erDiagram
     STAGE_RUN ||--o{ ARTIFACT : produces
     WORKFLOW_RUN ||--o{ EXECUTION_EVENT : emits
     STAGE_RUN ||--o{ STAGE_MESSAGE : contains
-    USER }o--|| ROLE : holds
-    USER ||--o{ APPROVAL_REQUEST : receives
+    OPERATOR ||--o{ APPROVAL_REQUEST : receives
     POLICY_VERSION ||--o{ WORKFLOW_RUN : governs
     POLICY_VERSION ||--o{ RISK_ASSESSMENT : evaluates
     STAGE_RUN ||--o{ RISK_ASSESSMENT : records

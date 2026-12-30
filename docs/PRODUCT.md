@@ -2,7 +2,7 @@
 
 [Start here](README.md) · [Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md)
 
-**Proposed** — Each column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see that stage’s thread.
+**Proposed** — Two [system columns](#system-columns) frame the board. Every other column represents one stage through v0.1. Assign an agent, a check or a human step. Open a card to see that stage’s thread.
 
 **Phase 0** — In Planning, a fake agent posts a plan and a question. Answer, then approve the revision separately. The card advances to Implementation and shows a simulated patch.
 
@@ -14,10 +14,12 @@ A customer gets two notifications for one payment. You pick a repository and cre
 
 | Column | What happens |
 | --- | --- |
+| Backlog | Your card waits as New. Mark it ready, then start it. |
 | Research | A read-only agent reproduces the bug. |
 | Planning | An agent proposes a fix and test. In this thread, approve the plan, request changes or stop. |
 | Implementation | A coding agent edits a temporary copy. Your checkout stays untouched. |
 | Testing | The test sends the same event twice and expects one notification. Inspect the diff and results here. Failures include the log. |
+| Closed | The card rests here with its outcome, Completed. |
 
 Download the screened `.patch` from the card. The UI shows the exact base commit to apply it against. Nothing is pushed.
 
@@ -32,6 +34,66 @@ Download the screened `.patch` from the card. The UI shows the exact base commit
 [Mermaid source](assets/diagrams/overview.mmd)
 
 </details>
+
+## System columns
+
+**Proposed · v0.1** — The **Backlog** is always first and **Closed** always last. Both show a lock and the word **System**, a dashed border and no agent. You design the columns between them, which stand under the name and version of your workflow. System columns cannot be renamed, moved or deleted, and the lock says why.
+
+[How they look and behave](../openspec/changes/add-backlog/design.md#how-system-columns-look)
+
+## The backlog
+
+**Proposed · v0.1** — The first column holds work that has not started. Add a card, set its priority and tags, and sort the list. No agent works here.
+
+- **New** — Nobody has released the card. Say what you want, how to verify it, which repository it changes and which workflow to use.
+- **Ready** — You read this version and released it. Changing any of those four returns it to New.
+- **Start** — The card moves to the first stage. A card has one active run, so two people or agents cannot start it twice.
+
+**Proposed · v0.2** — Work flows in and starts by itself, within limits you set.
+
+- **Pull** — Turn it on for a board. Ready cards start by priority while a slot and budget are free. It stops after repeated failures and tells you why.
+- **Import** — Choose a GitHub label. Its open issues arrive as New cards.
+- **Triage** — A read-only agent suggests type, priority, size, duplicates and a workflow. You decide and release.
+
+[Backlog rules](../openspec/changes/add-backlog/design.md) · [Pull, import and triage](../openspec/changes/pull-ready-work/design.md) · [Why a person releases each card](adr/0015-automatic-pull.md)
+
+## Links between cards
+
+**Proposed · v0.2** — Tell the board how cards relate, so that agents work in the right order.
+
+- **Waits for** — *Show refunds on the page* starts only after *Add refunds to the API* is in the code.
+- **Part of** — Split a goal like *Support refunds* into cards. It shows *2 of 5 done*. An agent can suggest the split, and you accept it.
+- **Overlap** — The board warns when two cards will change the same files, or lets the second one wait.
+
+[Link rules](../openspec/changes/link-cards/design.md)
+
+## Project knowledge
+
+**Proposed · v0.2** — Write down what an agent cannot find in the code: conventions, decisions, terms, owners and lessons. Entries apply everywhere or to one project.
+
+- **Suggest** — An agent may suggest an entry after a mistake. Nothing applies until you accept it.
+- **Trace** — Each run shows which entries it received. Withdraw a wrong one and see every run that used it.
+
+An entry is advice. It never grants permission, lowers risk or replaces a check. [Knowledge rules](../openspec/changes/add-project-knowledge/design.md)
+
+## Settings
+
+**Proposed · v0.2** — One page per project and board shows what runs by itself. Anything that spends money, writes outside OpenSDLC or starts alone is off until you turn it on.
+
+- **Adjust** — Reviews per column, risk limits, automatic pull, work limit, daily budget, import, triage, overlapping changes, knowledge and deployment.
+- **Fixed** — No setting skips a denied path, a failed check, a required approval or the sandbox.
+
+[All settings and defaults](../openspec/changes/add-settings/design.md#settings)
+
+## Deploy
+
+**Proposed · v0.4** — OpenSDLC can start your own pipeline for a merged change. Choose per environment.
+
+- **Off** — The default.
+- **Ask** — You press **Deploy**.
+- **Automatic for low risk** — Low-risk changes start by themselves. Everything else asks you.
+
+By default only small documentation changes are low risk. Automatic mode needs a record of harmless changes first. A failed pipeline turns automatic mode off. [Deployment rules](../openspec/changes/trigger-deployments/design.md)
 
 ## Create an agent
 
@@ -91,6 +153,7 @@ A **gate** is an exit condition in the current stage’s thread. The demo requir
 
 - **Automatic** skips optional prompts. **Always review** asks before every exit.
 - **When needed** defaults to high risk. Routine docs and medium-risk logic can proceed after required checks. Authentication, schema changes and critical actions need review.
+- **Risk is not size.** Fixed questions rate how much damage a change could do and how likely a mistake is. Good tests never hide the damage, so [one line can be critical](../openspec/changes/classify-risk/design.md#one-file-any-level). The card shows why.
 - [Risk rules](../openspec/changes/classify-risk/design.md) send high risk or missing evidence to the local operator’s review inbox. Inspect the base commit, plan revision, files, risk reasons, limits and checks before deciding.
 - Restart restores a pending review. A timeout grants nothing. Cancellation closes it.
 

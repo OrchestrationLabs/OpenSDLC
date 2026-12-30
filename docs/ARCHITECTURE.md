@@ -140,8 +140,8 @@ infrastructure/
 
 | Module | Responsibility |
 | --- | --- |
-| Projects | Resolve the repository, environment and starting commit. |
-| Boards | Project the pinned stage and status. Store idle ordering only. |
+| Projects | Resolve the repository, environment and starting commit. Keep the accepted project knowledge. |
+| Boards | Own cards, their links and their order in the backlog. Project the pinned stage and status of a started card. |
 | Workflows | Validate drafts and publish versioned routes. |
 | Agents | Resolve profiles, tools and model settings for an assignment. |
 | Execution | Run the saga for each authorized run, record events and reconcile external work. |

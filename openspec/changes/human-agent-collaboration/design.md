@@ -46,7 +46,6 @@ A planning agent asks whether it may add Redis. The developer replies “Use Pos
 | Before | Automatic, require input or require approval |
 | During | Allow questions, pause on uncertainty or escalate |
 | After | Automatic, always review or conditional review at low, medium, high or critical risk |
-| Reviewer | Creator, specific person or team |
 | Feedback recipient | Current agent, named agent or in-stage Lead |
 | Rejection | End the run, offer revision or request a return to a previous stage |
 | Revision limit | Bound corrections and pause when exhausted |
@@ -55,4 +54,4 @@ A planning agent asks whether it may add Redis. The developer replies “Use Pos
 - **Structured input** — Offer choices, an Other field and optional instructions. Validate the response before submission.
 - **Inline feedback** — Attach comments to a plan paragraph or diff line and revision. Resolve threads explicitly. Mark outdated anchors on replacement.
 - **Mentions** — Default to the configured Lead, otherwise the current agent. Allow `@BackendEngineer`, `@Lead` or `@all` within the authorized assignment list. Preview recipients. Block ambiguous targets.
-- **Scope** — Choose agent, stage or card. Only an authorized user can explicitly confirm a project memory or profile update. Show affected future runs, record the change and preserve pinned runs. Keep [project memory](../../../docs/INTEGRATIONS.md#agent-access-and-memory) opt-in.
+- **Scope** — Choose agent, stage or card. Only an authorized user can explicitly confirm a [project knowledge](../add-project-knowledge/design.md) or profile update. Show affected future runs, record the change and preserve pinned runs.
