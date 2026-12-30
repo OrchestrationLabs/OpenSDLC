@@ -8,7 +8,7 @@
 
 - Start with a linear route. Store workflow and profile revisions per run. Restore the timeline from persisted events on refresh.
 - Phase 0 uses the in-process fake and a synthetic base revision. It needs no external runtime, sandbox or repository.
-- In v0.1 use the [approval recovery](../resume-approved-run/proposal.md) and [isolated workspace](../isolate-agent-workspaces/proposal.md) contracts. Require approval at the Planning exit gate in its thread. A Manual stage has its own column and waits for a human result without starting an agent.
+- In v0.1 use the [approval recovery](../resume-approved-run/proposal.md) and [isolated workspace](../isolate-agent-workspaces/proposal.md) contracts. Require approval at the Planning exit gate, shown on the card. A Manual stage has its own column and waits for a human result without starting an agent.
 
 ## API and events
 
@@ -16,12 +16,12 @@
 |---|---|
 | POST /boards/{id}/order | Sort idle cards only. Never change stage or schedule work. |
 | POST /runs/{id}/commands | Confirm a named command against a target stage and expected revision. A drag sends nothing. |
-| POST /work-items/{id}/runs | Freeze base SHA and workflow version. Return run ID and initial status. |
+| POST /work-items/{id}/runs | Start the named [ready revision](../add-backlog/design.md#start). Freeze base SHA and workflow version. Return run ID and initial status. |
 | GET /runs/{id} | Return stage, projection revision, artifact references, permitted actions and last event sequence. |
 | POST /runs/{id}/stages/{stageRunId}/messages | Accept a note, instruction or correlated answer for an authorized attempt. Decisions require their own command. |
 | POST /approvals/{id}/decisions | Accept a decision, reason and evidence hash. Reject stale or previously resolved requests. |
 | POST /runs/{id}/cancel | Stop scheduling and request cancellation of in-flight operations. |
-| GET /boards/{id}/events?after=12 | One SSE stream per board for column changes and card summaries. Exclude thread content. |
+| GET /boards/{id}/events?after=12 | One SSE stream per board for column changes and card summaries. Exclude messages. |
 | GET /runs/{id}/patch?revision=7&hash=... | Reject stale hashes, reauthorize and download the screened revision as a .patch file with its base commit in the response and UI. |
 | GET /runs/{id}/events?after=42 | Request text/event-stream for SSE or JSON for bounded replay. Both read the same persisted sequence. |
 

@@ -18,6 +18,10 @@ Read the relevant record before changing a design. A proposed decision still nee
 - [0012 · Use one authenticated local operator](0012-local-operator.md) — Proposed
 - [0013 · Pin checks and evidence](0013-checks-and-artifacts.md) — Proposed
 - [0014 · Structure modules and ports](0014-module-structure.md) — Proposed
+- [0015 · Pull ready work without a person](0015-automatic-pull.md) — Proposed
+- [0016 · Trigger the team's own pipeline](0016-deployment-trigger.md) — Proposed
+- [0017 · Keep project knowledge small and accepted by a person](0017-project-knowledge.md) — Proposed
+- [0018 · Let a Chief of staff advise, not decide](0018-chief-of-staff.md) — Proposed
 
 ## When to add an ADR
 

@@ -31,7 +31,7 @@ OpenSDLC SHALL require a current operator session and protect every write agains
 
 #### Scenario: Logout
 
-- **WHEN** the operator signs out with a board and thread open
+- **WHEN** the operator signs out with a board and a card open
 - **THEN** close both streams and reject old cookies, action tokens and download requests
 
 #### Scenario: Revocation

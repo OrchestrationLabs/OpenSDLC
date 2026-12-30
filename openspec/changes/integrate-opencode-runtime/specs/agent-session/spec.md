@@ -70,7 +70,7 @@ The adapter SHALL advertise only verified capabilities for the pinned version an
 #### Scenario: Stream and question
 
 - **WHEN** a session streams output and a blocking question
-- **THEN** ordered events reach the stage thread and a verified reply returns to that session and attempt once
+- **THEN** ordered events reach the card's conversation and a verified reply returns to that session and attempt once
 
 #### Scenario: Questions unsupported
 

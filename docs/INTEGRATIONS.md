@@ -8,7 +8,9 @@
 
 ## GitHub
 
-Later, import issues and open draft PRs only after separate approval. Recheck the integrated patch after resolving conflicts. Reconcile a lost publication response before retrying to avoid duplicate PRs.
+**Proposed · v0.2** — [Import issues](../openspec/changes/pull-ready-work/design.md#import) with a chosen label into the backlog, read-only. Issue text is untrusted and releases nothing. Open draft PRs only after separate approval. Recheck the integrated patch after resolving conflicts. Reconcile a lost publication response before retrying to avoid duplicate PRs.
+
+**Proposed · v0.4** — [Start one named workflow](../openspec/changes/trigger-deployments/design.md#trigger) per environment with a credential that can do nothing else. No agent sees it.
 
 ## OpenSpec
 
@@ -58,7 +60,7 @@ Later, import issues and open draft PRs only after separate approval. Recheck th
 - Save effective permissions, policy version and input hashes. Recheck before consequential actions.
 - Send only the base revision, acceptance criteria and selected outputs. Keep private notes within the same attempt.
 - Resume the same session when possible. A revision starts fresh. Remove optional history first and pause if required evidence cannot fit.
-- Later, make project memory opt-in. Track source, version, owner, expiry and scope. Recheck access, omit deleted material and refresh stale summaries.
+- **Proposed · v0.2** — Send short [project knowledge](../openspec/changes/add-project-knowledge/design.md) that a person accepted, and record which entries each attempt received. Capture no conversation as memory.
 
 <details>
 <summary>Agent setup checks</summary>
@@ -67,7 +69,7 @@ Later, import issues and open draft PRs only after separate approval. Recheck th
 - Show a conflict if an approved plan needs application edits but the project allows only test edits.
 - Reserve context space for instructions and evidence first. Label token estimates. Block unenforceable hard caps.
 - Keep provider diagnostics separate and redacted. Reauthorize without changing the operation ID.
-- For optional project retrieval, treat summaries as untrusted. Recheck access and expiry before every reuse.
+- Treat an agent's suggested knowledge as untrusted until a person accepts it. Recheck scope and review date for every new run.
 
 </details>
 

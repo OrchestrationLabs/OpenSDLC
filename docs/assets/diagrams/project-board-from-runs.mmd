@@ -1,6 +1,6 @@
 flowchart TD
     A[Card action] --> B{Inspect history?}
-    B -->|Yes| C[Open stage thread]
+    B -->|Yes| C[Show stage in conversation]
     B -->|No| D{Sort idle card?}
     D -->|Yes| E[Update order only]
     D -->|No| F[Preview stage command]

@@ -18,9 +18,9 @@
 
 1. OpenSDLC validates commands, checks [policy](adr/0011-risk-classification.md) and stores approvals.
 2. The run saga executes the pinned route and owns progress, waits and cancellation. Every wait schedules a timeout unless it is an open human wait.
-3. Run events feed a read-only [board projection](adr/0007-board-projection.md). [SSE](../openspec/changes/review-local-change/design.md#api-and-events) delivers board summaries and the open stage thread.
+3. Run events feed a read-only [board projection](adr/0007-board-projection.md). [SSE](../openspec/changes/review-local-change/design.md#api-and-events) delivers board summaries and the conversation of the open card.
 4. Reassess the actual patch against [checks and evidence](adr/0013-checks-and-artifacts.md) before handoff.
-5. A stage receives the accepted results of earlier stages, such as the approved plan, exactly as stored. Never pass it their conversation or a model's summary of it, because a summary can drop or change what the operator approved.
+5. A stage receives the accepted results of earlier stages, such as the approved plan, exactly as stored. Never pass it the card's conversation or a model's summary of it, because a summary can drop or change what the operator approved.
 
 ## Approval and recovery
 
@@ -38,7 +38,9 @@ Every unfinished run has a message in flight, a scheduled timeout or an open hum
 
 The proposed v0.2 [Supervisor](adr/0010-supervisor-authority.md) is a deterministic watchdog. It applies the same rule and can propose a pause.
 
-OpenSDLC stores [stage conversations](../openspec/changes/human-agent-collaboration/design.md). Wolverine's [inbox and outbox](adr/0008-background-dispatch.md) commit each command with its state change. [Actor frameworks](adr/0009-defer-actors.md) are deferred.
+A proposed v0.5 [Chief of staff](adr/0018-chief-of-staff.md) answers questions about the board and decides nothing.
+
+OpenSDLC stores [one conversation per card](../openspec/changes/human-agent-collaboration/design.md). Wolverine's [inbox and outbox](adr/0008-background-dispatch.md) commit each command with its state change. [Actor frameworks](adr/0009-defer-actors.md) are deferred.
 
 [Approval tests](../openspec/changes/resume-approved-run/specs/approval-recovery/spec.md) · [Interrupted edits](../openspec/changes/recover-interrupted-execution/specs/dispatch-recovery/spec.md)
 
@@ -141,8 +143,8 @@ infrastructure/
 
 | Module | Responsibility |
 | --- | --- |
-| Projects | Resolve the repository, environment and starting commit. |
-| Boards | Project the pinned stage and status. Store idle ordering only. |
+| Projects | Resolve the repository, environment and starting commit. Keep the accepted project knowledge. |
+| Boards | Own cards, their links and their order in the backlog. Project the pinned stage and status of a started card. |
 | Workflows | Validate drafts and publish versioned routes. |
 | Agents | Resolve profiles, tools and model settings for an assignment. |
 | Execution | Run the saga for each authorized run, record events and reconcile external work. |

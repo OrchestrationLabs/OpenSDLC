@@ -1,6 +1,6 @@
 # Give feedback from the card
 
-Phase 0 thread · v0.1 controls · [Scenarios](specs/card-conversation/spec.md) · [Design](design.md) · [Tasks](tasks.md)
+Phase 0 demo · v0.1 conversation and controls · [Scenarios](specs/card-conversation/spec.md) · [Design](design.md) · [Tasks](tasks.md)
 
 ## Why
 
@@ -8,7 +8,7 @@ Developers need to answer questions and correct a plan without losing the conver
 
 ## What Changes
 
-Open the current stage thread first. Show output, questions and evidence together. Offer explicit review and execution controls separately. Advanced routing and forms are future options.
+Show one conversation per card, divided by stage. Keep output, questions and evidence together. Always name who receives a message. Offer explicit review and execution controls separately. Advanced routing and forms are future options.
 
 ## Capabilities
 

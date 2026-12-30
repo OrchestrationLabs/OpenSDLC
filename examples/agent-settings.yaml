@@ -2,6 +2,7 @@
 # Offline agent profile
 id: notification-fixer
 revision: 1
+work: coding
 runtime: fake
 connectionRef: local-fixture
 model: deterministic-patch

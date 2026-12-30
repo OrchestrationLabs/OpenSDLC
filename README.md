@@ -4,21 +4,22 @@
 
 # <img src="src/frontend/public/logo.svg" height="26" alt=""> OpenSDLC
 
-**An open-source Kanban board for coordinating AI coding agents.**
+**An open-source software factory. AI agents do the work, you approve what matters.**
 
+- Line up work in a backlog and follow it across one board.
 - Configure columns, agents and review rules in the UI.
 - Follow a card from the first requirement to a tested change.
 - Inspect the plan, patch and checks before approving the next action.
 
 > **Early development.** The API, the UI and the database start locally. A first board with two columns works with a simulated agent. There is no release.
 
-![Board concept. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
+![Board concept. Locked Backlog and Closed columns frame the workflow. PAY-42 needs plan approval before the coding agent can begin.](docs/assets/board.svg)
 
 **Proposed v0.1 example** — PAY-42 is a fictional bug. A payment event arrives twice. Research reproduces the bug. In Planning you approve the proposed fix, the coding agent edits a temporary copy and a test checks that only one notification goes out.
 
 - **Works today** — [Start everything with one command](src/backend/README.md#run-everything). Start a run, read the plan of a [scripted agent](src/backend/README.md#offline-agent), answer its question, approve the revised plan with a separate control and see a simulated patch. The run is a card that moves through two columns.
 - **Next** — Three [v0.1 experiments](docs/ROADMAP.md#v01): the workflow runtime, OpenCode and the sandbox.
-- **Later** — Coordinate multiple agents, connect assistants over MCP and open draft pull requests.
+- **Later** — Pull ready work from the [backlog](docs/PRODUCT.md#the-backlog) automatically, coordinate multiple agents, connect assistants over MCP, open draft pull requests and start your deployment pipeline for low-risk changes.
 - **Provider choice** — Evaluate OpenCode in v0.1. Keep the workflow independent of the model provider.
 
 ## Explore OpenSDLC
