@@ -1,10 +1,13 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   createApiClient,
+  CSRF_HEADER,
   failed,
+  NO_CONTENT_STATUS,
   NOT_FOUND_STATUS,
   ok,
   PROBLEM_TYPE,
+  SIGNED_OUT_STATUS,
 } from '../../../src/shared/api';
 import {
   fetchAnswering,
@@ -35,6 +38,49 @@ test('posts a body as JSON', async () => {
   const init = fetch.mock.calls[0]?.[1];
   expect(init).toMatchObject({ method: 'POST', body: '{"name":"one"}' });
   expect(new Headers(init?.headers).get('Content-Type')).toBe('application/json');
+});
+
+test.each([
+  ['post', 'POST'],
+  ['delete', 'DELETE'],
+] as const)('sends the CSRF token with a %s', async (write, method) => {
+  const fetch = fetchAnswering(200, '{}');
+  const client = clientWith(fetch);
+  client.setCsrfToken('token-1');
+
+  await client[write]('/things', {});
+
+  const init = fetch.mock.calls[0]?.[1];
+  expect(init?.method).toBe(method);
+  expect(new Headers(init?.headers).get(CSRF_HEADER)).toBe('token-1');
+});
+
+test('sends no CSRF token with a read', async () => {
+  const fetch = fetchAnswering(200, '{}');
+  const client = clientWith(fetch);
+  client.setCsrfToken('token-1');
+
+  await client.get('/things');
+
+  expect(new Headers(fetch.mock.calls[0]?.[1]?.headers).has(CSRF_HEADER)).toBe(false);
+});
+
+test('accepts an answer without content', async () => {
+  const fetch = () => Promise.resolve(new Response(null, { status: NO_CONTENT_STATUS }));
+
+  await expect(clientWith(fetch).delete('/things')).resolves.toEqual(ok(undefined));
+});
+
+test('tells its listeners that no session is open until they stop listening', async () => {
+  const client = clientWith(fetchAnswering(SIGNED_OUT_STATUS, ''));
+  const listener = vi.fn();
+  const stop = client.onSignedOut(listener);
+
+  await expect(client.get('/things')).resolves.toEqual(failed('signed-out'));
+  stop();
+  await client.get('/things');
+
+  expect(listener).toHaveBeenCalledTimes(1);
 });
 
 test.each([

@@ -6,6 +6,7 @@ using OpenSDLC.Api.Projects;
 using OpenSDLC.Api.Runs;
 using OpenSDLC.Api.Runs.Requests;
 using OpenSDLC.Api.Runs.Responses;
+using OpenSDLC.Api.Sessions;
 using OpenSDLC.IntegrationTests.Support.Clients;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 using OpenSDLC.IntegrationTests.Support.Telemetry;
@@ -14,7 +15,9 @@ using OpenTelemetry.Trace;
 
 namespace OpenSDLC.IntegrationTests.ServiceDefaults;
 
-/// <summary>Records every log line, down to the most detailed level, and every span while a person writes marked text.</summary>
+/// <summary>
+/// Records every log line, down to the most detailed level, and every span while a person signs in and writes marked text.
+/// </summary>
 public sealed class PrivateTextTests(ApiFixture api)
 {
     private const string Marker = "PRIVATE-MARKER";
@@ -25,13 +28,17 @@ public sealed class PrivateTextTests(ApiFixture api)
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task WhatAPersonWritesReachesNoLogAndNoTrace()
+    public async Task WhatAPersonWritesAndTheSecretReachNoLogAndNoTrace()
     {
         using var logs = new LogRecorder();
         using var spans = new SpanRecorder();
         await using var host = Start(logs, spans);
-        using var client = host.CreateClient();
+        using var client = await host.CreateSignedInClientAsync();
 
+        using var session = await client.GetAsync(OperatorClients.Session, Token);
+        var token = await client.UseTokenOfAsync(session);
+        await PostAsync(client, SessionEndpoints.Path, $"{{\"secret\":\"{Marker}\"}}");
+        await PostAsync(client, SessionEndpoints.Path, $"{{{Marker}");
         await PostAsync(client, ProjectEndpoints.Path, $"{{\"name\":\"{Marker}\"}}");
         await PostAsync(client, RunEndpoints.Path, $"{{\"id\":\"{Marker}\"}}");
         await PostAsync(client, RunEndpoints.Path, $"{{{Marker}");
@@ -41,7 +48,9 @@ public sealed class PrivateTextTests(ApiFixture api)
         Assert.Contains(logs.Lines, line => line.Contains("INSERT INTO projects", StringComparison.Ordinal));
         Assert.Contains(logs.Lines, line => line.Contains($"RequestPath={RunEndpoints.Path}/{run}", StringComparison.Ordinal));
         Assert.Contains(spans.Lines, line => line.Contains("INSERT INTO projects", StringComparison.Ordinal));
-        Assert.DoesNotContain(logs.Lines.Concat(spans.Lines), line => line.Contains(Marker, StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            logs.Lines.Concat(spans.Lines),
+            line => new[] { Marker, ApiFixture.Secret, token }.Any(text => line.Contains(text, StringComparison.Ordinal)));
     }
 
     private WebApplicationFactory<Program> Start(LogRecorder logs, SpanRecorder spans) => api.StartApi(services =>

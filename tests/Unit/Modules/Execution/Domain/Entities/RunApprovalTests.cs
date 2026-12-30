@@ -20,6 +20,7 @@ public sealed class RunApprovalTests
     public void AnApprovalMovesTheRunToImplementation()
     {
         var operation = new OperationId(Guid.NewGuid());
+        var planning = _run.Stage;
 
         var approved = Approve(_run, operation: operation);
 
@@ -27,7 +28,8 @@ public sealed class RunApprovalTests
         Assert.Equal((StageName.Implementation, operation), (_run.Stage.Name, _run.Operation));
         Assert.Collection(
             _run.Thread.Skip(3),
-            entry => Assert.Equal((_planning, 2), (entry.Header.Stage.Id, Assert.IsType<PlanApprovedEntry>(entry).Revision)),
+            entry => Assert.Equal(
+                new PlanApprovedEntry(entry.Header with { Stage = planning }, Revision: 2, RunBuilder.Operator), entry),
             entry => Assert.Equal(_run.Stage, Assert.IsType<StageEnteredEntry>(entry).Header.Stage));
     }
 
@@ -67,8 +69,8 @@ public sealed class RunApprovalTests
         Approve(_run);
 
         Assert.Equal(ApprovePlanRefusal.NoPlanWaiting, Approve(_run, revision: 1, _planning).Refusal);
-        Assert.True(_run.HasApproved(new PlanApproval(_run.Id, _planning, Revision: 2)));
-        Assert.False(_run.HasApproved(new PlanApproval(_run.Id, _planning, Revision: 1)));
+        Assert.True(_run.HasApproved(new PlanApproval(_run.Id, _planning, Revision: 2, RunBuilder.Operator)));
+        Assert.False(_run.HasApproved(new PlanApproval(_run.Id, _planning, Revision: 1, RunBuilder.Operator)));
     }
 
     [Fact]
@@ -95,10 +97,22 @@ public sealed class RunApprovalTests
         Assert.Null(_run.Send(late with { Stage = _run.Stage.Id }, DateTimeOffset.UnixEpoch).Refusal);
     }
 
+    [Fact]
+    public void ARunIsFinishedOnlyWhenNothingCanContinueIt()
+    {
+        var stopped = RunBuilder.Build();
+        stopped.StopAgent(stopped.Operation, DateTimeOffset.UnixEpoch);
+        var approved = RunBuilder.BuildWithWaitingPlan();
+        Approve(approved);
+
+        Assert.All([RunBuilder.Build(), _run, approved], run => Assert.False(run.IsFinished));
+        Assert.All([stopped, RunBuilder.BuildFinished()], run => Assert.True(run.IsFinished));
+    }
+
     private static Result<PlanEntry, ApprovePlanRefusal> Approve(
         Run run, int revision = 2, StageRunId? stage = null, OperationId operation = default) =>
         run.Approve(
-            new PlanApproval(run.Id, stage ?? run.Stage.Id, revision),
+            new PlanApproval(run.Id, stage ?? run.Stage.Id, revision, RunBuilder.Operator),
             new StageRunId(Guid.NewGuid()),
             operation,
             DateTimeOffset.UnixEpoch);

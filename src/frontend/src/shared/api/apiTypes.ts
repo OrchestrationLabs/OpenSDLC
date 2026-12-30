@@ -1,5 +1,11 @@
 export type ApiFailureReason =
-  'unreachable' | 'timed-out' | 'unexpected-response' | 'not-found' | 'refused';
+  | 'unreachable'
+  | 'timed-out'
+  | 'unexpected-response'
+  | 'not-found'
+  | 'refused'
+  /** No session is open, or it ended. */
+  | 'signed-out';
 
 export interface ApiFailure {
   readonly kind: 'failed';
@@ -15,6 +21,11 @@ export interface ApiClient {
   readonly url: (path: string) => string;
   readonly get: (path: string, signal?: AbortSignal) => Promise<ApiResult<unknown>>;
   readonly post: (path: string, body: unknown) => Promise<ApiResult<unknown>>;
+  readonly delete: (path: string) => Promise<ApiResult<unknown>>;
+  /** Sends this token with every write from now on. */
+  readonly setCsrfToken: (token: string) => void;
+  /** Calls the listener each time the API answers that no session is open. Call the returned function to stop. */
+  readonly onSignedOut: (listener: () => void) => () => void;
 }
 
 export interface ApiClientOptions {

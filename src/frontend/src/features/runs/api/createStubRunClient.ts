@@ -31,6 +31,7 @@ export function createStubRunClient(): RunClient {
       const found = runs.get(run.id);
       return Promise.resolve(found ? ok(found.approve(revision)) : failed('not-found'));
     },
+    remove: (runId) => Promise.resolve(runs.delete(runId) ? ok(undefined) : failed('not-found')),
     follow: (runId, follower) => {
       const found = runs.get(runId);
       if (found) {

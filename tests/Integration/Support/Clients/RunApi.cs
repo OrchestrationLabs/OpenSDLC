@@ -32,12 +32,24 @@ internal sealed class RunApi(HttpClient http)
     public Task<HttpResponseMessage> ApproveAsync(RunResponse run, int revision) =>
         http.PostAsJsonAsync(Relative($"{StageOf(run)}/approval"), new ApprovePlanRequest(revision), Token);
 
-    /// <summary>Reads the given number of entries from the start of the conversation, and waits for them.</summary>
-    public async Task<IReadOnlyList<ThreadEntryResponse>> ReadAsync(RunResponse run, int count)
+    public Task<HttpResponseMessage> RemoveAsync(RunResponse run) => http.DeleteAsync(Relative(PathOf(run)), Token);
+
+    public async Task<RunResponse> FindAsync(RunResponse run) =>
+        (await http.GetFromJsonAsync<RunResponse>(Relative(PathOf(run)), Token))!;
+
+    /// <summary>Follows the conversation from its start until the stream ends.</summary>
+    public async IAsyncEnumerable<ThreadEntryResponse> FollowAsync(RunResponse run)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, Relative(EventsOf(run)));
-        return [.. (await RunEventReader.ReadAsync(http, request, count, Token)).Select(one => one.Data)];
+        await foreach (var one in RunEventReader.FollowAsync(http, request, Token))
+        {
+            yield return one.Data;
+        }
     }
+
+    /// <summary>Reads the given number of entries from the start of the conversation, and waits for them.</summary>
+    public async Task<IReadOnlyList<ThreadEntryResponse>> ReadAsync(RunResponse run, int count) =>
+        await FollowAsync(run).Take(count).ToListAsync(Token);
 
     private static string StageOf(RunResponse run) => $"{PathOf(run)}/stages/{run.Stage.Id}";
 }

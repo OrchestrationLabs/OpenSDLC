@@ -97,7 +97,7 @@ public sealed class AgentEventRecorderTests
     {
         await RecordAsync(Plan(Current, 1), Completed(sequence: 2));
         _run.Approve(
-            new PlanApproval(_run.Id, _run.Stage.Id, Revision: 1),
+            new PlanApproval(_run.Id, _run.Stage.Id, Revision: 1, RunBuilder.Operator),
             new StageRunId(Guid.NewGuid()),
             new OperationId(Guid.NewGuid()),
             DateTimeOffset.UnixEpoch);

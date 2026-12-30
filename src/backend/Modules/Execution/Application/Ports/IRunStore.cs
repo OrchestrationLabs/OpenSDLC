@@ -14,6 +14,9 @@ internal interface IRunStore
     Task<TResult?> UseAsync<TResult>(RunId id, Func<Run, TResult> use, CancellationToken cancellation)
         where TResult : class;
 
-    /// <summary>Returns the entries after the given sequence, then each new one. Returns null when no run has this id.</summary>
+    /// <summary>Returns the entries after the given sequence, then each new one until the run is removed. Returns null when no run has this id.</summary>
     Task<IAsyncEnumerable<ThreadEntry>?> FollowAsync(RunId id, int after, CancellationToken cancellation);
+
+    /// <summary>Forgets the run and ends its followers. Removing an unknown run changes nothing.</summary>
+    Task RemoveAsync(RunId id, CancellationToken cancellation);
 }

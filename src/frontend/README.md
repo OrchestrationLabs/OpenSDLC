@@ -2,7 +2,7 @@
 
 [Project overview](../../README.md) · [Tasks](../../openspec/changes/bootstrap-local-stack/tasks.md#ui) · [Module layout](../../docs/ARCHITECTURE.md#module-layout) · [Code rules](../../AGENTS.md#code-rules)
 
-React, TypeScript and Vite. Start a run, follow it on a board with two columns, answer the agent and approve its plan. Another page shows whether the API is reachable. Drag and drop and shadcn/ui come with later tasks.
+React, TypeScript and Vite. Start a run, follow it on a board with two columns, answer the agent and approve its plan. Another page shows whether the API is reachable. Every other page needs [sign-in](#sign-in). Drag and drop and shadcn/ui come with later tasks.
 
 ## Commands
 
@@ -19,6 +19,20 @@ Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the rele
 | Build | `npm run build` | Type checks, then writes `dist/`. |
 | Serve the build | `npm run preview` | Serves `dist/` on <http://localhost:4173>. |
 
+## Sign in
+
+The API creates a secret for this installation on its first start. Print it, then paste it into the sign-in page:
+
+```sh
+cat ~/.opensdlc/operator-secret
+```
+
+- Only your user account can read the file. The API logs where the file is, never what it holds.
+- The setting `OperatorSecretFile` of the API names another file, for example as an environment variable.
+- To replace the secret, delete the file and restart the API.
+- A session lasts 12 hours. It ends earlier when you press **Sign out** or the API restarts.
+- The API takes five attempts a minute. After that, wait a minute.
+
 ## Configuration
 
 The [API contracts](../backend/README.md#runs) have a [snapshot](../../tests/Integration/Api/http-contracts.txt). When it changes, check the types under `src/features/<name>/api/`. Each feature holds its paths there, such as [`runEndpoints.ts`](src/features/runs/api/runEndpoints.ts).
@@ -29,7 +43,7 @@ The [API contracts](../backend/README.md#runs) have a [snapshot](../../tests/Int
 | `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. The AppHost sets it to the API it started. |
 
 - Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time, and a build for the API holds no stub code.
-- The proxy keeps requests on one origin, so the API needs no CORS change. It also closes an event stream when the API goes away. Without that the page would not notice.
+- The proxy keeps requests on one origin, so the API needs no CORS change. It passes the `Host` header on, because the API accepts a write only when `Origin` names the same host. It also closes an event stream when the API goes away. Without that the page would not notice.
 - The defaults live in [`configSettings.ts`](src/shared/config/configSettings.ts) and [`vite.config.ts`](vite.config.ts).
 
 ### API address
@@ -44,7 +58,7 @@ The UI reads the API address from `/config.json` each time the page loads, so on
 
 - **Valid** — A path on the same origin such as `/api`, or an `http` or `https` URL. The browser then asks for `/api/health`. Trailing slashes are ignored.
 - **Not valid** — Anything else, including credentials, a query, a fragment or whitespace. A missing file or setting counts too: there is no hidden fallback. The page shows **Configuration error** and does not call the API.
-- `/api` needs a server that routes it to the API without the prefix. A URL on another origin needs CORS in the API, which it does not allow yet.
+- `/api` needs a server that routes it to the API without the prefix. A server in between must keep the `Host` header. A URL on another origin does not work: the API allows no CORS and refuses a write from another origin.
 - Every visitor can read this file. Never put a secret in it.
 - For local development keep `/api` and set `API_PROXY_TARGET`.
 
@@ -64,6 +78,8 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 
 - The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
 - When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
+- The sign-in form takes the place of a page that needs a session, at the same address. When a session expires, the page stays loaded behind the form and keeps its unsent text.
+- **Remove run** appears on a finished run. It deletes the conversation and makes room in the API for another run. No page lists the runs, so open a finished one by its address.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
 - A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
 - The card stands in the current stage and shows one status. **Read Planning** opens an earlier conversation and does not move the card.
@@ -72,7 +88,7 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 
 ## Calling the API
 
-[`createApiClient.ts`](src/shared/api/createApiClient.ts) owns the base address, JSON, the five-second timeout and the words of a refusal. It returns a result and never rejects. A feature adds a small typed client on top. The event stream uses the browser's `EventSource`.
+[`createApiClient.ts`](src/shared/api/createApiClient.ts) owns the base address, JSON, the five-second timeout, the words of a refusal and the CSRF token of every write. It tells the [session feature](src/features/session) when the API answers that no session is open. It returns a result and never rejects. A feature adds a small typed client on top. The event stream uses the browser's `EventSource`.
 
 ## See each connectivity state
 

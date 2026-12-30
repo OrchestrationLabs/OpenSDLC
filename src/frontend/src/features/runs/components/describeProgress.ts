@@ -15,7 +15,7 @@ export function describeProgress(
   connection: ThreadConnection,
 ): string {
   if (connection === 'gone') {
-    return 'This run is gone. The demo forgets its runs when the API restarts.';
+    return 'This run is gone. It was removed, or the API restarted.';
   }
   if (connection === 'reconnecting') {
     return 'Connecting to the conversation…';

@@ -5,7 +5,7 @@ using OpenSDLC.Modules.Execution.Domain.Entities;
 
 namespace OpenSDLC.Modules.Execution.Infrastructure.Memory;
 
-/// <summary>Keeps the runs of the Phase 0 demo until the application stops. It never drops one to make room.</summary>
+/// <summary>Keeps the runs of the Phase 0 demo until they are removed or the application stops. It never drops one to make room.</summary>
 internal sealed class InMemoryRunStore : IRunStore
 {
     public const int Capacity = 100;
@@ -44,6 +44,21 @@ internal sealed class InMemoryRunStore : IRunStore
 
     public Task<IAsyncEnumerable<ThreadEntry>?> FollowAsync(RunId id, int after, CancellationToken cancellation) =>
         Task.FromResult(Find(id)?.FollowAsync(after, cancellation));
+
+    public Task RemoveAsync(RunId id, CancellationToken cancellation)
+    {
+        cancellation.ThrowIfCancellationRequested();
+
+        lock (_gate)
+        {
+            if (_runs.Remove(id, out var removed))
+            {
+                removed.Close();
+            }
+        }
+
+        return Task.CompletedTask;
+    }
 
     private StoredRun? Find(RunId id)
     {

@@ -5,6 +5,7 @@ using OpenSDLC.Modules.Execution.Application.ApprovePlan;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.ReceiveMessage;
 using OpenSDLC.Modules.Execution.Application.RecordAgentEvent;
+using OpenSDLC.Modules.Execution.Application.RemoveRun;
 using OpenSDLC.Modules.Execution.Contracts;
 using OpenSDLC.Modules.Execution.Infrastructure.Dispatch;
 using OpenSDLC.Modules.Execution.Infrastructure.Memory;
@@ -21,6 +22,7 @@ public static class ExecutionModule
         services.AddSingleton<AgentEventRecorder>();
         services.AddSingleton<MessageReceiver>();
         services.AddSingleton<PlanApprover>();
+        services.AddSingleton<RunRemover>();
         services.AddSingleton<AgentDispatcher>();
         services.AddSingleton<IAgentDispatcher>(provider => provider.GetRequiredService<AgentDispatcher>());
         services.AddSingleton<IHostedService>(provider => provider.GetRequiredService<AgentDispatcher>());

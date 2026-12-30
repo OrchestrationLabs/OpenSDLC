@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Net.ServerSentEvents;
-using System.Runtime.CompilerServices;
 using Microsoft.AspNetCore.Http.HttpResults;
 using OpenSDLC.Api.Runs.Requests;
 using OpenSDLC.Api.Runs.Responses;
@@ -13,36 +12,38 @@ namespace OpenSDLC.Api.Runs;
 /// <summary>Streams a run's conversation as server-sent events. Each event id is the entry's sequence.</summary>
 public static class RunEventsEndpoint
 {
-    public const string Path = $"{RunEndpoints.Path}/{{id:guid}}/events";
+    internal const string RunIdParameter = "id";
+
+    public const string Path = $"{RunEndpoints.Path}/{{{RunIdParameter}:guid}}/events";
 
     public const string LastEventIdHeader = "Last-Event-ID";
 
     internal static IEndpointRouteBuilder MapRunEvents(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet(Path, StreamAsync);
+        endpoints.MapGet(Path, StreamAsync)
+            .RequireRateLimiting(EventStreamLimit.Policy)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
         return endpoints;
     }
 
     private static async Task<Results<ServerSentEventsResult<ThreadEntryResponse>, NotFound>> StreamAsync(
         [AsParameters] EventStreamRequest request,
         IExecutionApi execution,
-        IHostApplicationLifetime application,
-        CancellationToken cancellation)
+        EventStreamLifetime lifetime,
+        HttpContext http)
     {
         var entries = await execution.FollowAsync(new RunId(request.Id), request.Seen, CancellationToken.None);
 
         return entries is null
             ? TypedResults.NotFound()
-            : TypedResults.ServerSentEvents(ReadAsync(entries, application.ApplicationStopping, cancellation));
+            : TypedResults.ServerSentEvents(ReadAsync(entries, lifetime, http));
     }
 
-    /// <summary>Ends quietly when the client leaves or the application stops.</summary>
+    /// <summary>Ends quietly when the lifetime of the stream or the conversation ends.</summary>
     private static async IAsyncEnumerable<SseItem<ThreadEntryResponse>> ReadAsync(
-        IAsyncEnumerable<ThreadEntry> entries,
-        CancellationToken stopping,
-        [EnumeratorCancellation] CancellationToken cancellation)
+        IAsyncEnumerable<ThreadEntry> entries, EventStreamLifetime lifetime, HttpContext http)
     {
-        using var ending = CancellationTokenSource.CreateLinkedTokenSource(stopping, cancellation);
+        using var ending = lifetime.EndOf(http);
         await using var reader = entries.GetAsyncEnumerator(ending.Token);
 
         while (await HasNextAsync(reader, ending.Token))

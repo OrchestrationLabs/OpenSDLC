@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using OpenSDLC.Api.Projects;
+using OpenSDLC.IntegrationTests.Support.Clients;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 
 namespace OpenSDLC.IntegrationTests.Api.Projects;
@@ -28,7 +29,7 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
         await first.DisposeAsync();
 
         await using var restarted = api.StartApi();
-        using var client = restarted.CreateClient();
+        using var client = await restarted.CreateSignedInClientAsync();
         var found = await client.GetFromJsonAsync<ProjectResponse>(added.Headers.Location, cancellation);
 
         Assert.Equal(HttpStatusCode.Created, added.StatusCode);
@@ -73,7 +74,7 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
     {
         var cancellation = TestContext.Current.CancellationToken;
         await using var host = api.StartApi();
-        using var client = host.CreateClient();
+        using var client = await host.CreateSignedInClientAsync();
 
         using var response = await client.PostAsJsonAsync(
             new Uri(path, UriKind.Relative), new AddProjectRequest("Billing"), cancellation);
@@ -88,7 +89,7 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
     public async Task AnUnknownProjectIsNotFound()
     {
         await using var host = api.StartApi();
-        using var client = host.CreateClient();
+        using var client = await host.CreateSignedInClientAsync();
 
         using var response = await client.GetAsync(
             new Uri($"{ContractPath}/{Guid.Empty}", UriKind.Relative), TestContext.Current.CancellationToken);
@@ -99,7 +100,7 @@ public sealed class ProjectEndpointsTests(ApiFixture api)
     private static async Task<HttpResponseMessage> AddAsync(
         WebApplicationFactory<Program> host, string? name, CancellationToken cancellation)
     {
-        using var client = host.CreateClient();
+        using var client = await host.CreateSignedInClientAsync();
 
         return await client.PostAsJsonAsync(Projects, new AddProjectRequest(name), cancellation);
     }

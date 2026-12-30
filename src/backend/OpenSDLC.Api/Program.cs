@@ -2,6 +2,7 @@ using OpenSDLC.Api;
 using OpenSDLC.Api.Health;
 using OpenSDLC.Api.Projects;
 using OpenSDLC.Api.Runs;
+using OpenSDLC.Api.Sessions;
 using OpenSDLC.Integrations.OfflineAgent;
 using OpenSDLC.Modules.Execution;
 using OpenSDLC.Modules.Projects;
@@ -11,6 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOperatorSession();
+builder.Services.AddRequestLimits();
+builder.Services.AddSingleton<EventStreamLifetime>();
 builder.Services.AddOfflineAgent();
 builder.Services.AddExecutionModule();
 builder.Services.AddProjectsModule(
@@ -20,7 +24,11 @@ var app = builder.Build();
 
 await app.Services.MigrateProjectsAsync(app.Lifetime.ApplicationStopping);
 
+app.UseOperatorSession();
+app.UseRateLimiter();
+
 app.MapHealth();
+app.MapSession();
 app.MapProjects();
 app.MapRuns();
 app.MapRunEvents();

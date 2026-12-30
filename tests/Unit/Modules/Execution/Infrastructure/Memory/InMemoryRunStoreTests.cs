@@ -63,6 +63,23 @@ public sealed class InMemoryRunStoreTests
     }
 
     [Fact]
+    public async Task ARemovedRunEndsItsFollowersAfterTheirLastEntry()
+    {
+        var run = RunBuilder.Build();
+        await _store.AddAsync(run, Token);
+        await ProposeAsync(run.Id, 1);
+        var entries = await _store.FollowAsync(run.Id, after: 0, Token);
+        await using var follower = entries!.GetAsyncEnumerator(Token);
+        Assert.True(await follower.MoveNextAsync());
+        var next = follower.MoveNextAsync().AsTask();
+
+        await _store.RemoveAsync(run.Id, Token);
+
+        Assert.False(await next.WaitAsync(TimeSpan.FromSeconds(10), Token));
+        Assert.Null(await _store.UseAsync(run.Id, found => found, Token));
+    }
+
+    [Fact]
     public async Task AnUnknownRunHasNothingToFollow() =>
         Assert.Null(await _store.FollowAsync(new RunId(Guid.NewGuid()), after: 0, Token));
 

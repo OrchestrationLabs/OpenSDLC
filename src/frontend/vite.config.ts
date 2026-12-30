@@ -34,11 +34,11 @@ const passOnDisconnects: ProxyOptions['configure'] = (proxy) => {
 };
 
 // A key that starts with ^ is a pattern, so /api/health matches and /apiary does not.
+// The Host header passes unchanged, because the API compares it with the Origin of a write.
 function apiProxy(target: string) {
   return {
     [`^${DEFAULT_API_BASE_URL}/`]: {
       target,
-      changeOrigin: true,
       configure: passOnDisconnects,
       rewrite: (path: string) => path.slice(DEFAULT_API_BASE_URL.length),
     },

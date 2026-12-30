@@ -3,5 +3,10 @@
 - Bind to loopback. Exchange a per-install secret for a revocable HttpOnly SameSite session. Keep secrets out of URLs and logs.
 - Validate the expected origin and CSRF token on writes. Check project access on reads and deliveries. Audit decisions by operator ID.
 - Logout invalidates the session and outstanding action tokens. Close both streams. Preserve pending reviews for a fresh login. Never share operator credentials with workers.
+- Sign-in belongs to the host. It uses the cookie authentication, antiforgery, authorization and rate limiting of ASP.NET Core. The store of open sessions is in memory, so a restart signs the operator out.
+- Every endpoint needs a session unless it says otherwise. Only health and sign-in do. A test checks every mapped endpoint.
+- Sign-in itself checks the origin and takes no CSRF token, because no session exists yet. Another site would also need the secret. Five attempts a minute are allowed, right or wrong.
+- A session lasts 12 hours and is not extended. An open stream keeps no session alive and closes when its session ends.
+- A decision carries the fixed operator ID `local-operator`. There is no user record behind it.
 
 [ADR 0012](../../../docs/adr/0012-local-operator.md) · [Local stack](../bootstrap-local-stack/proposal.md)

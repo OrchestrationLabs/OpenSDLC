@@ -10,7 +10,7 @@ function isHealthy(body: unknown): boolean {
 }
 
 function reasonFor(failure: ApiFailureReason): UnavailableReason {
-  return failure === 'not-found' || failure === 'refused' ? 'unexpected-response' : failure;
+  return failure === 'unreachable' || failure === 'timed-out' ? failure : 'unexpected-response';
 }
 
 export function createHttpHealthClient(api: ApiClient): HealthClient {

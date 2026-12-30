@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -13,28 +12,25 @@ using OpenSDLC.IntegrationTests.Support.Streams;
 namespace OpenSDLC.IntegrationTests.Api.Runs;
 
 /// <summary>One conversation with the offline agent over HTTP.</summary>
-public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
+public sealed class RunEndpointsTests(ApiFixture api) : IAsyncLifetime
 {
-    private const int EntriesBeforeTheAnswer = 2;
-    private const int EntriesOfAFinishedStage = 5;
-
     private readonly WebApplicationFactory<Program> _server = api.StartApi();
-    private HttpClient? _api;
+    private HttpClient _client = null!;
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
-    private HttpClient Api => _api ??= _server.CreateClient();
+    private RunApi Runs => new(_client);
 
-    private RunApi Runs => new(Api);
+    public async ValueTask InitializeAsync() => _client = await _server.CreateSignedInClientAsync();
 
     [Fact]
     public async Task AnAnswerLeadsToARevisedPlan()
     {
-        var run = await Runs.StartAsync(NewRun());
+        var run = await Runs.StartAsync(DemoRun.New());
         var asked = await QuestionAsync(run);
 
         using var response = await Runs.SendAsync(run, AnswerTo(asked, "Use PostgreSQL instead"));
-        var thread = await Runs.ReadAsync(run, EntriesOfAFinishedStage);
+        var thread = await Runs.ReadAsync(run, DemoRun.EntriesOfAFinishedPlan);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(
@@ -57,12 +53,12 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [InlineData("", null, 1)]
     public async Task AStreamContinuesAfterTheLastEntrySeen(string query, string? lastEventId, int expected)
     {
-        var run = await Runs.StartAsync(NewRun());
+        var run = await Runs.StartAsync(DemoRun.New());
         await QuestionAsync(run);
         using var request = new HttpRequestMessage(HttpMethod.Get, RunApi.Relative($"{RunApi.EventsOf(run)}{query}"));
         request.Headers.Add(RunEventsEndpoint.LastEventIdHeader, lastEventId is null ? [] : [lastEventId]);
 
-        var next = Assert.Single(await RunEventReader.ReadAsync(Api, request, count: 1, Token));
+        var next = Assert.Single(await RunEventReader.ReadAsync(_client, request, count: 1, Token));
 
         Assert.Equal(expected, next.Data.Sequence);
         Assert.Equal($"{expected}", next.EventId);
@@ -71,7 +67,7 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [Fact]
     public async Task ARepeatedStartReturnsTheSameRun()
     {
-        var start = NewRun();
+        var start = DemoRun.New();
 
         var first = await Runs.StartAsync(start);
         var repeated = await Runs.StartAsync(start);
@@ -79,13 +75,13 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
 
         Assert.Equal(first, repeated);
         Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
-        Assert.Equal(first, await Api.GetFromJsonAsync<RunResponse>(RunApi.Relative(RunApi.PathOf(first)), Token));
+        Assert.Equal(first, await Runs.FindAsync(first));
     }
 
     [Fact]
     public async Task ARepeatedAnswerIsStoredOnceAndASecondOneIsRefused()
     {
-        var run = await Runs.StartAsync(NewRun());
+        var run = await Runs.StartAsync(DemoRun.New());
         var answer = AnswerTo(await QuestionAsync(run), "Use PostgreSQL");
 
         using var first = await Runs.SendAsync(run, answer);
@@ -94,21 +90,21 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (first.StatusCode, repeated.StatusCode));
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
-        var thread = await Runs.ReadAsync(run, EntriesOfAFinishedStage);
+        var thread = await Runs.ReadAsync(run, DemoRun.EntriesOfAFinishedPlan);
         Assert.Single(thread, entry => entry.Kind == ThreadEntryKind.Answer);
     }
 
     [Fact]
     public async Task WritingApprovedOnlyAddsANote()
     {
-        var run = await Runs.StartAsync(NewRun());
+        var run = await Runs.StartAsync(DemoRun.New());
         var asked = await QuestionAsync(run);
 
         using var note = await Runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "approved"));
         using var answer = await Runs.SendAsync(run, AnswerTo(asked, "Use PostgreSQL"));
 
         Assert.Equal((HttpStatusCode.OK, HttpStatusCode.OK), (note.StatusCode, answer.StatusCode));
-        var thread = await Runs.ReadAsync(run, EntriesBeforeTheAnswer + 1);
+        var thread = await Runs.ReadAsync(run, DemoRun.EntriesBeforeTheAnswer + 1);
         Assert.Equal(ThreadEntryKind.Note, thread[^1].Kind);
     }
 
@@ -118,9 +114,9 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [InlineData("a\0b")]
     public async Task TextThatIsNotAllowedIsRefused(string? text)
     {
-        var run = await Runs.StartAsync(NewRun());
+        var run = await Runs.StartAsync(DemoRun.New());
 
-        using var start = await Runs.PostAsync(NewRun() with { Objective = text });
+        using var start = await Runs.PostAsync(DemoRun.New() with { Objective = text });
         using var message = await Runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, text));
 
         Assert.Equal((HttpStatusCode.BadRequest, HttpStatusCode.BadRequest), (start.StatusCode, message.StatusCode));
@@ -129,10 +125,9 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [Fact]
     public async Task AnOpenStreamEndsWhenTheApiStops()
     {
-        var run = await Runs.StartAsync(NewRun());
-        using var request = new HttpRequestMessage(HttpMethod.Get, RunApi.Relative(RunApi.EventsOf(run)));
-        await using var events = RunEventReader.FollowAsync(Api, request, Token).GetAsyncEnumerator(Token);
-        for (var read = 0; read < EntriesBeforeTheAnswer; read++)
+        var run = await Runs.StartAsync(DemoRun.New());
+        await using var events = Runs.FollowAsync(run).GetAsyncEnumerator(Token);
+        for (var read = 0; read < DemoRun.EntriesBeforeTheAnswer; read++)
         {
             Assert.True(await events.MoveNextAsync());
         }
@@ -145,12 +140,12 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
     [Fact]
     public async Task AnUnknownRunOrStageIsNotFound()
     {
-        var run = await Runs.StartAsync(NewRun());
+        var run = await Runs.StartAsync(DemoRun.New());
         var unknown = run with { Id = Guid.NewGuid() };
         var note = new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "Hello");
 
-        using var read = await Api.GetAsync(RunApi.Relative(RunApi.PathOf(unknown)), Token);
-        using var events = await Api.GetAsync(RunApi.Relative(RunApi.EventsOf(unknown)), Token);
+        using var read = await _client.GetAsync(RunApi.Relative(RunApi.PathOf(unknown)), Token);
+        using var events = await _client.GetAsync(RunApi.Relative(RunApi.EventsOf(unknown)), Token);
         using var message = await Runs.SendAsync(unknown, note);
         using var stage = await Runs.SendAsync(run with { Stage = run.Stage with { Id = Guid.NewGuid() } }, note);
 
@@ -159,15 +154,13 @@ public sealed class RunEndpointsTests(ApiFixture api) : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _api?.Dispose();
+        _client.Dispose();
         await _server.DisposeAsync();
     }
-
-    private static StartRunRequest NewRun() => new(Guid.NewGuid(), "Send one notification per event");
 
     private static SendMessageRequest AnswerTo(ThreadEntryResponse asked, string text) =>
         new(Guid.NewGuid(), asked.QuestionId, text);
 
     private async Task<ThreadEntryResponse> QuestionAsync(RunResponse run) =>
-        (await Runs.ReadAsync(run, EntriesBeforeTheAnswer))[^1];
+        (await Runs.ReadAsync(run, DemoRun.EntriesBeforeTheAnswer))[^1];
 }
