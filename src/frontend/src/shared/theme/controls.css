@@ -40,6 +40,15 @@ input[type='password'] {
   width: 100%;
 }
 
+select {
+  background: var(--card);
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  color: var(--text);
+  font: inherit;
+  padding: 0.25rem 0.5rem;
+}
+
 textarea {
   resize: vertical;
 }

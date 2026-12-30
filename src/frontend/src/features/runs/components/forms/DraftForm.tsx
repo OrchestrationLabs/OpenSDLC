@@ -3,19 +3,18 @@ import type { Draft } from '../../hooks/Draft';
 import { describeFailure } from '../describeFailure';
 import './DraftForm.css';
 
-const ROWS = 4;
-
 interface DraftFormProps {
   readonly draft: Draft;
   readonly label: string;
   readonly action: string;
+  readonly rows: number;
   /** True when the page waits for this text. */
   readonly isPrimary: boolean;
   readonly children?: ReactNode;
 }
 
 /** A text and one button. The text stays when sending fails. */
-export function DraftForm({ draft, label, action, isPrimary, children }: DraftFormProps) {
+export function DraftForm({ draft, label, action, rows, isPrimary, children }: DraftFormProps) {
   const textId = useId();
   return (
     <form
@@ -29,7 +28,7 @@ export function DraftForm({ draft, label, action, isPrimary, children }: DraftFo
       <label htmlFor={textId}>{label}</label>
       <textarea
         id={textId}
-        rows={ROWS}
+        rows={rows}
         value={draft.text}
         readOnly={draft.isSending}
         onChange={(event) => {

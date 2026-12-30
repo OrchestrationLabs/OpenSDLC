@@ -2,8 +2,8 @@ import type { Run, RunClient } from '../../api';
 import { useApproval } from '../../hooks/useApproval';
 import type { WaitingPlan } from '../../rules/findWaitingPlan';
 import { describeFailure } from '../describeFailure';
-import './ApprovalForm.css';
-import { APPROVAL_SECTION_ID } from './approvalSection';
+import './WaitingBox.css';
+import { WAITING_SECTION_ID } from './waitingSection';
 
 const TITLE_ID = 'approval-title';
 
@@ -18,11 +18,11 @@ interface ApprovalFormProps {
 export function ApprovalForm({ client, run, plan, onApproved }: ApprovalFormProps) {
   const { approve, isSending, isApproved, failure } = useApproval(client, run, onApproved);
   return (
-    <section id={APPROVAL_SECTION_ID} className="approval-form" aria-labelledby={TITLE_ID}>
-      <h2 id={TITLE_ID}>
+    <section id={WAITING_SECTION_ID} className="waiting-box" aria-labelledby={TITLE_ID}>
+      <h3 id={TITLE_ID}>
         {run.stage.name} · Approve plan revision {plan.revision}
-      </h2>
-      <p className="approval-form__plan" role="region" aria-label="Plan to approve" tabIndex={0}>
+      </h3>
+      <p className="waiting-box__text" role="region" aria-label="Plan to approve" tabIndex={0}>
         {plan.text}
       </p>
       {failure && <p role="alert">{describeFailure(failure)}</p>}
@@ -32,7 +32,7 @@ export function ApprovalForm({ client, run, plan, onApproved }: ApprovalFormProp
           date.
         </p>
       ) : (
-        <div className="approval-form__decision">
+        <div className="waiting-box__decision">
           <p>
             The coding agent waits for your decision. It will propose a patch and change no file.
           </p>

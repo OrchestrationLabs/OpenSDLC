@@ -5,6 +5,7 @@ import { DraftForm } from '../components/forms/DraftForm';
 import { useDraft } from '../hooks/useDraft';
 
 const START_TARGET = 'start';
+const ROWS = 4;
 
 export function StartRunPage({ client }: { readonly client: RunClient }) {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ export function StartRunPage({ client }: { readonly client: RunClient }) {
         draft={draft}
         label="What should the agent plan?"
         action="Start planning"
+        rows={ROWS}
         isPrimary
       >
         <p>

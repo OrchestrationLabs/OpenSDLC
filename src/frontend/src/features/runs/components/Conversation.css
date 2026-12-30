@@ -1,0 +1,15 @@
+.conversation__header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.conversation__objective {
+  flex: 1 1 16rem;
+  margin: 0;
+  max-height: 6rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

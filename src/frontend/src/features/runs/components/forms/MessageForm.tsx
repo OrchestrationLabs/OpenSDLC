@@ -1,6 +1,10 @@
 import type { Run, RunClient } from '../../api';
 import { useMessageDraft } from '../../hooks/useMessageDraft';
+import { agentOf } from '../boardStages';
+import { shortRunId } from '../shortRunId';
 import { DraftForm } from './DraftForm';
+
+const ROWS = 2;
 
 interface MessageFormProps {
   readonly client: RunClient;
@@ -9,13 +13,16 @@ interface MessageFormProps {
   readonly openQuestionId: string | null;
 }
 
-/** Sends an answer or a note to the current stage. Neither approves a plan. */
+/** Sends an answer to the agent or keeps a note on the card. Its label always says which. */
 export function MessageForm({ client, run, openQuestionId }: MessageFormProps) {
   const { draft, target, isOutdated, sendAs } = useMessageDraft(client, run, openQuestionId);
   const isAnswer = target.questionId !== null;
   const outdatedLabel = isAnswer
     ? 'Answer to the closed question'
     : `Note to ${target.stage.name}, which the card has left`;
+  const recipient = isAnswer
+    ? `To: ${agentOf(target.stage.name)} · ${shortRunId(run.id)}`
+    : `Note on ${shortRunId(run.id)} · ${target.stage.name}`;
   const choices = [
     ...(openQuestionId === null ? [] : [{ id: openQuestionId, label: 'Answer' }]),
     { id: null, label: 'Note' },
@@ -23,8 +30,9 @@ export function MessageForm({ client, run, openQuestionId }: MessageFormProps) {
   return (
     <DraftForm
       draft={draft}
-      label={`${isAnswer ? 'Your answer' : 'Your note'} to ${target.stage.name}`}
+      label={recipient}
       action={isAnswer ? 'Send answer' : 'Add note'}
+      rows={ROWS}
       isPrimary={isAnswer}
     >
       {isOutdated && (
@@ -56,7 +64,9 @@ export function MessageForm({ client, run, openQuestionId }: MessageFormProps) {
           ))}
         </fieldset>
       )}
-      <p>A message never approves a plan.</p>
+      <p>
+        {isAnswer ? '' : 'The agent does not receive a note. '}A message never approves a plan.
+      </p>
     </DraftForm>
   );
 }

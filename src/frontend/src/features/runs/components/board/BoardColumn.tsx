@@ -1,15 +1,14 @@
 import type { ReactNode } from 'react';
-import type { BoardStage } from './boardStages';
+import type { BoardStage } from '../boardStages';
 
 interface BoardColumnProps {
   readonly stage: BoardStage;
-  readonly isOpen: boolean;
   /** Missing while the run has not reached this stage. */
   readonly onOpen: ((stage: string) => void) | undefined;
   readonly children: ReactNode;
 }
 
-export function BoardColumn({ stage, isOpen, onOpen, children }: BoardColumnProps) {
+export function BoardColumn({ stage, onOpen, children }: BoardColumnProps) {
   return (
     <li className="board-column" data-stage={stage.name}>
       <h3>{stage.name}</h3>
@@ -18,7 +17,6 @@ export function BoardColumn({ stage, isOpen, onOpen, children }: BoardColumnProp
       {onOpen ? (
         <button
           type="button"
-          aria-pressed={isOpen}
           onClick={() => {
             onOpen(stage.name);
           }}
