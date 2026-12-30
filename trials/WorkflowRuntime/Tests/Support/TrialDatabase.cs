@@ -90,14 +90,7 @@ public sealed class TrialDatabase : IAsyncDisposable
             return null;
         }
 
-        await using var select = _database.CreateCommand("select body from wolverine.runs where id = $1");
-        select.Parameters.AddWithValue(run);
-        return await select.ExecuteScalarAsync(Token) switch
-        {
-            null => null,
-            byte[] bytes => JsonSerializer.Deserialize<RunSaga>(bytes)!.Progress,
-            var text => JsonSerializer.Deserialize<RunSaga>((string)text)!.Progress,
-        };
+        return await new RunReader(_database).FindAsync(run, Token);
     }
 
     internal async Task<IReadOnlyList<Assignment>> AssignmentsAsync(Guid run)

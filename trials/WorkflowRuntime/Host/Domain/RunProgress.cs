@@ -33,6 +33,10 @@ public sealed class RunProgress
         return (progress, progress.Enter(workflow.First, now));
     }
 
+    /// <summary>True while the run still needs this agent's result in this attempt.</summary>
+    public bool Needs(Guid attempt, int agent) =>
+        attempt == Attempt && Status != RunStatus.Finished && !Results.ContainsKey(agent);
+
     /// <summary>Records one agent's result. The last one moves a running card on; a paused card waits for a person.</summary>
     public StageStart? Complete(AgentResult result, Workflow workflow, DateTimeOffset now)
     {

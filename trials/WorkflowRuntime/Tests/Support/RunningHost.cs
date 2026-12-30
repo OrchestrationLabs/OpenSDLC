@@ -30,6 +30,13 @@ internal sealed class RunningHost : IAsyncDisposable
         await scope.ServiceProvider.GetRequiredService<IMessageBus>().PublishAsync(message);
     }
 
+    /// <summary>Delivers the message now and waits until its handler ends. It fails when the handler fails.</summary>
+    public async Task DeliverAsync(object message)
+    {
+        await using var scope = _host.Services.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<IMessageBus>().InvokeAsync(message, Token);
+    }
+
     public async ValueTask DisposeAsync()
     {
         await _host.StopAsync(CancellationToken.None);
