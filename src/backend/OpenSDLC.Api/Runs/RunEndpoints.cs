@@ -8,7 +8,7 @@ using OpenSDLC.Modules.Execution.Contracts.Threads;
 
 namespace OpenSDLC.Api.Runs;
 
-/// <summary>Starts a run, reads it back and takes a person's messages.</summary>
+/// <summary>Starts a run, reads it back, takes a person's messages and removes a finished run.</summary>
 public static class RunEndpoints
 {
     public const string Path = "/runs";
@@ -25,6 +25,7 @@ public static class RunEndpoints
         endpoints.MapGet($"{Path}/{{id:guid}}", FindAsync);
         endpoints.MapPost($"{Path}/{{id:guid}}/stages/{{stageRunId:guid}}/messages", SendAsync)
             .ProducesProblem(StatusCodes.Status409Conflict);
+        endpoints.MapDelete($"{Path}/{{id:guid}}", RemoveAsync).ProducesProblem(StatusCodes.Status409Conflict);
         return endpoints;
     }
 
@@ -39,7 +40,7 @@ public static class RunEndpoints
             StartRunRefusal.ObjectiveNotAllowed => TextProblem(ObjectiveField, execution.MaxTextLength),
             StartRunRefusal.IdAlreadyUsed => Conflict("Another run has this id. Start again with a new one."),
             StartRunRefusal.TooManyRuns => TypedResults.Problem(
-                "The demo keeps no more runs. Restart the API to clear them.",
+                "The demo keeps no more runs. Open a finished run and remove it.",
                 statusCode: StatusCodes.Status503ServiceUnavailable),
             _ => throw new InvalidOperationException($"No message for the refusal '{result.Refusal}'."),
         };
@@ -70,6 +71,20 @@ public static class RunEndpoints
             SendMessageRefusal.QuestionNotOpen => Conflict("This question no longer waits for an answer."),
             SendMessageRefusal.IdAlreadyUsed => Conflict("Another message has this id. Send again with a new one."),
             SendMessageRefusal.TooManyMessages => Conflict("This stage holds no more notes."),
+            _ => throw new InvalidOperationException($"No message for the refusal '{result.Refusal}'."),
+        };
+    }
+
+    private static async Task<Results<NoContent, NotFound, ProblemHttpResult>> RemoveAsync(
+        Guid id, IExecutionApi execution, CancellationToken cancellation)
+    {
+        var result = await execution.RemoveAsync(new RunId(id), cancellation);
+
+        return result.Refusal switch
+        {
+            null => TypedResults.NoContent(),
+            RemoveRunRefusal.UnknownRun => TypedResults.NotFound(),
+            RemoveRunRefusal.NotFinished => Conflict("This run is not finished. Only a finished run can be removed."),
             _ => throw new InvalidOperationException($"No message for the refusal '{result.Refusal}'."),
         };
     }

@@ -5,28 +5,34 @@ import { Layout } from './Layout';
 import { Loading } from './Loading';
 import { PageError } from './PageError';
 import { PageNotFound } from './PageNotFound';
+import { SignedInPages } from './SignedInPages';
 
 /** Maps each URL to its page. The browser loads a page's code when it is first opened. */
 export function createAppRoutes(clients: ApiClients): RouteObject[] {
   return [
     {
-      element: <Layout />,
+      element: <Layout client={clients.session} />,
       errorElement: <PageError />,
       hydrateFallbackElement: <Loading />,
       children: [
         {
-          path: START_PATH,
-          lazy: async () => {
-            const { StartRunPage } = await import('../features/runs/pages/StartRunPage');
-            return { element: <StartRunPage client={clients.runs} /> };
-          },
-        },
-        {
-          path: RUN_PATTERN,
-          lazy: async () => {
-            const { RunPage } = await import('../features/runs/pages/RunPage');
-            return { element: <RunPage client={clients.runs} /> };
-          },
+          element: <SignedInPages />,
+          children: [
+            {
+              path: START_PATH,
+              lazy: async () => {
+                const { StartRunPage } = await import('../features/runs/pages/StartRunPage');
+                return { element: <StartRunPage client={clients.runs} /> };
+              },
+            },
+            {
+              path: RUN_PATTERN,
+              lazy: async () => {
+                const { RunPage } = await import('../features/runs/pages/RunPage');
+                return { element: <RunPage client={clients.runs} /> };
+              },
+            },
+          ],
         },
         {
           path: CONNECTIVITY_PATH,

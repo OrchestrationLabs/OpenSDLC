@@ -32,6 +32,9 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
 
     public IReadOnlyList<ThreadEntry> Thread => _thread;
 
+    /// <summary>True when no agent works on the run and no decision waits. Such a run never continues.</summary>
+    public bool IsFinished => HasEnded && WaitingPlan() is null;
+
     private IEnumerable<ThreadEntry> StageThread => _thread.Where(entry => entry.Header.Stage.Id == Stage.Id);
 
     private bool HasEnded => StageThread.Any(entry => entry is StageFinishedEntry or AgentStoppedEntry);
@@ -123,7 +126,7 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
             return ApprovePlanRefusal.OtherRevision;
         }
 
-        _thread.Add(new PlanApprovedEntry(Next(time, isSimulated: false), plan.Revision));
+        _thread.Add(new PlanApprovedEntry(Next(time, isSimulated: false), plan.Revision, approval.Operator));
         Enter(new StageDetails(nextStage, StageName.Implementation), nextOperation, time);
         return plan;
     }

@@ -1,0 +1,13 @@
+.sign-in-form {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: start;
+}
+
+.sign-in-form p {
+  margin: 0;
+}
+
+.sign-in-form label {
+  font-weight: 700;
+}

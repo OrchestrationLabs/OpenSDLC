@@ -5,6 +5,7 @@ import type { RunClient } from '../api';
 import type { OpenRunThread } from '../hooks/RunThread';
 import { findCurrentStage } from '../rules/findCurrentStage';
 import { findOpenQuestion } from '../rules/findOpenQuestion';
+import { findRunState } from '../rules/findRunState';
 import { findWaitingPlan } from '../rules/findWaitingPlan';
 import { Board } from './board/Board';
 import { describeProgress } from './describeProgress';
@@ -12,6 +13,7 @@ import { ApprovalForm } from './forms/ApprovalForm';
 import { APPROVAL_SECTION_ID } from './forms/approvalSection';
 import { MessageForm } from './forms/MessageForm';
 import './LoadedRun.css';
+import { RunRemoval } from './RunRemoval';
 import { Thread } from './thread/Thread';
 
 interface LoadedRunProps {
@@ -28,6 +30,8 @@ export function LoadedRun({ client, thread }: LoadedRunProps) {
   const openStage = earlierStage ?? run.stage.name;
   const isCurrent = openStage === run.stage.name;
   const isGone = connection === 'gone';
+  const state = findRunState(entries);
+  const isFinished = !isGone && (state === 'completed' || state === 'failed');
   const plan = isGone ? undefined : findWaitingPlan(entries);
 
   return (
@@ -82,6 +86,7 @@ export function LoadedRun({ client, thread }: LoadedRunProps) {
           </div>
         )}
       </section>
+      {isFinished && <RunRemoval client={client} runId={run.id} />}
     </div>
   );
 }

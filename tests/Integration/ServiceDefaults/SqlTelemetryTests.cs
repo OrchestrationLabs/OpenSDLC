@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using OpenSDLC.Api.Projects;
+using OpenSDLC.IntegrationTests.Support.Clients;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 using OpenSDLC.IntegrationTests.Support.Telemetry;
 using OpenSDLC.ServiceDefaults;
@@ -42,7 +43,7 @@ public sealed class SqlTelemetryTests(ApiFixture api)
 
     private static async Task ReadAProjectAsync(WebApplicationFactory<Program> host)
     {
-        using var client = host.CreateClient();
+        using var client = await host.CreateSignedInClientAsync();
         using var response = await client.GetAsync(
             new Uri($"{ProjectEndpoints.Path}/{Guid.Empty}", UriKind.Relative), TestContext.Current.CancellationToken);
     }

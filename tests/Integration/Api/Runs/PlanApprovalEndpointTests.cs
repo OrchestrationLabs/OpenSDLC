@@ -9,31 +9,23 @@ using OpenSDLC.IntegrationTests.Support.Fixtures;
 namespace OpenSDLC.IntegrationTests.Api.Runs;
 
 /// <summary>The Phase 0 demo over HTTP: question, answer, approval and a simulated patch, without any live agent.</summary>
-public sealed class PlanApprovalEndpointTests : IAsyncDisposable
+public sealed class PlanApprovalEndpointTests(ApiFixture api) : IAsyncLifetime
 {
-    private const int EntriesBeforeTheAnswer = 2;
-    private const int EntriesOfAFinishedPlan = 5;
-    private const int EntriesOfAFinishedRun = 9;
+    private readonly WebApplicationFactory<Program> _server = api.StartApi();
+    private HttpClient _client = null!;
 
-    private readonly WebApplicationFactory<Program> _server;
-    private readonly HttpClient _client;
-    private readonly RunApi _runs;
+    private RunApi Runs => new(_client);
 
-    public PlanApprovalEndpointTests(ApiFixture api)
-    {
-        _server = api.StartApi();
-        _client = _server.CreateClient();
-        _runs = new RunApi(_client);
-    }
+    public async ValueTask InitializeAsync() => _client = await _server.CreateSignedInClientAsync();
 
     [Fact]
     public async Task AnApprovedPlanLeadsToOneSimulatedPatch()
     {
-        var planning = await StartWithAFinishedPlanAsync();
+        var planning = await Runs.StartWithAFinishedPlanAsync();
 
-        using var approved = await _runs.ApproveAsync(planning, revision: 2);
-        using var repeated = await _runs.ApproveAsync(planning, revision: 2);
-        var thread = await _runs.ReadAsync(planning, EntriesOfAFinishedRun);
+        using var approved = await Runs.ApproveAsync(planning, revision: 2);
+        using var repeated = await Runs.ApproveAsync(planning, revision: 2);
+        var thread = await Runs.ReadAsync(planning, DemoRun.EntriesOfAFinishedRun);
         var run = await ReadRunAsync(approved);
 
         Assert.Equal((planning.Id, "Implementation"), (run.Id, run.Stage.Name));
@@ -45,16 +37,16 @@ public sealed class PlanApprovalEndpointTests : IAsyncDisposable
                 (ThreadEntryKind.Patch, run.Stage, true),
                 (ThreadEntryKind.StageFinished, run.Stage, true),
             ],
-            thread.Skip(EntriesOfAFinishedPlan).Select(entry => (entry.Kind, entry.Stage, entry.IsSimulated)));
+            thread.Skip(DemoRun.EntriesOfAFinishedPlan).Select(entry => (entry.Kind, entry.Stage, entry.IsSimulated)));
     }
 
     [Fact]
     public async Task APlanCannotBeApprovedBeforeItIsFinished()
     {
-        var run = await _runs.StartAsync(NewRun());
-        await _runs.ReadAsync(run, EntriesBeforeTheAnswer);
+        var run = await Runs.StartAsync(DemoRun.New());
+        await Runs.ReadAsync(run, DemoRun.EntriesBeforeTheAnswer);
 
-        using var early = await _runs.ApproveAsync(run, revision: 1);
+        using var early = await Runs.ApproveAsync(run, revision: 1);
 
         Assert.Equal(HttpStatusCode.Conflict, early.StatusCode);
     }
@@ -62,10 +54,10 @@ public sealed class PlanApprovalEndpointTests : IAsyncDisposable
     [Fact]
     public async Task AnotherRevisionOrStageIsRefused()
     {
-        var run = await StartWithAFinishedPlanAsync();
+        var run = await Runs.StartWithAFinishedPlanAsync();
 
-        using var replaced = await _runs.ApproveAsync(run, revision: 1);
-        using var unknown = await _runs.ApproveAsync(run with { Stage = run.Stage with { Id = Guid.NewGuid() } }, revision: 2);
+        using var replaced = await Runs.ApproveAsync(run, revision: 1);
+        using var unknown = await Runs.ApproveAsync(run with { Stage = run.Stage with { Id = Guid.NewGuid() } }, revision: 2);
 
         Assert.Equal((HttpStatusCode.Conflict, HttpStatusCode.NotFound), (replaced.StatusCode, unknown.StatusCode));
     }
@@ -73,10 +65,10 @@ public sealed class PlanApprovalEndpointTests : IAsyncDisposable
     [Fact]
     public async Task AMessageForTheApprovedStageIsRefused()
     {
-        var run = await StartWithAFinishedPlanAsync();
-        using var approved = await _runs.ApproveAsync(run, revision: 2);
+        var run = await Runs.StartWithAFinishedPlanAsync();
+        using var approved = await Runs.ApproveAsync(run, revision: 2);
 
-        using var late = await _runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "Late"));
+        using var late = await Runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), QuestionId: null, "Late"));
 
         Assert.Equal(HttpStatusCode.Conflict, late.StatusCode);
     }
@@ -87,18 +79,7 @@ public sealed class PlanApprovalEndpointTests : IAsyncDisposable
         await _server.DisposeAsync();
     }
 
-    private static StartRunRequest NewRun() => new(Guid.NewGuid(), "Send one notification per event");
-
     private static async Task<RunResponse> ReadRunAsync(HttpResponseMessage response) =>
         (await response.EnsureSuccessStatusCode().Content
             .ReadFromJsonAsync<RunResponse>(TestContext.Current.CancellationToken))!;
-
-    private async Task<RunResponse> StartWithAFinishedPlanAsync()
-    {
-        var run = await _runs.StartAsync(NewRun());
-        var question = (await _runs.ReadAsync(run, EntriesBeforeTheAnswer))[^1].QuestionId;
-        using var answer = await _runs.SendAsync(run, new SendMessageRequest(Guid.NewGuid(), question, "Use the event id"));
-        await _runs.ReadAsync(run, EntriesOfAFinishedPlan);
-        return run;
-    }
 }

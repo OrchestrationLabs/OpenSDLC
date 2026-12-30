@@ -19,7 +19,7 @@ public interface IExecutionApi
     Task<RunDetails?> FindAsync(RunId id, CancellationToken cancellation);
 
     /// <summary>
-    /// Returns every entry after the given sequence, then each new one until the token stops it.
+    /// Returns every entry after the given sequence, then each new one until the token stops it or the run is removed.
     /// Returns null when no run has this id.
     /// </summary>
     Task<IAsyncEnumerable<ThreadEntry>?> FollowAsync(RunId id, int after, CancellationToken cancellation);
@@ -29,4 +29,7 @@ public interface IExecutionApi
 
     /// <summary>Approves the plan that waits and starts the next stage. Repeating the same approval starts nothing new.</summary>
     Task<Result<RunDetails, ApprovePlanRefusal>> ApproveAsync(PlanApproval approval, CancellationToken cancellation);
+
+    /// <summary>Removes a finished run and returns it as it was. Whoever follows its conversation reaches the end.</summary>
+    Task<Result<RunDetails, RemoveRunRefusal>> RemoveAsync(RunId id, CancellationToken cancellation);
 }

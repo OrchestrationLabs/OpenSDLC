@@ -8,9 +8,12 @@ import {
 } from '../../../../src/features/runs/api';
 import { failed } from '../../../../src/shared/api';
 import { entryWith } from '../../../support/entryWith';
-import { entries, openRun } from '../../../support/openRun';
+import { entries, openRun, RUN_ID } from '../../../support/openRun';
 
 const APPROVE = { name: 'Approve revision 2' };
+const REMOVE = { name: 'Remove run' };
+const KEEP = { name: 'Keep it' };
+const DELETE = { name: 'Delete for good' };
 
 function column(stage: string) {
   const heading = screen.getByRole('heading', { name: stage });
@@ -174,6 +177,69 @@ test('an approval that the conversation has not confirmed yet says so and cannot
   expect(await screen.findByText(/Revision 2 is approved/)).toHaveRole('status');
   expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
   expect(cardIn('Planning')).toBeVisible();
+});
+
+test('removes a finished run with the keyboard and opens the start page', async () => {
+  const { user, runs } = await openFinishedPlan();
+  expect(screen.queryByRole('button', REMOVE)).not.toBeInTheDocument();
+  await user.click(screen.getByRole('button', APPROVE));
+
+  (await screen.findByRole('button', REMOVE)).focus();
+  await user.keyboard('{Enter}');
+  expect(screen.getByRole('button', KEEP)).toHaveFocus();
+  await user.keyboard('{Tab}{Enter}');
+
+  expect(await screen.findByRole('heading', { name: 'Start a run' })).toBeVisible();
+  await expect(runs.find(RUN_ID)).resolves.toEqual(failed('not-found'));
+});
+
+test('a run is kept when the operator changes their mind', async () => {
+  const { user, runs } = await openFinishedPlan();
+  await user.click(screen.getByRole('button', APPROVE));
+  const remove = vi.spyOn(runs, 'remove');
+
+  await user.click(await screen.findByRole('button', REMOVE));
+  await user.keyboard('{Enter}');
+
+  expect(screen.queryByRole('button', DELETE)).not.toBeInTheDocument();
+  expect(screen.getByRole('button', REMOVE)).toHaveFocus();
+  expect(remove).not.toHaveBeenCalled();
+});
+
+test('a removal under way can no longer be called off', async () => {
+  const { user, runs } = await openFinishedPlan();
+  await user.click(screen.getByRole('button', APPROVE));
+  vi.spyOn(runs, 'remove').mockReturnValueOnce(new Promise(() => undefined));
+
+  await user.click(await screen.findByRole('button', REMOVE));
+  await user.click(screen.getByRole('button', DELETE));
+  await user.click(screen.getByRole('button', KEEP));
+
+  expect(screen.getByRole('button', DELETE)).toBeVisible();
+  expect(screen.getByRole('button', KEEP)).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('a run that is already gone counts as removed', async () => {
+  const { user, runs } = await openFinishedPlan();
+  await user.click(screen.getByRole('button', APPROVE));
+  await runs.remove(RUN_ID);
+
+  await user.click(await screen.findByRole('button', REMOVE));
+  await user.click(screen.getByRole('button', DELETE));
+
+  expect(await screen.findByRole('heading', { name: 'Start a run' })).toBeVisible();
+});
+
+test('says why a run was not removed and keeps it', async () => {
+  const { user, runs } = await openFinishedPlan();
+  await user.click(screen.getByRole('button', APPROVE));
+  vi.spyOn(runs, 'remove').mockResolvedValueOnce(failed('refused', 'Still running.'));
+
+  await user.click(await screen.findByRole('button', REMOVE));
+  await user.click(screen.getByRole('button', DELETE));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Still running.');
+  expect(cardIn('Implementation')).toBeVisible();
 });
 
 test('a run that is gone cannot be approved', async () => {

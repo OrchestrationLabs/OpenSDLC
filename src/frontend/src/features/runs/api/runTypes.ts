@@ -63,6 +63,8 @@ export interface RunClient {
   readonly send: (run: Run, message: SendMessage) => Promise<ApiResult<ThreadEntry>>;
   /** Approves this plan revision of the run's stage. Repeating it starts nothing new. */
   readonly approve: (run: Run, revision: number) => Promise<ApiResult<Run>>;
+  /** Removes a finished run and its conversation. */
+  readonly remove: (runId: string) => Promise<ApiResult<unknown>>;
   /** Follows the conversation from its start. Call the returned function to stop. */
   readonly follow: (runId: string, follower: ThreadFollower) => () => void;
 }

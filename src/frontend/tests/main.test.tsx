@@ -15,7 +15,9 @@ test('shows that the page is loading until the configuration arrives', async () 
   const config = new Promise<Response>((resolve) => {
     answerConfig = resolve;
   });
-  vi.stubGlobal('fetch', () => config);
+  vi.stubGlobal('fetch', (address: string) =>
+    address === RUNTIME_CONFIG_PATH ? config : Promise.resolve(Response.json({ csrfToken: '' })),
+  );
   document.body.innerHTML = new DOMParser().parseFromString(PAGE, 'text/html').body.innerHTML;
 
   const started = import('../src/main');

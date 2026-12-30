@@ -2,6 +2,7 @@ using OpenSDLC.Modules.Execution.Application.ApprovePlan;
 using OpenSDLC.Modules.Execution.Application.Ports;
 using OpenSDLC.Modules.Execution.Application.Ports.AgentRuntime.Assignments;
 using OpenSDLC.Modules.Execution.Application.ReceiveMessage;
+using OpenSDLC.Modules.Execution.Application.RemoveRun;
 using OpenSDLC.Modules.Execution.Contracts;
 using OpenSDLC.Modules.Execution.Contracts.Approvals;
 using OpenSDLC.Modules.Execution.Contracts.Messages;
@@ -13,9 +14,10 @@ using OpenSDLC.SharedKernel;
 
 namespace OpenSDLC.Modules.Execution.Application;
 
-/// <summary>Starts runs, shows them and passes on a person's messages and approvals.</summary>
+/// <summary>Starts runs, shows them and passes on what a person sends, approves or removes.</summary>
 internal sealed class ExecutionApi(
-    IRunStore runs, IAgentDispatcher dispatcher, MessageReceiver messages, PlanApprover approver) : IExecutionApi
+    IRunStore runs, IAgentDispatcher dispatcher, MessageReceiver messages, PlanApprover approver, RunRemover remover)
+    : IExecutionApi
 {
     public int MaxTextLength => HumanText.MaxLength;
 
@@ -52,6 +54,9 @@ internal sealed class ExecutionApi(
 
     public Task<Result<RunDetails, ApprovePlanRefusal>> ApproveAsync(PlanApproval approval, CancellationToken cancellation) =>
         approver.ApproveAsync(approval, cancellation);
+
+    public Task<Result<RunDetails, RemoveRunRefusal>> RemoveAsync(RunId id, CancellationToken cancellation) =>
+        remover.RemoveAsync(id, cancellation);
 
     private async Task<Result<RunDetails, StartRunRefusal>> RepeatAsync(Run repeated, CancellationToken cancellation)
     {

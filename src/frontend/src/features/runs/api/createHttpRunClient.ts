@@ -26,6 +26,7 @@ export function createHttpRunClient(api: ApiClient): RunClient {
       (await api.post(messagesEndpoint(run), message)) as ApiResult<ThreadEntry>,
     approve: async (run, revision) =>
       (await api.post(approvalEndpoint(run), { revision })) as ApiResult<Run>,
+    remove: (runId) => api.delete(runEndpoint(runId)),
     follow: (runId, follower) =>
       followThread(
         {

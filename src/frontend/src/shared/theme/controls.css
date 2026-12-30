@@ -28,7 +28,8 @@ button[aria-disabled='true'] {
   opacity: 0.6;
 }
 
-textarea {
+textarea,
+input[type='password'] {
   background: var(--card);
   border: 1px solid var(--control-line);
   border-radius: var(--radius);
@@ -36,8 +37,11 @@ textarea {
   color: var(--text);
   font: inherit;
   padding: 0.75rem;
-  resize: vertical;
   width: 100%;
+}
+
+textarea {
+  resize: vertical;
 }
 
 a {

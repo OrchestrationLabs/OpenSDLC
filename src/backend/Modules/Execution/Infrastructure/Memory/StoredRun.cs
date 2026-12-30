@@ -4,11 +4,12 @@ using OpenSDLC.Modules.Execution.Domain.Entities;
 
 namespace OpenSDLC.Modules.Execution.Infrastructure.Memory;
 
-/// <summary>Guards one run and wakes its followers when it has a new entry.</summary>
+/// <summary>Guards one run and wakes its followers when it has a new entry or is removed.</summary>
 internal sealed class StoredRun(Run run)
 {
     private readonly Lock _gate = new();
-    private TaskCompletionSource _grown = NewSignal();
+    private TaskCompletionSource _changed = NewSignal();
+    private bool _isClosed;
 
     public TResult Use<TResult>(Func<Run, TResult> use)
     {
@@ -19,11 +20,20 @@ internal sealed class StoredRun(Run run)
 
             if (run.Thread.Count > known)
             {
-                _grown.SetResult();
-                _grown = NewSignal();
+                WakeFollowers();
             }
 
             return result;
+        }
+    }
+
+    /// <summary>Ends every follower once it has read the entries that are there.</summary>
+    public void Close()
+    {
+        lock (_gate)
+        {
+            _isClosed = true;
+            WakeFollowers();
         }
     }
 
@@ -32,7 +42,7 @@ internal sealed class StoredRun(Run run)
     {
         for (var read = Math.Max(after, 0); ;)
         {
-            var (entries, grown) = Snapshot(read);
+            var (entries, changed) = Snapshot(read);
 
             foreach (var entry in entries)
             {
@@ -40,17 +50,30 @@ internal sealed class StoredRun(Run run)
                 yield return entry;
             }
 
+            if (changed is null)
+            {
+                yield break;
+            }
+
             read += entries.Count;
-            await grown.WaitAsync(cancellation);
+            await changed.WaitAsync(cancellation);
         }
     }
 
-    private (IReadOnlyList<ThreadEntry> Entries, Task Grown) Snapshot(int after)
+    /// <summary>Returns the entries and the signal for more of them, or no signal when none can follow.</summary>
+    private (IReadOnlyList<ThreadEntry> Entries, Task? Changed) Snapshot(int after)
     {
         lock (_gate)
         {
-            return ([.. run.Thread.Skip(after)], _grown.Task);
+            return ([.. run.Thread.Skip(after)], _isClosed ? null : _changed.Task);
         }
+    }
+
+    /// <summary>Only the holder of the gate may call it.</summary>
+    private void WakeFollowers()
+    {
+        _changed.SetResult();
+        _changed = NewSignal();
     }
 
     private static TaskCompletionSource NewSignal() => new(TaskCreationOptions.RunContinuationsAsynchronously);

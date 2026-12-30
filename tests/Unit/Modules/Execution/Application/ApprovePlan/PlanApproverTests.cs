@@ -20,7 +20,7 @@ public sealed class PlanApproverTests
     public PlanApproverTests()
     {
         _approver = new PlanApprover(_runs, _dispatcher, TimeProvider.System);
-        _approval = new PlanApproval(_run.Id, _run.Stage.Id, Revision: 2);
+        _approval = new PlanApproval(_run.Id, _run.Stage.Id, Revision: 2, RunBuilder.Operator);
     }
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
