@@ -49,6 +49,7 @@ Every pull request and every push to `main` runs the [CI workflow](.github/workf
 | Documentation | `python scripts/check_docs.py`, its own tests and `openspec validate --all --strict` |
 | Build artifacts | Only on a push to `main`, after the other jobs pass: a published [API](src/backend/README.md#build-artifact) and a [UI build](src/frontend/README.md#build-artifact), kept for seven days |
 
+- A second [workflow](.github/workflows/agent-runtime-trial.yml) runs the offline [OpenCode probes](trials/AgentRuntime/README.md) when a pull request changes them. Start it by hand before an OpenCode upgrade.
 - Run the same commands locally before you push.
 - Pin every action to a commit and write its version beside it. Give the workflow read access only.
 - The documentation check does not render diagrams. Check those by hand.

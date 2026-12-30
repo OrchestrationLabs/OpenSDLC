@@ -8,3 +8,13 @@
 
 - Pin the runtime and verify [provider access](../../../docs/INTEGRATIONS.md#provider-access) first. Run OpenCode inside the sandbox. Only its gateway may attach credentials to approved requests.
 - Map provider events to the shared contract. Keep session IDs and sanitized diagnostics. Separate fake and live results.
+
+## Safeguards
+
+The [offline trial](../../../trials/AgentRuntime/README.md) showed what OpenCode does not protect against. OpenSDLC does it outside OpenCode.
+
+- **Cost** — The gateway counts model requests and time per assignment and refuses the next request at the limit. The adapter aborts too, but its abort is not the limit: it stops when the host stops.
+- **Permissions** — One OpenCode server per assignment, in its own sandbox and with its own password. Answer a request with `once`, never with `always`. Assume that the agent can read the password and approve its own requests. So the sandbox and the gateway decide what is possible, and an approval inside OpenCode only informs.
+- **Stopping** — Cancelled means that the sandbox and every process in it are verified gone. Until then show **Stopping** and start no replacement.
+- **Repeats** — Create the session under the [lock of its operation](../recover-interrupted-execution/design.md#dispatch). After a crash, inspect the session before sending anything. Pause interrupted work for a person, because the same message would run it again.
+- **Plan** — Keep the approved plan in an instructions file outside the workspace, so that a shortened session still has it.
