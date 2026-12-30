@@ -41,15 +41,26 @@
 - With **Wait**, only the plan approved later waits, so two runs never wait for each other. A run paused this way still counts towards the [work limit](../pull-ready-work/design.md#pull). The operator can continue it anyway.
 - Files that almost every change touches, such as lock files, only warn.
 
+## Created from
+
+*Payments arrive twice* led to *Add a test for repeated events*. Later, somebody asks why the second card exists.
+
+- A card records once who created it: the operator, an import with its issue, or an agent whose suggestion the operator accepted, with the run.
+- A card made from another one shows **Created from** and names that card. The first card shows **Led to** and lists every card that came from it.
+- This happens when the operator selects **New card from this** on a card or on a message in its conversation, or accepts a suggested split or a suggested card. The new card arrives as New and copies no approval, release or permission.
+- An agent at work may find a separate problem, such as a bug outside its approved plan. It leaves that code alone and returns a typed suggestion with a title and a reason, up to three per run. The suggestion waits in the review inbox. Without a person's yes, no card exists, so agents cannot create work for each other.
+- OpenSDLC writes it, and nobody edits it. It is history: it changes no order, blocks nothing and does not count towards a goal. For order, add **Waits for**.
+- When the first card is deleted, the new one keeps its name as text without a link.
+
 ## Who may link
 
-- Only the operator adds, accepts or removes a link. Triage may suggest one. Imported text, such as *blocked by #12*, becomes a suggestion and never a link.
+- Only the operator adds, accepts or removes a link. **Created from** is the exception, because OpenSDLC records it. Triage may suggest one. Imported text, such as *blocked by #12*, becomes a suggestion and never a link.
 - Removing a link can let a card start. While pulling is on, say so before the removal.
 
 ## How links look
 
 - A waiting card shows an icon and the words, not only a colour. Ready cards that can start stand above those that wait.
-- The card panel lists **Waits for**, **Needed by**, **Part of** and **Overlaps with**. Each entry opens its card. Draw no lines across the board.
+- The card panel lists **Waits for**, **Needed by**, **Part of**, **Overlaps with**, **Created from** and **Led to**. Each entry opens its card. Draw no lines across the board.
 - Add a link by searching for a card, with the mouse or the keyboard. A screen reader says *Ready, waits for PAY-41*.
 
 ## Ownership

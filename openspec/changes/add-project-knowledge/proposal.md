@@ -10,6 +10,8 @@ Every run starts from zero. An agent cannot see a decision that was made in a me
 
 - Keep short entries that a person accepted: conventions, decisions, terms, owners and lessons.
 - Apply company-wide entries to every project. A project adds its own.
+- Say which kind of agent an entry is for.
+- Download the entries as one file.
 - Give a run only the entries that fit it, and record which ones it received.
 - Let an agent suggest an entry. A person accepts, changes or rejects it.
 

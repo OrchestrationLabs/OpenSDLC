@@ -76,6 +76,30 @@ The system SHALL show when active or unmerged work will change the same files in
 - **WHEN** the first change is merged and the paused run continues
 - **THEN** a revised plan on the new commit needs its own approval
 
+### Requirement: Show where a card came from
+
+The system SHALL record who created a card and which card led to it, and SHALL NOT let this record change the order of work.
+
+#### Scenario: New card from a message
+
+- **WHEN** the operator creates a card from a message on PAY-41
+- **THEN** the new card is New and shows Created from PAY-41, and PAY-41 shows it under Led to
+
+#### Scenario: Accepted suggestion
+
+- **WHEN** the operator accepts a card that an agent suggested
+- **THEN** the card names the agent and its run as the creator and the operator as the person who accepted it
+
+#### Scenario: Problem outside the plan
+
+- **WHEN** a coding agent reports a bug outside its approved plan
+- **THEN** the inbox shows the suggestion with its source run, and no card exists before the operator accepts it
+
+#### Scenario: Still running
+
+- **WHEN** a ready card was created from a card that is still running
+- **THEN** it can start, because Created from is not Waits for
+
 ### Requirement: Only a person links cards
 
 Agents and imported text SHALL only suggest links.

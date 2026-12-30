@@ -64,6 +64,9 @@ Download the screened `.patch` from the card. The UI shows the exact base commit
 - **Waits for** — *Show refunds on the page* starts only after *Add refunds to the API* is in the code.
 - **Part of** — Split a goal like *Support refunds* into cards. It shows *2 of 5 done*. An agent can suggest the split, and you accept it.
 - **Overlap** — The board warns when two cards will change the same files, or lets the second one wait.
+- **Created from / Led to** — When work on one card leads to another, both show it. Each card also says who created it: you, an import or an agent whose suggestion you accepted. OpenSDLC fills this in by itself. It is history and changes no order.
+
+An agent that finds a separate problem can suggest a new card. The card exists only after you accept it.
 
 [Link rules](../openspec/changes/link-cards/design.md)
 
@@ -71,6 +74,9 @@ Download the screened `.patch` from the card. The UI shows the exact base commit
 
 **Proposed · v0.2** — Write down what an agent cannot find in the code: conventions, decisions, terms, owners and lessons. Entries apply everywhere or to one project.
 
+- **Edit** — Add, change or withdraw an entry. Earlier versions stay readable.
+- **For** — Choose which agents receive it: everyone, or only planning, coding, testing or review agents. The [Chief](../openspec/changes/add-chief-of-staff/design.md) sees all of them.
+- **Download** — Save all entries as one readable file.
 - **Suggest** — An agent may suggest an entry after a mistake. Nothing applies until you accept it.
 - **Trace** — Each run shows which entries it received. Withdraw a wrong one and see every run that used it.
 
@@ -97,7 +103,7 @@ By default only small documentation changes are low risk. Automatic mode needs a
 
 ## Create an agent
 
-Open **Agent library → New agent**. Name it **Backend Engineer**. Give it instructions like “Apply the approved plan and explain the fix.”
+Open **Agent library → New agent**. Name it **Backend Engineer** and choose its kind of work, **Coding**. Give it instructions like “Apply the approved plan and explain the fix.”
 
 <details>
 <summary>Choose a model and permissions</summary>
@@ -138,7 +144,7 @@ Choose **Add column** or **⋯ → Column settings**.
 
 Open the card to read agent messages, answer questions and inspect plans, diffs and tests inline. Chat never approves work.
 
-**Proposed · v0.1** — A card has one conversation. A heading marks each stage, and you can filter by stage. What waits for you stays in view above the text field, and one line always says who receives your message, such as **To: Coding agent · PAY-41**. Phase 0 still shows one stage at a time.
+**Proposed · v0.1** — A card has one conversation. A heading marks each stage, and you can filter by stage. What waits for you stays in view above the text field, and one line always says who receives your message, such as **To: Coding agent · PAY-41**.
 
 **Proposed · v0.1** — If the agent cannot take [live instructions](../openspec/changes/human-agent-collaboration/design.md), queue them for the next safe point in this attempt. If it ends, offer a revision.
 
@@ -167,7 +173,7 @@ A **gate** is an exit condition of the current stage, shown on the card. The dem
 
 **Proposed · v0.2** — The [Supervisor](adr/0010-supervisor-authority.md) uses fixed rules to watch for stalled runs, loops and spending across the board. It can propose a pause. The server decides.
 
-**Proposed · v0.5** — The [Chief of staff](../openspec/changes/add-chief-of-staff/design.md) is one optional agent for the whole board. Ask what is stuck or what to do next. Ask it to tell another agent something, check the text and send it. It appears on that card as **From you, via Chief**. It cannot approve, start or deploy anything. You can always write to an agent directly.
+**Proposed · v0.5** — The [Chief of staff](../openspec/changes/add-chief-of-staff/design.md) is one optional agent for the whole board. Ask what is stuck or what to do next. Ask it to tell another agent something, and it does. You see the exact text in the chat and on that card, as **From you, via Chief**. It cannot approve, start or deploy anything, and the Supervisor watches what it sends. You can always write to an agent directly.
 
 - **In order** — Pass results along. Stop on failure.
 - **In parallel** — Wait for required results. Test the combined patch.

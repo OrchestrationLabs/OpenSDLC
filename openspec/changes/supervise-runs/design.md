@@ -7,4 +7,4 @@
 - v0.2 permits only a Pause proposal with reason and expected revision. The host checks [authority](../../../docs/adr/0010-supervisor-authority.md), current state, limits and policy just as for human commands. Reject stale or duplicate requests. Log the result in the card's conversation.
 - **Idea** — Later allow Ask human, Request revision and Raise risk. The Lead chooses workers within a stage. The Supervisor never directs workers.
 
-The Supervisor uses no model. The proposed v0.5 [Chief of staff](../add-chief-of-staff/design.md) answers questions about the board and can pause nothing.
+The Supervisor uses no model. The proposed v0.5 [Chief of staff](../add-chief-of-staff/design.md) answers questions about the board and can pause nothing. From then on the Supervisor also [checks its messages](../add-chief-of-staff/design.md#who-watches-it).

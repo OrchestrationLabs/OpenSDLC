@@ -11,6 +11,7 @@
 - **Waits for** — A card starts only after the change of another card is in the code it starts from.
 - **Part of** — A goal is split into cards and shows how many are done.
 - **Overlap** — The board warns when two runs will change the same files.
+- **Created from** — A card shows who created it and which card led to it.
 
 Build the first link before automatic pull.
 

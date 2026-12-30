@@ -7,4 +7,6 @@ Requires the [Backlog](../add-backlog/tasks.md) and [checks and artifacts](../de
 - [ ] 1.3 Show links on the card and in its panel. Add, open and remove one with the keyboard and a screen reader.
 - [ ] 1.4 Add goals with progress and closing. Test cancelled cards and a refused start.
 - [ ] 1.5 Report overlaps from plans and patches. Test Warn, Wait, renames, a moved starting commit and a cancelled first run.
-- [ ] 1.6 Add the suggested split and suggested links with a fake agent, once triage works.
+- [ ] 1.6 Record who created a card and which card led to it. Test a card made from a message, an accepted split, a deleted first card and a request that tries to change the record.
+- [ ] 1.7 Let a fake agent suggest a card for a problem outside its plan. Test a fourth suggestion, a rejected one and text that asks to start the card at once.
+- [ ] 1.8 Add the suggested split and suggested links with a fake agent, once triage works.

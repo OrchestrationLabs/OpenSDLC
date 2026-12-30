@@ -2,7 +2,7 @@
 
 ## Proposed · One conversation per card
 
-Phase 0 shows one stage at a time. v0.1 replaces that with one ordered timeline for the whole card, so nobody has to know which column holds a message.
+The first demo showed one stage at a time. One ordered timeline for the whole card replaces that, so nobody has to know which column holds a message.
 
 - **Divide it by stage.** A heading marks where each stage starts, with its name, agent and result. Attempts and revisions have smaller markers. A rerun adds a new part at the end and never rewrites an earlier one.
 - **Filter it.** Choose a stage, or Plan, Changes, Artifacts and Activity. A filter hides entries. It never moves the card or changes who receives a message. Selecting an earlier stage on the board opens the conversation at that part.

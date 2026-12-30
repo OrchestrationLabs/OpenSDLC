@@ -9,7 +9,8 @@ With ten cards at work, a person has to open each one to learn what is stuck, wh
 ## What Changes
 
 - Add an optional agent for the whole board. It answers questions, writes summaries and suggests what to do next.
-- Let it prepare a message to the agent of a card. The operator sends it.
+- Let it pass a message from the operator on to the agent of a card. Both places show the exact text.
+- Let the Supervisor check those messages with fixed rules.
 - Keep talking to an agent directly, in the conversation of its card.
 
 ## Capabilities

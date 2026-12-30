@@ -35,6 +35,17 @@ The system SHALL choose entries by fixed rules and SHALL record what every attem
 - **WHEN** an approved plan changes only `src/search/`
 - **THEN** the coding agent does not receive it
 
+#### Scenario: Entry for one kind of agent
+
+- **GIVEN** an entry for Testing
+- **WHEN** a coding agent and a testing agent start in the same project
+- **THEN** only the testing agent receives it
+
+#### Scenario: Renamed column
+
+- **WHEN** the operator renames the column Testing to Checks
+- **THEN** its testing agent still receives the entry
+
 #### Scenario: Another project
 
 - **WHEN** a run starts in one project
@@ -54,6 +65,15 @@ The system SHALL choose entries by fixed rules and SHALL record what every attem
 
 - **WHEN** an entry changes while a run is active
 - **THEN** that run keeps the earlier revision and new runs receive the new one
+
+### Requirement: Take the entries out
+
+The system SHALL let the operator download the entries as one readable file.
+
+#### Scenario: Download one project
+
+- **WHEN** the operator downloads the entries of a project
+- **THEN** the file holds the company-wide entries and those of this project, and none of another project
 
 ### Requirement: Correct what is wrong
 
