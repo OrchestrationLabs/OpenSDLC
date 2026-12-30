@@ -8,7 +8,13 @@ import {
 } from '../../../../src/features/runs/api';
 import { failed } from '../../../../src/shared/api';
 import { runPath } from '../../../../src/shared/routes';
-import { entries, openRun, RUN_ID } from '../../../support/openRun';
+import {
+  ANSWER_FIELD,
+  entries,
+  openRun,
+  PLANNING_NOTE_FIELD,
+  RUN_ID,
+} from '../../../support/openRun';
 import { renderApp } from '../../../support/renderApp';
 import { stubClients } from '../../../support/stubClients';
 
@@ -34,7 +40,7 @@ test('answers the question with the keyboard and shows the revised plan', async 
   await openRun();
   expect(screen.getByRole('status')).toHaveTextContent('waits for your answer');
 
-  await user.type(screen.getByLabelText('Your answer to Planning'), 'Use PostgreSQL');
+  await user.type(screen.getByLabelText(ANSWER_FIELD), 'Use PostgreSQL');
   await user.tab();
   await user.keyboard('{Enter}');
 
@@ -48,7 +54,7 @@ test('answers the question with the keyboard and shows the revised plan', async 
     'Plan, revision 2',
     'Planning finished',
   ]);
-  expect(screen.getByLabelText('Your note to Planning')).toHaveValue('');
+  expect(screen.getByLabelText(PLANNING_NOTE_FIELD)).toHaveValue('');
 });
 
 test('writing approved as a note leaves the question open and approves nothing', async () => {
@@ -56,7 +62,7 @@ test('writing approved as a note leaves the question open and approves nothing',
   await openRun();
 
   await user.click(screen.getByRole('radio', { name: 'Note' }));
-  await user.type(screen.getByLabelText('Your note to Planning'), 'approved');
+  await user.type(screen.getByLabelText(PLANNING_NOTE_FIELD), 'approved');
   await user.click(screen.getByRole('button', { name: 'Add note' }));
 
   expect(await screen.findByText('approved')).toBeVisible();
@@ -69,21 +75,21 @@ test('keeps the answer and says why when the API refuses it', async () => {
   const runs = await openRun();
   vi.spyOn(runs, 'send').mockResolvedValueOnce(failed('refused', 'No longer waits.'));
 
-  await user.type(screen.getByLabelText('Your answer to Planning'), 'Use PostgreSQL');
+  await user.type(screen.getByLabelText(ANSWER_FIELD), 'Use PostgreSQL');
   await user.click(screen.getByRole('button', { name: 'Send answer' }));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('No longer waits.');
-  expect(screen.getByLabelText('Your answer to Planning')).toHaveValue('Use PostgreSQL');
+  expect(screen.getByLabelText(ANSWER_FIELD)).toHaveValue('Use PostgreSQL');
 });
 
 test('an answer stays an answer when its question closes, until the operator chooses a note', async () => {
   const user = userEvent.setup();
   const runs = await openRun();
-  await user.type(screen.getByLabelText('Your answer to Planning'), ANSWER);
+  await user.type(screen.getByLabelText(ANSWER_FIELD), ANSWER);
 
   await answerElsewhere(runs);
 
-  expect(screen.getByLabelText('Your answer to Planning')).toHaveValue(ANSWER);
+  expect(screen.getByLabelText(ANSWER_FIELD)).toHaveValue(ANSWER);
   expect(screen.getByRole('alert')).toHaveTextContent('question closed');
   expect(entries()).not.toContain('Note');
 
@@ -98,7 +104,7 @@ test('a retry after a lost reply repeats the answer with the same id', async () 
   const user = userEvent.setup();
   const runs = await openRun();
   const send = vi.spyOn(runs, 'send').mockResolvedValue(failed('timed-out'));
-  await user.type(screen.getByLabelText('Your answer to Planning'), ANSWER);
+  await user.type(screen.getByLabelText(ANSWER_FIELD), ANSWER);
   await user.click(screen.getByRole('button', { name: 'Send answer' }));
   const first = send.mock.calls[0]?.[1];
   send.mockRestore();
@@ -117,7 +123,7 @@ test('another run starts without the conversation and the draft of the first', a
   await runs.start({ id: RUN_ID, objective: 'First objective' });
   await runs.start({ id: 'run-2', objective: 'Second objective' });
   const router = renderApp(runPath(RUN_ID), stubClients({ runs }));
-  await user.type(await screen.findByLabelText('Your answer to Planning'), ANSWER);
+  await user.type(await screen.findByLabelText(ANSWER_FIELD), ANSWER);
   let load: () => void = () => undefined;
   const found = await runs.find('run-2');
   vi.spyOn(runs, 'find').mockReturnValueOnce(
@@ -134,7 +140,7 @@ test('another run starts without the conversation and the draft of the first', a
   act(load);
 
   expect(await screen.findByRole('article', { name: 'Card' })).toHaveTextContent('Second objective');
-  expect(screen.getByLabelText('Your answer to Planning')).toHaveValue('');
+  expect(screen.getByLabelText('To: Planning agent · Run run-2')).toHaveValue('');
 });
 
 test.each([
@@ -148,7 +154,7 @@ test.each([
   await userEvent.click(screen.getByRole('button', { name: filter }));
 
   expect(entries()).toEqual(expected);
-  expect(screen.getByLabelText('Your answer to Planning')).toBeVisible();
+  expect(screen.getByLabelText(ANSWER_FIELD)).toBeVisible();
 });
 
 test('says that the run is gone and takes no more messages', async () => {

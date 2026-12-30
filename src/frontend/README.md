@@ -73,20 +73,24 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 | Address | Page |
 | --- | --- |
 | `/` | Start a run. |
-| `/runs/<id>` | The run as a card on the board, and the conversation of one stage. Answer the open question, add a note or approve the plan. |
+| `/runs/<id>` | The run as a card on the board, and its conversation across all stages. Answer the open question, add a note or approve the plan. |
 | `/connectivity` | Whether the API is reachable. |
 
 [`routes.ts`](src/shared/routes.ts) holds every address. The browser loads a page's code when it is first opened. When that code is missing because a newer build replaced it, the page reloads once.
 
+- A heading divides the conversation by stage and says how the stage ended. A stage that the card has left folds to that line. Press its name to open it.
+- The conversation follows new messages only while you are at its end. Otherwise it stays where you read and shows **New messages**.
+- The question or plan that waits stays above the text field. A link beside the status of the run leads to it.
+- The label of the text field says who receives the text: **To: Planning agent** for an answer, **Note on Run …** for a note, which no agent receives.
 - The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
 - When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
 - The sign-in form takes the place of a page that needs a session, at the same address. When a session expires, the page stays loaded behind the form and keeps its unsent text.
 - **Remove run** appears on a finished run and asks again before it deletes the conversation. That makes room in the API for another run. No page lists the runs, so open a finished one by its address.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
 - A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
-- The card stands in the current stage and shows one status. **Read Planning** opens an earlier conversation and does not move the card.
+- The card stands in the current stage and shows one status. **Read Planning** goes to that stage in the conversation and does not move the card.
 - **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays. If the connection is down, the page says that the plan is approved and that the card will follow.
-- The filters **All**, **Plan**, **Changes** and **Activity** only hide entries. No message approves a plan.
+- The filters **All**, **Plan**, **Changes** and **Activity** and the choice of a stage only hide entries. No message approves a plan.
 
 ## Calling the API
 
@@ -121,7 +125,7 @@ tests/                  mirrors src, plus support/ and lint/
 eslint/                 the project's own lint rule
 ```
 
-`rules/` holds pure functions that read a conversation, such as which plan waits for approval. They use no React.
+`rules/` holds pure functions that read a conversation, such as which plan waits for approval or where a stage starts. They use no React.
 
 Imports point one way, and lint enforces it.
 

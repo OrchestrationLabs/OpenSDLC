@@ -8,7 +8,6 @@
 }
 
 .board-column {
-  --accent: var(--violet);
   background: var(--column);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -16,14 +15,6 @@
   display: flex;
   flex-direction: column;
   padding: 1rem;
-}
-
-.board-column[data-stage='Planning'] {
-  --accent: var(--amber);
-}
-
-.board-column[data-stage='Implementation'] {
-  --accent: var(--blue);
 }
 
 .board-column h3 {
@@ -47,11 +38,6 @@
 .board-column button {
   align-self: start;
   margin-top: auto;
-}
-
-.board-column button[aria-pressed='true'] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .board-card {

@@ -23,9 +23,3 @@
 .loaded-run h2 {
   width: fit-content;
 }
-
-.loaded-run__objective {
-  margin: 0.5rem 0 0;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}

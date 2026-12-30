@@ -8,7 +8,15 @@ import {
 } from '../../../../src/features/runs/api';
 import { failed } from '../../../../src/shared/api';
 import { entryWith } from '../../../support/entryWith';
-import { entries, openRun, RUN_ID } from '../../../support/openRun';
+import {
+  ANSWER_FIELD,
+  entries,
+  IMPLEMENTATION_NOTE_FIELD,
+  openRun,
+  PLANNING_NOTE_FIELD,
+  RUN_ID,
+  stageSection,
+} from '../../../support/openRun';
 
 const APPROVE = { name: 'Approve revision 2' };
 const REMOVE = { name: 'Remove run' };
@@ -16,7 +24,9 @@ const KEEP = { name: 'Keep it' };
 const DELETE = { name: 'Delete for good' };
 
 function column(stage: string) {
-  const heading = screen.getByRole('heading', { name: stage });
+  const heading = within(screen.getByRole('list', { name: 'Board' })).getByRole('heading', {
+    name: stage,
+  });
   return within(heading.closest('li') ?? heading);
 }
 
@@ -27,7 +37,7 @@ function cardIn(stage: string) {
 async function openFinishedPlan() {
   const user = userEvent.setup();
   const runs = await openRun();
-  await user.type(screen.getByLabelText('Your answer to Planning'), 'Use the event id');
+  await user.type(screen.getByLabelText(ANSWER_FIELD), 'Use the event id');
   await user.click(screen.getByRole('button', { name: 'Send answer' }));
   await screen.findByRole('button', APPROVE);
   return { user, runs };
@@ -54,30 +64,37 @@ test('approves the plan with the keyboard and shows the patch in Implementation'
   expect(cardIn('Planning')).not.toBeInTheDocument();
   expect(cardIn('Implementation')).toHaveTextContent('Completed');
   expect(screen.queryByRole('button', APPROVE)).not.toBeInTheDocument();
-  expect(screen.getByRole('heading', { name: 'Implementation conversation' })).toHaveFocus();
+  expect(screen.getByRole('heading', { name: 'Conversation' })).toHaveFocus();
 });
 
 test('shows the whole objective beside the conversation, because the card clips a long one', async () => {
   await openRun();
 
-  expect(screen.getByRole('region', { name: 'Planning conversation' })).toHaveTextContent(
-    'Objective Send one notification',
+  expect(screen.getByRole('region', { name: 'Objective' })).toHaveTextContent(
+    'Send one notification',
   );
 });
 
-test('the conversation links to the approval that waits', async () => {
-  await openFinishedPlan();
+test('links to the question and then to the plan that waits', async () => {
+  await openRun();
+  expect(screen.getByRole('link', { name: 'Answer the question' })).toHaveAttribute(
+    'href',
+    `#${screen.getByRole('region', { name: 'Planning agent asks' }).id}`,
+  );
 
-  const link = screen.getByRole('link', { name: 'Plan revision 2 waits for approval' });
-  const target = screen.getByRole('region', { name: 'Planning · Approve plan revision 2' });
+  await userEvent.type(screen.getByLabelText(ANSWER_FIELD), 'Use the event id');
+  await userEvent.click(screen.getByRole('button', { name: 'Send answer' }));
 
-  expect(link).toHaveAttribute('href', `#${target.id}`);
+  expect(await screen.findByRole('link', { name: 'Review the plan' })).toHaveAttribute(
+    'href',
+    `#${screen.getByRole('region', { name: 'Planning · Approve plan revision 2' }).id}`,
+  );
 });
 
 test('writing approved as a note does not move the card', async () => {
   const { user } = await openFinishedPlan();
 
-  await user.type(screen.getByLabelText('Your note to Planning'), 'approved');
+  await user.type(screen.getByLabelText(PLANNING_NOTE_FIELD), 'approved');
   await user.click(screen.getByRole('button', { name: 'Add note' }));
 
   expect(await screen.findByText('approved')).toBeVisible();
@@ -100,11 +117,11 @@ test('says why an approval was refused and lets the operator try again', async (
 
 test('an unsent note stays with Planning after the approval, until the operator sends it on', async () => {
   const { user, runs } = await openFinishedPlan();
-  await user.type(screen.getByLabelText('Your note to Planning'), 'About the plan');
+  await user.type(screen.getByLabelText(PLANNING_NOTE_FIELD), 'About the plan');
   await user.click(screen.getByRole('button', APPROVE));
 
   expect(await screen.findByRole('alert')).toHaveTextContent('The card left Planning');
-  expect(screen.getByLabelText('Your note to Planning')).toHaveValue('About the plan');
+  expect(screen.getByLabelText(PLANNING_NOTE_FIELD)).toHaveValue('About the plan');
   await user.click(screen.getByRole('button', { name: 'Add note' }));
   expect(await screen.findByText('The card has left this stage.')).toBeVisible();
   expect(entries()).not.toContain('Note');
@@ -118,22 +135,32 @@ test('an unsent note stays with Planning after the approval, until the operator 
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
-test('reading Planning again keeps the card in Implementation and the draft in its form', async () => {
+test('a finished stage folds to one line and opens on demand', async () => {
   const { user } = await openFinishedPlan();
   await user.click(screen.getByRole('button', APPROVE));
-  await user.type(await screen.findByLabelText('Your note to Implementation'), 'Looks good');
+  expect(stageSection('Planning')).toHaveTextContent('Plan revision 2 approved');
+  expect(entries()).not.toContain('Answer');
+
+  screen.getByRole('button', { name: 'Planning', expanded: false }).focus();
+  await user.keyboard('{Enter}');
+
+  expect(entries()).toContain('Answer');
+  expect(entries()).toContain('Proposed patch');
+});
+
+test('reading Planning from the board moves only the reader', async () => {
+  const { user } = await openFinishedPlan();
+  await user.click(screen.getByRole('button', APPROVE));
+  await user.type(await screen.findByLabelText(IMPLEMENTATION_NOTE_FIELD), 'Looks good');
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Stage' }), 'Implementation');
 
   await user.click(screen.getByRole('button', { name: 'Read Planning' }));
 
+  expect(within(stageSection('Planning')).getByRole('heading')).toHaveFocus();
   expect(entries()).toContain('Plan revision 2 approved');
-  expect(entries()).not.toContain('Proposed patch');
-  expect(screen.getByText(/reading an earlier stage/)).toBeVisible();
-  expect(screen.getByLabelText('Your note to Implementation')).not.toBeVisible();
+  expect(entries()).toContain('Proposed patch');
   expect(cardIn('Implementation')).toBeVisible();
-
-  await user.click(screen.getByRole('button', { name: 'Read Implementation' }));
-
-  expect(screen.getByLabelText('Your note to Implementation')).toHaveValue('Looks good');
+  expect(screen.getByLabelText(IMPLEMENTATION_NOTE_FIELD)).toHaveValue('Looks good');
 });
 
 /** Opens a run whose stream the test drives by hand. */
