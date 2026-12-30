@@ -1,0 +1,9 @@
+{
+  "name": "opensdlc-agent-runtime-trial",
+  "private": true,
+  "description": "Pins the OpenCode build that the agent runtime trial probes",
+  "license": "MIT",
+  "dependencies": {
+    "opencode-ai": "1.19.6"
+  }
+}
