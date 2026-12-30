@@ -8,16 +8,16 @@
 
 ## OpenCode capability matrix
 
-**Proposed** · Version and evidence pending the [first spike](../../openspec/changes/integrate-opencode-runtime/tasks.md). Record the pinned version, commands, observed events and redacted results per row. Accept the adapter only if required operations pass and unsupported features fail closed. Reject it if required gaps remain. Do not infer support from the fake.
+**Proposed** · OpenCode 1.19.6 was [probed offline](../../trials/AgentRuntime/README.md) on 2026-12-30 with a fake model. The trial holds the commands, the evidence per row and what the port must change. A second person must reproduce it, and a live model is still untested. Accept the adapter only if required operations pass and unsupported features fail closed. Reject it if required gaps remain. Do not infer support from the fake.
 
 | Probe | Result | Until verified |
 | --- | --- | --- |
-| Stream ordered progress | Untested | Require evidence before live streaming |
-| Ask and accept a correlated answer | Untested | Block stages requiring questions |
-| Accept mid-session input | Untested | Queue until the next safe point in the same attempt |
-| Pause and resume | Untested | Wait for a safe boundary |
-| Abort and confirm stop | Untested | Block work requiring cancellation |
-| Keep the assignment and the approved plan when a long session is shortened | Untested | Keep each session short enough that nothing is shortened |
-| Report token use | Untested | Enforce time and attempt limits only |
+| Stream ordered progress | Offline: ordered. A reconnected client misses events and must read the stored messages | Require evidence before live streaming |
+| Ask and accept a correlated answer | Offline: works once. A repeated answer is refused. A server restart loses an open question | Block stages requiring questions |
+| Accept mid-session input | Offline: works. The model sees it at its next request | Queue until the next safe point in the same attempt |
+| Pause and resume | Not supported. Only an abort followed by new input | Wait for a safe boundary |
+| Abort and confirm stop | Offline: partly. The shell and its child end. A detached process survives, and the reply is always `true` | Block work requiring cancellation |
+| Keep the assignment and the approved plan when a long session is shortened | Offline: not guaranteed. Only what the summary repeats survives. Shortening can be turned off, or the plan kept in an instructions file | Keep each session short enough that nothing is shortened |
+| Report token use | Offline: works. Missing numbers look like zero, and a reply that ends early is requested again without a limit | Enforce time and attempt limits only |
 | OpenCode runs inside OpenShell with injected provider credentials | Untested | Block live access until gateway-only injection is verified |
 | Host reaches the OpenCode API inside the sandbox and rejoins a session after a disconnect | Untested | Pause for manual inspection |

@@ -20,7 +20,7 @@ The first run downloads OpenCode with `npm ci` and runs no install script. A run
 
 ## Result
 
-Run on 2026-12-30 with OpenCode 1.19.6 and .NET 10 on Ubuntu, x64.
+Run on 2026-12-30 with OpenCode 1.19.6 and .NET 10 on Ubuntu 24.04, x64. All 53 cases passed in three full runs in a row from a clean clone. An earlier round had one failure in three runs, which led to the finding about the [history after idle](#what-it-showed).
 
 | Probe | Result | Evidence |
 |---|---|---|
@@ -39,13 +39,14 @@ Run on 2026-12-30 with OpenCode 1.19.6 and .NET 10 on Ubuntu, x64.
 
 ## What it showed
 
-- **An early end of a stream can burn credits.** OpenCode made RATE requests in six seconds and reported only `busy`. Its [`steps` limit](https://opencode.ai/docs/agents/#max-steps), documented as a cost control, did not stop it. An abort did.
-- **An abort that races with the end has three outcomes.** The message is complete, aborted, or complete with an abort error. The third came up in about a third of the rounds.
+- **An early end of a stream can burn credits.** When the provider closed the response without a finish reason, OpenCode made 35 to 72 requests in six seconds and reported only `busy`. By hand it passed 300 in 17 seconds, and we saw no limit. Its [`steps` limit](https://opencode.ai/docs/agents/#max-steps), documented as a cost control, did not stop it. An abort did.
+- **An abort that races with the end has three outcomes.** The message is complete, aborted, or complete with an abort error. The third came up in 5 to 11 of 30 rounds.
 - **An abort can return too early.** A child that ignores the first signal still ran when the reply came, and ended seconds later.
+- **Idle is not the end of the history.** In one run a further numbered step followed after the session was idle.
 - **An aborted question stays open.** OpenCode accepts its answer with `true`, and nothing happens.
 - **A stopped server does not stop its commands.** After a crash and after a normal stop, the command went on and changed a file while the restarted server called the session idle.
 - **The agent can read OpenCode's own secrets.** An approved command sees the server password and the model key in its environment. That password opens the API that approves requests.
-- **`always` reaches further than one session.** The [documentation](https://opencode.ai/docs/permissions/) limits it to "the current OpenCode session". Another session on the same server was allowed too.
+- **`always` reaches further than one session.** The [documentation](https://opencode.ai/docs/permissions/) limits it to "the rest of the current OpenCode session". Another session on the same server was allowed too.
 - **There are two APIs.** The newer one under `/api` ignores the documented [`enabled_providers`](https://opencode.ai/docs/config/) and lists only OpenCode's hosted provider. Its `wait` answers "not available yet". Use the API under `/session`.
 - **Seen by hand, not in a probe.** With the npm registry in reach, the server installed a package on its first request and stopped answering for many seconds. With project configuration allowed, it rewrote a tracked `opencode.json`.
 
@@ -66,7 +67,7 @@ Run on 2026-12-30 with OpenCode 1.19.6 and .NET 10 on Ubuntu, x64.
 - **Environment** — OpenCode starts with only the [variables listed here](Support/OpenCode/ServerConfiguration.cs), an empty home and a throwaway repository. All keys and passwords are synthetic.
 - **Updates and sharing** — `autoupdate: false`, `OPENCODE_DISABLE_AUTOUPDATE` and `share: "disabled"`. A request to share is refused.
 - **Telemetry** — Its settings offer only OpenTelemetry, under `experimental` and off by default. No telemetry host was contacted.
-- **Hosts** — A [proxy](Support/RefusingProxy.cs) writes down and refuses each request that leaves the machine. By default OpenCode asks for `models.opencode.ai` and `registry.npmjs.org`. `OPENCODE_DISABLE_MODELS_FETCH` stops the first. We found no switch for the second, and OpenCode works without it. STRACE
+- **Hosts** — A [proxy](Support/RefusingProxy.cs) writes down and refuses each request that leaves the machine. By default OpenCode asks for `models.opencode.ai` and `registry.npmjs.org`. `OPENCODE_DISABLE_MODELS_FETCH` stops the first. We found no switch for the second, and OpenCode works without it. A trace of the system calls in 14 probes showed connections to loopback only and no name lookup.
 
 ## Not tested
 
