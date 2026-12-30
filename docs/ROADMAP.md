@@ -12,7 +12,7 @@
 
 ## v0.1
 
-**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review. The run saga trial has [two developer-days](../openspec/changes/resume-approved-run/tasks.md#trial).
+**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review. The [run saga trial](../trials/WorkflowRuntime/README.md) passed its six gates and awaits independent reproduction.
 
 | Experiment | Decision |
 | --- | --- |

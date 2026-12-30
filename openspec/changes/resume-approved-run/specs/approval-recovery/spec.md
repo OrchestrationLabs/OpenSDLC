@@ -85,6 +85,11 @@ The run saga SHALL complete each step once, bound every wait and pause work it c
 - **WHEN** a reply or timeout carries an attempt ID that is no longer current
 - **THEN** the saga ignores it and records why
 
+#### Scenario: Stale assignment
+
+- **WHEN** an assignment is delivered after its attempt or its run has ended
+- **THEN** no agent starts
+
 #### Scenario: Timeout across a restart
 
 - **WHEN** the host restarts while a timeout is pending

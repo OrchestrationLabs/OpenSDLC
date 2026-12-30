@@ -38,6 +38,11 @@ The host SHALL persist accepted state and pending work atomically and reject sta
 - **WHEN** two handlers process the same operation and one carries a stale attempt ID
 - **THEN** only the current attempt can record completion and uncertain external work is inspected before another attempt
 
+#### Scenario: Simultaneous duplicates
+
+- **WHEN** the same assignment is delivered several times at the same moment
+- **THEN** one delivery looks up and creates the session while the others wait, and one session exists
+
 ### Requirement: Detect stuck runs
 
 The host SHALL pause an unfinished run that has no message in flight, no scheduled timeout and no open human wait.

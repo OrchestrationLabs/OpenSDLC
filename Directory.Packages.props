@@ -40,6 +40,13 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="[1.18.0]" />
   </ItemGroup>
 
+  <!-- The workflow runtime trial of ADR 0002. Only trials/ uses these until the decision is accepted. -->
+  <ItemGroup>
+    <PackageVersion Include="WolverineFx" Version="[7.4.3]" />
+    <PackageVersion Include="WolverineFx.Postgresql" Version="[7.4.3]" />
+    <PackageVersion Include="WolverineFx.RuntimeCompilation" Version="[7.4.3]" />
+  </ItemGroup>
+
   <!-- Test-only packages. -->
   <ItemGroup>
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="[10.0.16]" />

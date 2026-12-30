@@ -73,6 +73,8 @@ tests/
   Unit/                       domain rules, use cases and integrations
     Support/{Builders,Fakes}/
   EndToEnd/                   planned
+trials/
+  WorkflowRuntime/            throwaway proof for ADR 0002. Nothing under src/ may use it.
 ```
 
 References point one way:
@@ -212,4 +214,5 @@ Versions are in `../../Directory.Packages.props`. Each license was read from the
 | [Aspire.Hosting](https://github.com/microsoft/aspire) | MIT | Local startup. Four packages: AppHost, Dotnet, JavaScript and PostgreSQL. |
 | [OpenTelemetry](https://github.com/open-telemetry/opentelemetry-dotnet) | Apache-2.0 | Logs, metrics and traces. Four packages. |
 | [YamlDotNet](https://github.com/aaubry/YamlDotNet) | MIT | Not used directly. Aspire 17.0.2 brings in 18.1.0, which has advisory GHSA-r5w3-c3gf-w53h. The AppHost lifts it to 18.1.2. Remove it when Aspire ships the fix. |
-| [Testcontainers.PostgreSql](https://github.com/testcontainers/testcontainers-dotnet) | MIT | PostgreSQL container for the integration tests |
+| [Testcontainers.PostgreSql](https://github.com/testcontainers/testcontainers-dotnet) | MIT | PostgreSQL container for the integration and trial tests |
+| [WolverineFx](https://github.com/JasperFx/wolverine) | MIT | Only the [workflow runtime trial](../../trials/WorkflowRuntime/README.md). Three packages. |

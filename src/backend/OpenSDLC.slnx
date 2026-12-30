@@ -12,6 +12,10 @@
     <Project Path="../../tests/Integration/OpenSDLC.IntegrationTests.csproj" />
     <Project Path="../../tests/Unit/OpenSDLC.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/Trials/">
+    <Project Path="../../trials/WorkflowRuntime/Host/OpenSDLC.Trials.WorkflowRuntime.csproj" />
+    <Project Path="../../trials/WorkflowRuntime/Tests/OpenSDLC.Trials.WorkflowRuntime.Tests.csproj" />
+  </Folder>
   <Project Path="OpenSDLC.Api/OpenSDLC.Api.csproj" />
   <Project Path="OpenSDLC.AppHost/OpenSDLC.AppHost.csproj" />
   <Project Path="OpenSDLC.ServiceDefaults/OpenSDLC.ServiceDefaults.csproj" />
