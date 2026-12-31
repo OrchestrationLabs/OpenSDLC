@@ -24,8 +24,10 @@ internal sealed class IsolationTrial : IAsyncDisposable
 
     public Evidence Evidence { get; }
 
+    /// <summary>Starts everything, or skips the calling test on an unsupported computer.</summary>
     public static async Task<IsolationTrial> StartAsync()
     {
+        Installation.SkipUnlessSupported();
         var host = await SyntheticHost.CreateAsync();
         var (authority, certificate) = TrialCertificate.Create(MockProvider.HostName);
         var provider = await MockProvider.StartAsync(certificate);

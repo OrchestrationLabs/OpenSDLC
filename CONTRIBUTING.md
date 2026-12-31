@@ -50,6 +50,7 @@ Every pull request and every push to `main` runs the [CI workflow](.github/workf
 | Build artifacts | Only on a push to `main`, after the other jobs pass: a published [API](src/backend/README.md#build-artifact) and a [UI build](src/frontend/README.md#build-artifact), kept for seven days |
 
 - A second [workflow](.github/workflows/agent-runtime-trial.yml) runs the offline [OpenCode probes](trials/AgentRuntime/README.md) when a pull request changes them. Start it by hand before an OpenCode upgrade.
+- A third [workflow](.github/workflows/workspace-isolation-trial.yml) runs the [OpenShell probes](trials/WorkspaceIsolation/README.md) with a mock provider when a pull request changes either trial. Start it by hand before an OpenShell upgrade.
 - Run the same commands locally before you push.
 - Pin every action to a commit and write its version beside it. Give the workflow read access only.
 - The documentation check does not render diagrams. Check those by hand.

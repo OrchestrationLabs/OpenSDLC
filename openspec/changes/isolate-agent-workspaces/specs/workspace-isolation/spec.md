@@ -19,6 +19,11 @@ The runner SHALL enforce the same restrictions on agents and test children.
 - **WHEN** a test or an agent's assignment is cancelled
 - **THEN** no process survives, also none that left its process group, and the workspace cannot be reused until cleanup is verified
 
+#### Scenario: Nobody supervises the work
+
+- **WHEN** the time of an assignment is up or OpenSDLC crashes
+- **THEN** every process of the assignment ends within a fixed time without a person
+
 #### Scenario: Evidence survives
 
 - **WHEN** a completed workspace is removed

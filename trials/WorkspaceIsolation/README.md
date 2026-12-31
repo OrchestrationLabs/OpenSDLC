@@ -2,7 +2,7 @@
 
 [ADR 0006](../../docs/adr/0006-workspace-isolation.md) · [Scenarios](../../openspec/changes/isolate-agent-workspaces/specs/workspace-isolation/spec.md) · [Tasks](../../openspec/changes/isolate-agent-workspaces/tasks.md)
 
-The probes run work in a real [OpenShell](https://github.com/ai-openshell/openshell) sandbox, driven from .NET through its command line, and look from the host at what happens. **The model provider is a [mock](Support/MockProvider.cs) on loopback**, and every file, password and key is synthetic. This is trial code. Nothing under `src/` may reference it, it is not in the solution, and no CI workflow runs it. It shares the fake model and the pinned OpenCode with the [agent runtime trial](../AgentRuntime/README.md).
+The probes run work in a real [OpenShell](https://github.com/ai-openshell/openshell) sandbox, driven from .NET through its command line, and look from the host at what happens. **The model provider is a [mock](Support/MockProvider.cs) on loopback**, and every file, password and key is synthetic. This is trial code. Nothing under `src/` may reference it, it is not in the solution, and only [its own workflow](../../.github/workflows/workspace-isolation-trial.yml) runs it. It shares the fake model and the pinned OpenCode with the [agent runtime trial](../AgentRuntime/README.md).
 
 ## Reproduce
 
@@ -12,13 +12,13 @@ You need x64 Linux with Docker Engine 28 or later, the .NET 10 SDK, npm, Git and
 dotnet test --project trials/WorkspaceIsolation --output Detailed
 ```
 
-The first run downloads several hundred megabytes. A run takes four to five minutes. One test is always skipped: the second .NET process that the crash probe starts and kills. **A green test means that the observation was seen again, not that OpenShell did well.** Several tests pin down a shortcoming.
+The first run downloads several hundred megabytes. A run takes four to five minutes. One test is always skipped: the second .NET process that the crash probe starts and kills. On another system every test is skipped. **A green test means that the observation was seen again, not that OpenShell did well.** Several tests pin down a shortcoming.
 
 ## Verdict
 
 **On Linux, OpenShell isolates well enough for a first live agent, but only with guards of our own.** Files, the credential and the network held in every probe, and stopping a sandbox ends every process. Before a live agent runs, OpenSDLC must add:
 
-1. **A count of model requests**, in a small broker between OpenShell and the provider. OpenShell has no such limit.
+1. **A limit on model requests.** OpenShell has none. Try its [middleware](https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware) first, then a small broker in front of the provider.
 2. **A time limit and a watchdog.** OpenShell's time limit does not end the work, and the work goes on when OpenSDLC crashes.
 3. **Limits in every request.** Without them, processors, memory and disk are not limited.
 4. **An export that takes single files** and never opens a link.
@@ -57,7 +57,7 @@ Seen by hand, not in a probe:
 - **No name lookup carried data out.** The same trace showed no lookup for a name that the worker asked for. OpenShell's documentation warns that a rule with a wildcard host opens that way.
 - **The gateway log shows the start of each command.** Never put a secret in a command.
 - **An early request can hang.** A request sent while OpenCode was still starting got no answer for 100 seconds. The probe waits until OpenCode says that it listens.
-- **OpenShell can count requests with an extension.** A [middleware](https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware) service may refuse a request before the secret is added. We did not build one.
+- **An extension could count requests.** A [middleware](https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware) service may refuse a request before the secret is added. When the service is down, OpenShell blocks the traffic. Its interface still changes. We did not build one.
 
 ## How it is kept local
 
@@ -89,3 +89,4 @@ Then run the command above. If a probe fails there, keep the result.
 - A kernel without Landlock, and an attack on the sandbox itself. The probes try the ordinary ways out.
 - A secret that the agent encodes before it writes it down. The screening finds the plain text only.
 - Several sandboxes at the same time.
+- IPv6, and other containers on the same host. The listener on the host uses IPv4 only.

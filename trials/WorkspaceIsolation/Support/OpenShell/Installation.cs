@@ -23,11 +23,20 @@ public sealed class Installation : IAsyncLifetime
 
     public static string SandboxRuntime => Path.Combine(Unpacked, "usr", "lib", "openshell", "openshell-sandbox");
 
+    private static bool IsSupported => OperatingSystem.IsLinux() && RuntimeInformation.OSArchitecture == Architecture.X64;
+
+    /// <summary>Skips the calling test on a computer that cannot run the trial.</summary>
+    public static void SkipUnlessSupported() =>
+        Assert.SkipUnless(IsSupported, "The trial pins the Linux x64 package and reads /proc.");
+
+    /// <summary>Prepares nothing on an unsupported computer. A skip here would count as a failure of every test.</summary>
     public async ValueTask InitializeAsync()
     {
-        Assert.SkipUnless(
-            OperatingSystem.IsLinux() && RuntimeInformation.OSArchitecture == Architecture.X64,
-            "The trial pins the Linux x64 package and reads /proc.");
+        if (!IsSupported)
+        {
+            return;
+        }
+
         await UnpackAsync();
         await BuildWorkerImageAsync();
 

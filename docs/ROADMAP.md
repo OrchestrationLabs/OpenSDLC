@@ -12,7 +12,7 @@
 
 ## v0.1
 
-**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review. The [run saga trial](../trials/WorkflowRuntime/README.md) passed its six gates and awaits independent reproduction.
+**Proposed · Start three experiments in parallel.** Record evidence and accept or reject each ADR after review. The [run saga trial](../trials/WorkflowRuntime/README.md) passed its six gates and awaits independent reproduction. The [OpenShell trial](../trials/WorkspaceIsolation/README.md) passed on Linux, but OpenSDLC must add its own limits before a live agent runs.
 
 | Experiment | Decision |
 | --- | --- |

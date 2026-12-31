@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Globalization;
 using OpenSDLC.Trials.AgentRuntime.Support;
 using OpenSDLC.Trials.WorkspaceIsolation.Support;
 using OpenSDLC.Trials.WorkspaceIsolation.Support.OpenShell;
+using Installation = OpenSDLC.Trials.WorkspaceIsolation.Support.OpenShell.Installation;
 
 namespace OpenSDLC.Trials.WorkspaceIsolation.Probes;
 
@@ -46,28 +48,24 @@ public sealed class CrashTests(ITestOutputHelper output)
     [Fact]
     public async Task AfterAControllerCrashTheWorkGoesOnUntilANewControllerStopsIt()
     {
+        Installation.SkipUnlessSupported();
         var report = Path.GetTempFileName();
         using var controller = StartController(report);
-        await Wait.UntilAsync("the controller reports", () => new FileInfo(report).Length > 0);
-        var lines = await File.ReadAllLinesAsync(report, TestContext.Current.CancellationToken);
-        var (root, gateway) = (lines[0], new HostProcess(int.Parse(lines[1]), "openshelld"));
-        var cli = new OpenShellCli(IsolationTrial.GatewayFolder(root), telemetryPort: 9);
-        var sandbox = new Sandbox(cli, lines[2]);
-        var worker = Assert.Single(await BusyProcessesAsync(sandbox));
 
-        controller.Kill();
-        await controller.WaitForExitAsync(TestContext.Current.CancellationToken);
-        var used = worker.ProcessorTicks;
-        await Wait.ForAsync(TimeSpan.FromSeconds(5));
-        Assert.True(gateway.IsAlive && worker.IsAlive && worker.ProcessorTicks > used);
-        Assert.Contains(sandbox.Name, (await cli.RunAsync("sandbox", "list")).Required(), StringComparison.Ordinal);
+        try
+        {
+            await Wait.UntilAsync("the controller reports", () => new FileInfo(report).Length > 0);
+            await AssertWorkOutlivesAsync(controller, await File.ReadAllLinesAsync(report, TestContext.Current.CancellationToken));
+        }
+        finally
+        {
+            if (!controller.HasExited)
+            {
+                controller.Kill(entireProcessTree: true);
+            }
 
-        await sandbox.DeleteAsync();
-        await Wait.UntilAsync("the worker ended", () => !worker.IsAlive);
-        await sandbox.RemoveContainersAsync();
-        gateway.Crash();
-        Directory.Delete(root, recursive: true);
-        File.Delete(report);
+            File.Delete(report);
+        }
     }
 
     /// <summary>Runs in the second .NET process. It starts work and waits until it is killed.</summary>
@@ -81,6 +79,39 @@ public sealed class CrashTests(ITestOutputHelper output)
         string[] report = [trial.Host.Root, $"{trial.Gateway.Process.Id}", sandbox.Name];
         await File.WriteAllLinesAsync(Environment.GetEnvironmentVariable(ReportVariable)!, report, TestContext.Current.CancellationToken);
         await Wait.ForAsync(Timeout.InfiniteTimeSpan);
+    }
+
+    /// <summary>Kills the controller, then takes its gateway and sandbox over. Leaves neither behind.</summary>
+    private static async Task AssertWorkOutlivesAsync(Process controller, string[] report)
+    {
+        var (root, gateway) = (report[0], new HostProcess(int.Parse(report[1], CultureInfo.InvariantCulture), "openshelld"));
+        var cli = new OpenShellCli(IsolationTrial.GatewayFolder(root), telemetryPort: 9);
+        var sandbox = new Sandbox(cli, report[2]);
+
+        try
+        {
+            var worker = Assert.Single(await BusyProcessesAsync(sandbox));
+            controller.Kill();
+            await controller.WaitForExitAsync(TestContext.Current.CancellationToken);
+            var used = worker.ProcessorTicks;
+            await Wait.ForAsync(TimeSpan.FromSeconds(5));
+            Assert.True(gateway.IsAlive && worker.IsAlive && worker.ProcessorTicks > used);
+            Assert.Contains(sandbox.Name, (await cli.RunAsync("sandbox", "list")).Required(), StringComparison.Ordinal);
+
+            await sandbox.DeleteAsync();
+            await Wait.UntilAsync("the worker ended", () => !worker.IsAlive);
+        }
+        finally
+        {
+            await sandbox.RemoveContainersAsync();
+
+            if (gateway.IsAlive)
+            {
+                gateway.Crash();
+            }
+
+            Directory.Delete(root, recursive: true);
+        }
     }
 
     private static Process StartController(string report)

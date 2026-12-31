@@ -12,9 +12,9 @@
 
 ## Safeguards
 
-Finish 2.1 to 2.4 before 1.3 uses a live model. The [design](design.md#safeguards) gives the reasons.
+Finish 2.1 to 2.4, and [1.7 and 1.8 of the isolation change](../isolate-agent-workspaces/tasks.md), before 1.3 uses a live model. The [design](design.md#safeguards) gives the reasons.
 
-- [ ] 2.1 Limit model requests and time per assignment at the gateway. Let a fake provider end every reply early, stop the adapter and count the requests that arrive.
+- [ ] 2.1 Limit model requests per assignment with OpenShell middleware, or with a broker if that does not work. Record which and why in [ADR 0006](../../../docs/adr/0006-workspace-isolation.md). Let a fake provider end every reply early, stop the adapter and count the requests that arrive. Stop the counter and verify that no request gets through.
 - [ ] 2.2 Give every assignment its own server, sandbox and password. Let a fake agent read the password and approve its own request. Verify that it still reaches nothing that the sandbox forbids, and no other assignment.
 - [ ] 2.3 Cancel by ending the sandbox. Leave a detached process and a stubborn one behind. Verify that both are gone before the run shows Cancelled or a replacement starts.
 - [ ] 2.4 Start one operation several times at once and count one session. Crash the server during the work, repeat the start and verify that nothing runs twice.
