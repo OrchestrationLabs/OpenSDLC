@@ -5,7 +5,7 @@
 - [ ] 1.3 v0.1 — After [authentication](../authenticate-local-operator/tasks.md), bind one trusted repository. Add keyboard and drag controls, column and agent editors, saved routes and [command previews](../project-board-from-runs/tasks.md). Choose the open conversation by stage run ID, not by stage name, so that a repeated or renamed stage keeps its own.
 - [ ] 1.4 Connect persisted reviews, [risk rules](../classify-risk/tasks.md), inbox, feedback, retry and cancellation. Verify [result reuse](../reuse-stage-results/tasks.md).
 - [ ] 1.5 After [recovery](../recover-interrupted-execution/tasks.md) and isolation pass, verify [check evidence](../define-checks-and-artifacts/tasks.md), download the .patch and verify it against the displayed base commit in a clean fixture. Record [scenario evidence](specs/local-review/spec.md) from a clean checkout without publishing.
-- [ ] 1.6 Before a live agent's text reaches an approval, limit the size of a plan and a patch. Show invisible and text-direction characters as visible codes, so that the operator approves what the agent will read. Send a Content Security Policy with the UI.
+- [ ] 1.6 Before a live agent's text reaches an approval, limit the size of a plan, a question and a patch, and how many of them one stage takes. Show invisible and text-direction characters as visible codes, so that the operator approves what the agent will read. Send a Content Security Policy with the UI.
 
 ## Phase 0 evidence
 

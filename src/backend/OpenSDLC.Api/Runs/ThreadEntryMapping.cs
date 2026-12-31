@@ -33,9 +33,12 @@ internal static class ThreadEntryMapping
 
     private static string Explain(this RefusedOutput refused) => refused.Refusal switch
     {
-        AgentOutputRefusal.PlanTooLong => TooLong("plan", refused.MaxLength),
-        AgentOutputRefusal.PatchTooLong => TooLong("patch", refused.MaxLength),
-        AgentOutputRefusal.QuestionTooLong => TooLong("question", refused.MaxLength),
+        AgentOutputRefusal.PlanTooLong => TooLong("plan", refused.Limit),
+        AgentOutputRefusal.PatchTooLong => TooLong("patch", refused.Limit),
+        AgentOutputRefusal.QuestionTooLong => TooLong("question", refused.Limit),
+        AgentOutputRefusal.TooManyOutputs => string.Create(
+            CultureInfo.InvariantCulture,
+            $"The agent was stopped, because it sent more than {refused.Limit:N0} questions, plans and patches in one stage. The last one was not kept."),
         _ => throw new UnreachableException($"No words for the refusal '{refused.Refusal}'."),
     };
 

@@ -42,6 +42,43 @@ public sealed class RunOutputLimitTests
     }
 
     [Theory]
+    [InlineData(AgentOutputRefusal.QuestionTooLong)]
+    [InlineData(AgentOutputRefusal.PlanTooLong)]
+    [InlineData(AgentOutputRefusal.PatchTooLong)]
+    public void OneOutputTooManyIsRefusedAndEndsTheStage(AgentOutputRefusal kind)
+    {
+        for (var count = 1; count <= AgentOutputLimits.MaxOutputs; count++)
+        {
+            Assert.Null(Report(kind, "text"));
+        }
+
+        Assert.Equal(AgentOutputRefusal.TooManyOutputs, Report(kind, "text"));
+
+        Assert.Equal(AgentOutputLimits.MaxOutputs + 1, _run.Thread.Count);
+        var stopped = Assert.IsType<AgentStoppedEntry>(_run.Thread[^1]);
+        Assert.Equal(new RefusedOutput(AgentOutputRefusal.TooManyOutputs, AgentOutputLimits.MaxOutputs), stopped.Refused);
+        Assert.True(_run.IsFinished);
+    }
+
+    [Fact]
+    public void TheNextStageCountsItsOwnOutputs()
+    {
+        for (var revision = 1; revision <= AgentOutputLimits.MaxOutputs; revision++)
+        {
+            _run.ProposePlan(revision, "plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+        }
+
+        _run.FinishStage(DateTimeOffset.UnixEpoch, isSimulated: true);
+        _run.Approve(
+            new PlanApproval(_run.Id, _run.Stage.Id, AgentOutputLimits.MaxOutputs, RunBuilder.Operator),
+            new StageRunId(Guid.NewGuid()),
+            new OperationId(Guid.NewGuid()),
+            DateTimeOffset.UnixEpoch);
+
+        Assert.Null(Report(AgentOutputRefusal.PatchTooLong, "patch"));
+    }
+
+    [Theory]
     [InlineData(1)]
     [InlineData(2)]
     public void AfterARefusedPlanNoRevisionCanBeApproved(int revision)
@@ -76,7 +113,7 @@ public sealed class RunOutputLimitTests
         AgentOutputRefusal.QuestionTooLong =>
             _run.Ask(new QuestionId(Guid.NewGuid()), text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
         AgentOutputRefusal.PlanTooLong =>
-            _run.ProposePlan(revision: 1, text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
+            _run.ProposePlan(_run.Thread.Count + 1, text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
         AgentOutputRefusal.PatchTooLong =>
             _run.ProposePatch(text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
         _ => throw new ArgumentOutOfRangeException(nameof(kind)),

@@ -30,11 +30,12 @@ public sealed class AgentTextTests(ApiFixture api)
     [InlineData(AgentOutputRefusal.PlanTooLong, "The plan was refused, because it is longer than 1,234 characters.")]
     [InlineData(AgentOutputRefusal.PatchTooLong, "The patch was refused, because it is longer than 1,234 characters.")]
     [InlineData(AgentOutputRefusal.QuestionTooLong, "The question was refused, because it is longer than 1,234 characters.")]
+    [InlineData(AgentOutputRefusal.TooManyOutputs, "The agent was stopped, because it sent more than 1,234 questions, plans and patches in one stage.")]
     public async Task ARefusedOutputIsExplained(AgentOutputRefusal refusal, string expected)
     {
         var stage = new StageDetails(new StageRunId(Guid.NewGuid()), StageName.Planning);
         var header = new EntryHeader(Sequence: 1, DateTimeOffset.UnixEpoch, stage, IsSimulated: false);
-        var conversation = new FakeConversation(new AgentStoppedEntry(header, new RefusedOutput(refusal, MaxLength: 1234)));
+        var conversation = new FakeConversation(new AgentStoppedEntry(header, new RefusedOutput(refusal, Limit: 1234)));
         await using var host = api.StartApi(services => services.AddSingleton<IExecutionApi>(conversation));
         using var client = await host.CreateSignedInClientAsync();
         var run = new RunResponse(Guid.NewGuid(), "Any objective", new StageResponse(stage.Id.Value, "Planning"));
