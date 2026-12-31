@@ -84,11 +84,11 @@ Run the narrow tests first and then the available suite. Report what passed, wha
 
 | Scope | Backend, from `tests/Unit` after `dotnet tool restore` | UI, from `src/frontend` |
 |---|---|---|
-| Full | `for module in Execution Projects; do dotnet stryker -p OpenSDLC.Modules.$module.csproj; done` | `npm run mutation` |
-| Changed code | `for module in Execution Projects; do dotnet stryker -p OpenSDLC.Modules.$module.csproj --since:origin/main; done` | `npm run mutation:changed` |
+| Full | `dotnet stryker -p OpenSDLC.Modules.Execution.csproj && dotnet stryker -p OpenSDLC.Modules.Projects.csproj` | `npm run mutation` |
+| Changed code | `for module in Execution Projects; do dotnet stryker -p OpenSDLC.Modules.$module.csproj --since:origin/main --break-at 0; done` | `npm run mutation:changed` |
 
 - A full run takes about one minute for the backend and one and a half for the UI on four cores. Reports are in `tests/Unit/StrykerOutput` and `src/frontend/reports`. Git ignores both.
-- `--since` compares files with your local copy of `origin/main`, so fetch it first. The UI compares with its last run on this machine. Without one it runs in full.
+- `--since` compares files with your local copy of `origin/main`, so fetch it first. It fails in a linked Git worktree. The UI compares with its last run on this machine. Without one it runs in full.
 - First scores on 2026-12-30: Execution 88.89%, Projects 100% and UI rules 94.27%. The tests added for the survivors raised Execution to 93.83% and the UI to 98.09%.
 - Stryker.NET calls its Microsoft Testing Platform runner a preview. Five runs of Execution gave the same result for every mutant. Check a surprising survivor by hand.
 
@@ -98,7 +98,8 @@ Rules:
 - On a pull request that changes that code, run it after the unit tests pass, on the changed code only. Run it in full before a release.
 - For each surviving mutant, add a test for the missed behaviour or explain in the PR why it does not matter.
 - Never exclude files, lower a threshold or mirror the implementation in a test to raise the score.
-- Report the score and the survivors in the PR. No score fails a run yet.
+- Report the score and the survivors in the PR.
+- A score below 90% fails a full run, and every UI run. A backend run of changed code has no minimum, because one survivor among a few mutants would fail it.
 
 ## Collaboration
 
