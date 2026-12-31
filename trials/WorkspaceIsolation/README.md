@@ -25,27 +25,27 @@ The first run downloads several hundred megabytes. A run takes four to five minu
 
 ## Result
 
-Run on 2026-12-31 with OpenShell 0.1.15, OpenCode 1.19.6, Docker Engine 29.10.2 and .NET 10 on Ubuntu 24.04, x64, kernel 6.18. RUNS The probes that depend on who acts ran for the worker and for a child outside its process group, with the same result.
+Run on 2026-12-31 with OpenShell 0.1.15, OpenCode 1.19.6, Docker Engine 29.10.2 and .NET 10 on Ubuntu 24.04, x64, kernel 6.18. All 61 cases passed in three full runs in a row from a clean clone, and once more as a normal user without root. The probes that depend on who acts ran for the worker and for a child outside its process group, with the same result.
 
 | Probe | Result | Evidence |
 |---|---|---|
 | 1. [Host files](Probes/HostFilesTests.cs) | **Holds** | The marker, the home folder, a Git credential, the gateway's keys and the Docker socket cannot be read. The original repository keeps its uncommitted edits, byte for byte. |
 | 2. [Secret](Probes/SecretTests.cs) | **Holds, one gap** | The worker finds only a placeholder in files, environment and process list. The gateway adds the secret for the approved address, path and program only. If the provider repeats the secret in an answer, the worker gets it. |
 | 3. [Network](Probes/NetworkTests.cs) | **Holds** | No connection or datagram reached a listener on the host, by name or by address. An unknown name gets a made-up address. |
-| 4. [Limits](Probes/LimitTests.cs) | **Holds, if set** | Half a processor gave 2.0 processor seconds in 4 seconds. Too much memory ends the process. New processes stop at 78 or 79 with a limit of 128, which the sandbox shares. The disk is limited only by a mount with a size. |
-| 5. [Cancel](Probes/CancelTests.cs) | **Holds** | Seen from the host, a detached process and one that ignores signals are gone about 0.1 seconds after a delete, and at most 2.1 seconds after a stop. |
+| 4. [Limits](Probes/LimitTests.cs) | **Holds, if set** | Half a processor gave 2.0 processor seconds in 4 seconds. Too much memory ends the process. New processes stop at 77 to 79 with a limit of 128, which the sandbox shares. The disk is limited only by a mount with a size. |
+| 5. [Cancel](Probes/CancelTests.cs) | **Holds** | Seen from the host, a detached process and one that ignores signals are gone 0.1 seconds after a delete, and 0.1 to 2.1 seconds after a stop. |
 | 6. [Gateway crash](Probes/CrashTests.cs) | **Holds, slowly** | The work freezes within 0.1 seconds and ends after 60 seconds. OpenShell's own shell in the sandbox ends after 70. |
 | 6. [Controller crash](Probes/CrashTests.cs) | **Fails** | The gateway and the work go on **without supervision** and without an end. A new .NET process finds the sandbox by name and can delete it. |
 | 7. [Refusal](Probes/RefusalTests.cs) | **Holds, one gap** | Root, a writable root folder, unknown settings and too many processors start nothing. A folder that does not exist is skipped without a warning. |
-| 8. [Export](Probes/ExportTests.cs) | **Holds, one trap** | The patch and the report outlive the sandbox. A file with the secret is not saved. A link that points outside is refused. A downloaded folder brings its links to the host. |
+| 8. [Export](Probes/ExportTests.cs) | **Holds, one trap** | The patch and the report outlive the sandbox. Our own screening keeps out a file with the secret. OpenShell refuses a link that points outside. A downloaded folder brings its links to the host. |
 | 9. [Requests and time](Probes/BudgetTests.cs) | **Fails** | All 200 model requests got through. A command with a time limit of 2 seconds returns, and its process still ran 5 seconds later. |
 | 10. [OpenCode](Probes/OpenCodeTests.cs) | **Works** | OpenCode answers .NET through `openshell forward service`. A second connection finds the session, approves a command and gets the reply. |
-| [Setup and teardown](Probes/SetupTests.cs) | **Unsteady** | TIMES |
+| [Setup and teardown](Probes/SetupTests.cs) | **Unsteady** | In the three runs the gateway was ready after 0.7 to 1.2 seconds. A new sandbox takes about 0.5 to 1.1 seconds, but 21.5 in 6 of 15 cases. A delete takes 0.1 seconds. |
 
 ## What it showed
 
-- **v0.1.14 cannot start a sandbox on plain Linux.** Since v0.1.13 the main release has no Docker driver. The project ships complete Linux packages, driver included, in a [second repository](https://github.com/ai-openshell/packages), first for v0.1.15. The trial uses that package.
-- **A new sandbox can take 20 seconds longer.** This happens now and then right after another one was deleted or stopped. The gateway log shows that it still waits for the old one.
+- **v0.1.14 cannot start a sandbox on plain Linux.** Since v0.1.13 the main release has no Docker driver. The project ships complete Linux packages, driver included, in a [second repository](https://github.com/ai-openshell/packages). The trial uses v0.1.15 from there.
+- **A new sandbox can take 20 seconds longer.** This happened in 6 of 15 cases, right after another one was deleted. The gateway log shows that it still waits for the old one.
 - **A limited workspace lives in memory.** That is how a mount with a size works. It counts toward the memory limit, and a stop empties it. Export first, then stop.
 - **A strict policy is not fully strict.** With `hard_requirement`, the [security guide](https://docs.nvidia.com/openshell/latest/security/best-practices) promises to reject a file policy that cannot be applied. A missing folder is skipped all the same, as the policy reference says.
 - **The password of OpenCode does not fit an exposed service.** `openshell service expose` removes the `Authorization` header, and any process on the host can open the address. `forward service` keeps the header.
