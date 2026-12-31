@@ -29,6 +29,7 @@ public sealed class AgentTextTests(ApiFixture api)
     [Theory]
     [InlineData(AgentOutputRefusal.PlanTooLong, "The plan was refused, because it is longer than 1,234 characters.")]
     [InlineData(AgentOutputRefusal.PatchTooLong, "The patch was refused, because it is longer than 1,234 characters.")]
+    [InlineData(AgentOutputRefusal.QuestionTooLong, "The question was refused, because it is longer than 1,234 characters.")]
     public async Task ARefusedOutputIsExplained(AgentOutputRefusal refusal, string expected)
     {
         var stage = new StageDetails(new StageRunId(Guid.NewGuid()), StageName.Planning);

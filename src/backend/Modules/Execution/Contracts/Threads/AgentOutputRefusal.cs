@@ -6,4 +6,6 @@ public enum AgentOutputRefusal
     PlanTooLong,
 
     PatchTooLong,
+
+    QuestionTooLong,
 }

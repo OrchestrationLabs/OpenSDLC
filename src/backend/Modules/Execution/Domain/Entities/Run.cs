@@ -82,10 +82,19 @@ internal sealed class Run(RunId id, HumanText objective, StageDetails stage, Ope
         return plan;
     }
 
-    public void Ask(QuestionId question, string prompt, DateTimeOffset time, bool isSimulated)
+    /// <summary>Opens a question exactly as the agent wrote it. A question over the limit is refused and ends the stage.</summary>
+    public Result<QuestionEntry, AgentOutputRefusal> Ask(
+        QuestionId question, string prompt, DateTimeOffset time, bool isSimulated)
     {
+        if (prompt.Length > AgentOutputLimits.MaxQuestionLength)
+        {
+            return Refuse(AgentOutputRefusal.QuestionTooLong, AgentOutputLimits.MaxQuestionLength, time);
+        }
+
+        var asked = new QuestionEntry(Next(time, isSimulated), question, prompt);
         _openQuestion = question;
-        _thread.Add(new QuestionEntry(Next(time, isSimulated), question, prompt));
+        _thread.Add(asked);
+        return asked;
     }
 
     /// <summary>Ends the stage. Throws when the agent left out the plan or patch that the stage must produce.</summary>

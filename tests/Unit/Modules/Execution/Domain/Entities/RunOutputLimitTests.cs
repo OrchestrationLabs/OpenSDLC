@@ -12,30 +12,33 @@ public sealed class RunOutputLimitTests
 {
     private readonly Run _run = RunBuilder.Build();
 
-    [Theory]
-    [InlineData(AgentOutputLimits.MaxPlanLength, null)]
-    [InlineData(AgentOutputLimits.MaxPlanLength + 1, AgentOutputRefusal.PlanTooLong)]
-    public void APlanIsTakenWholeUpToTheLimit(int length, AgentOutputRefusal? expected)
+    public static TheoryData<AgentOutputRefusal, int> Limits => new()
     {
-        var plan = Text(length);
+        { AgentOutputRefusal.QuestionTooLong, AgentOutputLimits.MaxQuestionLength },
+        { AgentOutputRefusal.PlanTooLong, AgentOutputLimits.MaxPlanLength },
+        { AgentOutputRefusal.PatchTooLong, AgentOutputLimits.MaxPatchLength },
+    };
 
-        var proposed = _run.ProposePlan(revision: 1, plan, DateTimeOffset.UnixEpoch, isSimulated: true);
+    [Theory]
+    [MemberData(nameof(Limits))]
+    public void OutputIsTakenWholeUpToTheLimit(AgentOutputRefusal refusal, int limit)
+    {
+        var text = Text(limit);
 
-        Assert.Equal(expected, proposed.Refusal);
-        AssertTakenOrRefused(plan, (_run.Thread[^1] as PlanEntry)?.Text, expected, AgentOutputLimits.MaxPlanLength);
+        Assert.Null(Report(refusal, text));
+
+        Assert.Equal(text, TextOf(Assert.Single(_run.Thread)));
     }
 
     [Theory]
-    [InlineData(AgentOutputLimits.MaxPatchLength, null)]
-    [InlineData(AgentOutputLimits.MaxPatchLength + 1, AgentOutputRefusal.PatchTooLong)]
-    public void APatchIsTakenWholeUpToTheLimit(int length, AgentOutputRefusal? expected)
+    [MemberData(nameof(Limits))]
+    public void LongerOutputIsRefusedAndEndsTheStage(AgentOutputRefusal refusal, int limit)
     {
-        var patch = Text(length);
+        Assert.Equal(refusal, Report(refusal, Text(limit + 1)));
 
-        var proposed = _run.ProposePatch(patch, DateTimeOffset.UnixEpoch, isSimulated: true);
-
-        Assert.Equal(expected, proposed.Refusal);
-        AssertTakenOrRefused(patch, (_run.Thread[^1] as PatchEntry)?.Patch, expected, AgentOutputLimits.MaxPatchLength);
+        var stopped = Assert.IsType<AgentStoppedEntry>(Assert.Single(_run.Thread));
+        Assert.Equal(new RefusedOutput(refusal, limit), stopped.Refused);
+        Assert.True(_run.IsFinished);
     }
 
     [Theory]
@@ -59,16 +62,23 @@ public sealed class RunOutputLimitTests
 
     private static string Text(int length) => new('a', length);
 
-    private void AssertTakenOrRefused(string sent, string? stored, AgentOutputRefusal? refusal, int limit)
+    private static string? TextOf(ThreadEntry entry) => entry switch
     {
-        if (refusal is { } reason)
-        {
-            var stopped = Assert.IsType<AgentStoppedEntry>(Assert.Single(_run.Thread));
-            Assert.Equal(new RefusedOutput(reason, limit), stopped.Refused);
-        }
-        else
-        {
-            Assert.Equal(sent, stored);
-        }
-    }
+        QuestionEntry asked => asked.Prompt,
+        PlanEntry plan => plan.Text,
+        PatchEntry proposed => proposed.Patch,
+        _ => null,
+    };
+
+    /// <summary>Hands over the kind of output that the refusal is about.</summary>
+    private AgentOutputRefusal? Report(AgentOutputRefusal kind, string text) => kind switch
+    {
+        AgentOutputRefusal.QuestionTooLong =>
+            _run.Ask(new QuestionId(Guid.NewGuid()), text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
+        AgentOutputRefusal.PlanTooLong =>
+            _run.ProposePlan(revision: 1, text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
+        AgentOutputRefusal.PatchTooLong =>
+            _run.ProposePatch(text, DateTimeOffset.UnixEpoch, isSimulated: true).Refusal,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+    };
 }

@@ -9,6 +9,7 @@ import './Conversation.css';
 import { ApprovalForm } from './forms/ApprovalForm';
 import { MessageForm } from './forms/MessageForm';
 import { OpenQuestion } from './forms/OpenQuestion';
+import { revealHiddenCharacters } from './revealHiddenCharacters';
 import { Thread } from './thread/Thread';
 
 const TITLE_ID = 'conversation-title';
@@ -35,7 +36,7 @@ export function Conversation({ client, run, entries, reading, isGone }: Conversa
           Conversation
         </h2>
         <p className="conversation__objective" role="region" aria-label="Objective" tabIndex={0}>
-          {run.objective}
+          {revealHiddenCharacters(run.objective)}
         </p>
       </header>
       <Thread reading={reading} openQuestion={question} />

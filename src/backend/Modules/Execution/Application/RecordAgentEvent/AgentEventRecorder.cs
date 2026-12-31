@@ -47,7 +47,7 @@ internal sealed class AgentEventRecorder(IRunStore runs, TimeProvider clock)
                 refusal = run.ProposePlan(plan.Revision, plan.Text, time, plan.IsSimulated).Refusal;
                 break;
             case (StageName.Planning, QuestionAsked asked):
-                run.Ask(asked.Question, asked.Prompt, time, asked.IsSimulated);
+                refusal = run.Ask(asked.Question, asked.Prompt, time, asked.IsSimulated).Refusal;
                 break;
             case (StageName.Implementation, PatchProposed proposed):
                 refusal = run.ProposePatch(proposed.Patch, time, proposed.IsSimulated).Refusal;

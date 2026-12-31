@@ -35,6 +35,7 @@ internal static class ThreadEntryMapping
     {
         AgentOutputRefusal.PlanTooLong => TooLong("plan", refused.MaxLength),
         AgentOutputRefusal.PatchTooLong => TooLong("patch", refused.MaxLength),
+        AgentOutputRefusal.QuestionTooLong => TooLong("question", refused.MaxLength),
         _ => throw new UnreachableException($"No words for the refusal '{refused.Refusal}'."),
     };
 

@@ -321,6 +321,13 @@ test.each(['question', 'patch'] as const)('shows hidden characters of a %s as co
   expect(document.body.textContent).not.toContain('\u2066');
 });
 
+test('shows hidden characters of the objective as codes', async () => {
+  await openRun(undefined, 'Pay \u202Eeno');
+
+  expect(cardIn('Planning')).toHaveTextContent('Pay [U+202E]eno');
+  expect(screen.getByRole('region', { name: 'Objective' })).toHaveTextContent('Pay [U+202E]eno');
+});
+
 test('says why the output of an agent was refused', async () => {
   const { drive } = await openDrivenRun();
   const follower = drive('live');

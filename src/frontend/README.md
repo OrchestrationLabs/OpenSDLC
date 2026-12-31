@@ -104,8 +104,8 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
 - The card stands in the current stage and shows one status. **Read Planning** goes to that stage in the conversation and does not move the card.
 - **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays. If the connection is down, the page says that the plan is approved and that the card will follow.
-- The conversation, the open question and the plan to approve show a hidden character as a code, such as `[U+202E]`. That covers control characters, invisible ones, those that change the direction of text, and every space but the plain one. Line breaks and tabs stay. Some emoji and scripts such as Persian use such characters rightly, and they show codes too. Only the display changes: the approval names a revision, and the agent gets the stored text. Letters that merely look alike are not marked.
-- A plan or patch over the [limit of the API](../backend/README.md#runs) never appears. The conversation says why it was refused.
+- The card, the conversation, the open question and the plan to approve show a hidden character as a code, such as `[U+202E]`. That covers control characters, invisible ones, those that change the direction of text, and every space but the plain one. Line breaks and tabs stay. Some emoji and scripts such as Persian use such characters rightly, and they show codes too. Only the display changes: the approval names a revision, and the agent gets the stored text. Letters that merely look alike are not marked.
+- A question, plan or patch over the [limit of the API](../backend/README.md#runs) never appears. The conversation says why it was refused.
 - The filters **All**, **Plan**, **Changes** and **Activity** and the choice of a stage only hide entries. No message approves a plan.
 
 ## Calling the API
