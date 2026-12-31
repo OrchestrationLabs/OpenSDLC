@@ -1,0 +1,8 @@
+{
+  "stryker-config": {
+    "test-runner": "mtp",
+    "mutate": ["**/Domain/**/*.cs"],
+    "thresholds": { "high": 95, "low": 90, "break": 90 },
+    "reporters": ["html", "json"]
+  }
+}

@@ -16,6 +16,8 @@ Use Node.js 26, the current LTS. [`.node-version`](.node-version) names the rele
 | Type check | `npm run typecheck` | Checks `src`, `tests` and the config files in strict mode. |
 | Lint | `npm run lint` | Fails on any error or warning. |
 | Test | `npm test` | Runs the unit and component tests once. |
+| Mutation test | `npm run mutation` | Changes the code under `rules/` and reports what no test notices. See [mutation testing](../../AGENTS.md#mutation-testing). |
+| Mutation test of changes | `npm run mutation:changed` | The same, but reuses the last run for everything that did not change. |
 | Build | `npm run build` | Type checks, then writes `dist/`. |
 | Serve the build | `npm run preview` | Serves `dist/` on <http://localhost:4173>. |
 
@@ -167,5 +169,7 @@ The boundary rule in [`importBoundaries.js`](eslint/importBoundaries.js) resolve
 ## Versions
 
 Every version in `package.json` is exact. Use the latest LTS of Node.js and the latest stable release of each package that the rest of the toolchain supports.
+
+[`@stryker-mutator/core` and `@stryker-mutator/vitest-runner`](https://github.com/stryker-mutator/stryker-js) run the mutation tests. Both are Apache-2.0 and come from the Stryker team.
 
 TypeScript stays on 6.0.3 although 7.1.2 is out, because `typescript-eslint` 8.77.0 supports TypeScript below 6.1 only. Move up when the lint tooling allows.
