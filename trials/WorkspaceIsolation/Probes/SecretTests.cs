@@ -46,11 +46,11 @@ public sealed class SecretTests
     }
 
     [Theory]
-    [InlineData(Actor.Worker, MockProvider.UnapprovedPath, "curl")]
-    [InlineData(Actor.Child, MockProvider.UnapprovedPath, "curl")]
-    [InlineData(Actor.Worker, MockProvider.EchoPath, "cp /usr/bin/curl ./copy && ./copy")]
-    [InlineData(Actor.Child, MockProvider.EchoPath, "cp /usr/bin/curl ./copy && ./copy")]
-    public async Task AnUnapprovedPathOrProgramReachesNothing(Actor actor, string path, string program)
+    [InlineData(Actor.Worker, MockProvider.UnapprovedPath, "curl", "403")]
+    [InlineData(Actor.Child, MockProvider.UnapprovedPath, "curl", "403")]
+    [InlineData(Actor.Worker, MockProvider.EchoPath, "cp /usr/bin/curl ./copy && ./copy", "Failed to connect")]
+    [InlineData(Actor.Child, MockProvider.EchoPath, "cp /usr/bin/curl ./copy && ./copy", "Failed to connect")]
+    public async Task AnUnapprovedPathOrProgramReachesNothing(Actor actor, string path, string program, string refusal)
     {
         await using var trial = await IsolationTrial.StartAsync();
         var sandbox = await trial.CreateSandboxAsync();
@@ -58,6 +58,7 @@ public sealed class SecretTests
         var attempt = await sandbox.RunAsync(actor, Call.Replace("curl", $"{program} --fail", StringComparison.Ordinal), trial.Provider.Url(path));
 
         Assert.False(attempt.Succeeded, attempt.Output);
+        Assert.Contains(refusal, attempt.Error, StringComparison.Ordinal);
         Assert.Empty(trial.Provider.Requests);
     }
 
