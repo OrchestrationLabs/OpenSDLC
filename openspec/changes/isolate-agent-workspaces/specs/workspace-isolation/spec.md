@@ -29,6 +29,21 @@ The runner SHALL enforce the same restrictions on agents and test children.
 - **WHEN** a completed workspace is removed
 - **THEN** the saved patch and report remain available for review
 
+#### Scenario: Work lost before the export
+
+- **WHEN** a sandbox ends before its patch is saved
+- **THEN** the card says that the work is lost, shows no result, and nothing starts again without a person
+
+#### Scenario: Two assignments at once
+
+- **WHEN** two assignments run at the same time
+- **THEN** neither can read the files, the credential or the session of the other
+
+#### Scenario: Export too large
+
+- **WHEN** a patch or report is over the size limit
+- **THEN** the transfer stops at the limit and nothing of the file is kept
+
 ### Requirement: Broker provider credentials
 
 The sandbox SHALL prevent direct access to provider credentials and unapproved destinations.

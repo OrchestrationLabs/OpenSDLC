@@ -12,6 +12,7 @@
 
 - **Held** — Host files, the injected credential, denied network access, the end of every process after a cancel, and the export, for the worker and its children.
 - **Failed** — OpenShell limits neither the number of model requests nor the time of an assignment. Work goes on without supervision when OpenSDLC crashes. OpenSDLC must [add both limits](../../openspec/changes/isolate-agent-workspaces/tasks.md) before a live agent runs. For the requests, try OpenShell's [middleware](https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware) before a broker of our own.
+- **Gap** — A provider that repeats the credential in an answer hands it to the worker, because OpenShell does not screen answers. So approve only the provider's own official address, never a proxy or a test server that echoes requests, and use a key that can be revoked and has a spending limit.
 - **Only if requested** — Processors, memory and disk have no limit by default. The limit on the disk keeps the workspace in memory.
 
 The decision stays Proposed until a second person repeats the trial.

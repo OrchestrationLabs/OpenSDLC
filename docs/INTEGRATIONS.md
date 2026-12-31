@@ -22,7 +22,7 @@
 
 ## Provider access
 
-- **Proposed** — Run OpenCode inside OpenShell. Register model credentials only at the gateway. Its [provider proxy](https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview) replaces opaque placeholders only for approved endpoints. Keep real secrets out of profiles, prompts, environment variables, process arguments and worker-readable files.
+- **Proposed** — Run OpenCode inside OpenShell. Register model credentials only at the gateway. Its [provider proxy](https://docs.nvidia.com/openshell/latest/how-it-works/providers/overview) replaces opaque placeholders only for approved endpoints. Keep real secrets out of profiles, prompts, environment variables, process arguments and worker-readable files. Approve only the provider's own official address, because an answer that [repeats the credential](adr/0006-workspace-isolation.md#trial-result) reaches the worker.
 - **Parked idea** — Show OpenShell access requests in the review inbox. A request grants no access.
 
 - Pin the [OpenCode API](https://opencode.ai/docs/build/api) version. Check [provider support](https://opencode.ai/docs/providers/) and current account terms before live use.
