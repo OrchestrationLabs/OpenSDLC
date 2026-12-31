@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <AgentRuntime>$(MSBuildProjectDirectory)/../AgentRuntime</AgentRuntime>
+    <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.Extensions.Logging" />
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Worker/Dockerfile" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The pinned OpenCode, its fake model and its client come from the agent runtime trial. -->
+  <ItemGroup>
+    <Compile Include="$(AgentRuntime)/Support/**/*.cs" LinkBase="AgentRuntime" />
+    <AssemblyMetadata Include="TrialFolder" Value="$(MSBuildProjectDirectory)" />
+  </ItemGroup>
+
+  <!-- The mock provider runs on Kestrel. -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <!-- npm checks the download against the lockfile. No install script runs. -->
+  <Target Name="InstallOpenCode" BeforeTargets="Build" Inputs="$(AgentRuntime)/package-lock.json" Outputs="$(AgentRuntime)/node_modules/.package-lock.json">
+    <Exec Command="npm ci --ignore-scripts --no-audit --no-fund" WorkingDirectory="$(AgentRuntime)" />
+    <Touch Files="$(AgentRuntime)/node_modules/.package-lock.json" />
+  </Target>
+
+</Project>
