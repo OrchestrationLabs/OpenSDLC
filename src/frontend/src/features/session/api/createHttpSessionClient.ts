@@ -23,7 +23,11 @@ export function createHttpSessionClient(
   };
 
   return {
-    find: async (signal) => keepToken(await api.get(SESSION_PATH, signal)),
+    find: async (signal) => {
+      const result = await api.get(SESSION_PATH, signal);
+      // A sign-in that came in between has already set a newer token.
+      return signal.aborted ? result : keepToken(result);
+    },
     signIn: async (secret) => tellOtherTabs(keepToken(await api.post(SESSION_PATH, { secret }))),
     signInWithCode: async (code) =>
       tellOtherTabs(keepToken(await api.post(SESSION_PATH, { code }))),

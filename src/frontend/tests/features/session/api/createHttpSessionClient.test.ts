@@ -50,6 +50,19 @@ test('hands the token of an open session to the shared client', async () => {
   expect(setCsrfToken).toHaveBeenCalledWith(TOKEN);
 });
 
+test('a search that was given up leaves the token of a newer session alone', async () => {
+  const setCsrfToken = vi.fn();
+  const search = new AbortController();
+  const get = () => {
+    search.abort();
+    return Promise.resolve(OPEN);
+  };
+
+  await clientWith({ get, setCsrfToken }).find(search.signal);
+
+  expect(setCsrfToken).not.toHaveBeenCalled();
+});
+
 test('keeps no token when no session is open', async () => {
   const setCsrfToken = vi.fn();
   const get = () => Promise.resolve(failed('signed-out'));

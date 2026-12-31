@@ -36,15 +36,29 @@ internal static class SignInLinkCommand
         }
 
         var address = settings[WebHostDefaults.ServerUrlsKey]?.Split(';')[0] ?? DefaultApiAddress;
-        if (!Uri.TryCreate(address, UriKind.Absolute, out var api) || !api.IsLoopback)
+        if (LocalAddress(address) is not { } api)
         {
             return Fail($"{address} is no address on this computer. Name the API with --urls {DefaultApiAddress}");
         }
 
-        return await PrintLinkAsync(settings, api, secretFile);
+        var pageAddress = settings[PageAddressSetting] ?? DefaultPageAddress;
+        if (LocalAddress(pageAddress) is not { } page)
+        {
+            return Fail($"{pageAddress} is no address on this computer. Name the UI with --{PageAddressSetting} {DefaultPageAddress}");
+        }
+
+        return await PrintLinkAsync(api, page, secretFile);
     }
 
-    private static async Task<int> PrintLinkAsync(IConfiguration settings, Uri api, string secretFile)
+    /// <summary>Returns null for anything but a web address on this computer.</summary>
+    private static Uri? LocalAddress(string address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out var parsed)
+        && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps)
+        && parsed.IsLoopback
+            ? parsed
+            : null;
+
+    private static async Task<int> PrintLinkAsync(Uri api, Uri page, string secretFile)
     {
         try
         {
@@ -55,8 +69,12 @@ internal static class SignInLinkCommand
             }
 
             var link = await response.Content.ReadFromJsonAsync<SignInLinkResponse>();
-            var page = (settings[PageAddressSetting] ?? DefaultPageAddress).TrimEnd('/');
-            Console.WriteLine($"{page}{CodeFragment}{link!.Code}");
+            if (link is not { Code.Length: > 0 })
+            {
+                return Fail($"The program at {api} sent no code. Check that it is the API of OpenSDLC.");
+            }
+
+            Console.WriteLine($"{page.GetLeftPart(UriPartial.Path).TrimEnd('/')}{CodeFragment}{link.Code}");
             return 0;
         }
         catch (Exception error) when (error is HttpRequestException or OperationCanceledException or JsonException)

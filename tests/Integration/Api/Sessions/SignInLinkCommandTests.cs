@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using OpenSDLC.IntegrationTests.Support.Clients;
+using OpenSDLC.IntegrationTests.Support.Fakes;
 using OpenSDLC.IntegrationTests.Support.Files;
 using OpenSDLC.IntegrationTests.Support.Fixtures;
 
@@ -11,6 +12,8 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
 {
     /// <summary>Nothing listens on this reserved port.</summary>
     private const string NoApi = "http://localhost:1";
+
+    private const string LinkReply = """{"code":"abc"}""";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("opensdlc-link-");
 
@@ -55,6 +58,50 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
         Assert.Contains(expected, result.Errors, StringComparison.Ordinal);
         Assert.DoesNotContain(ApiFixture.Secret, result.Errors, StringComparison.Ordinal);
         Assert.Equal(secret is not null, File.Exists(SecretFile));
+    }
+
+    [Theory]
+    [InlineData("https://ui.example")]
+    [InlineData("http://localhost:5173@ui.example")]
+    [InlineData("file:///sign-in.html")]
+    [InlineData("localhost")]
+    public async Task ItPrintsNoLinkToAnotherComputer(string pageAddress)
+    {
+        await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
+        await using var program = await FakeLinkApi.StartAsync(LinkReply);
+
+        var result = await SignInLinkProcess.RunAsync(program.Address, SecretFile, pageAddress);
+
+        Assert.Equal((1, string.Empty), (result.ExitCode, result.Output));
+        Assert.StartsWith($"{pageAddress} is no address on this computer.", result.Errors, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("http://localhost:4173")]
+    [InlineData("https://127.0.0.1:8443/")]
+    public async Task ItPrintsALinkToAnotherAddressOfThisComputer(string pageAddress)
+    {
+        await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
+        await using var program = await FakeLinkApi.StartAsync(LinkReply);
+
+        var result = await SignInLinkProcess.RunAsync(program.Address, SecretFile, pageAddress);
+
+        Assert.Equal((0, $"{pageAddress.TrimEnd('/')}/#sign-in-code=abc"), (result.ExitCode, result.Output));
+    }
+
+    [Theory]
+    [InlineData("null")]
+    [InlineData("{}")]
+    [InlineData("""{"code":""}""")]
+    public async Task AReplyWithoutACodeIsExplained(string reply)
+    {
+        await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
+        await using var program = await FakeLinkApi.StartAsync(reply);
+
+        var result = await SignInLinkProcess.RunAsync(program.Address, SecretFile);
+
+        Assert.Equal((1, string.Empty), (result.ExitCode, result.Output));
+        Assert.Contains("sent no code", result.Errors, StringComparison.Ordinal);
     }
 
     public void Dispose() => _folder.Delete(recursive: true);
