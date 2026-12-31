@@ -20,5 +20,5 @@
 | Keep the assignment and the approved plan when a long session is shortened | Offline: not guaranteed. Only what the summary repeats survives. Shortening can be turned off, or the plan kept in an instructions file | Keep each session short enough that nothing is shortened |
 | Repeat a start after a crash | Offline: unsafe. Interrupted work runs again, and simultaneous starts create a session each | Inspect the session, then pause for a person |
 | Report token use | Offline: works. Missing numbers look like zero, and a reply that ends early is requested again without a limit | Enforce time and attempt limits only |
-| OpenCode runs inside OpenShell with injected provider credentials | Untested | Block live access until gateway-only injection is verified |
-| Host reaches the OpenCode API inside the sandbox and rejoins a session after a disconnect | Untested | Pause for manual inspection |
+| OpenCode runs inside OpenShell with injected provider credentials | Offline: works on Linux in the [isolation trial](../../trials/WorkspaceIsolation/README.md) | Block live access until gateway-only injection is verified |
+| Host reaches the OpenCode API inside the sandbox and rejoins a session after a disconnect | Offline: works through `openshell forward service`. An exposed service cannot carry the password | Pause for manual inspection |

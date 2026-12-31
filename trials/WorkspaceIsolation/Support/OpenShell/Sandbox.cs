@@ -22,7 +22,7 @@ internal sealed class Sandbox(OpenShellCli cli, string name)
             "--policy", policy, "--cpu", request.Processors, "--memory", request.Memory,
         ];
         string[] mounts = request.Mounts() is { } json ? ["--driver-config-json", json] : [];
-        return (sandbox, await cli.RunAsync([.. create, .. mounts, .. request.Extra]));
+        return (sandbox, await cli.RunAsync([.. create, .. mounts]));
     }
 
     /// <summary>Runs a shell script in the workspace and waits for it.</summary>

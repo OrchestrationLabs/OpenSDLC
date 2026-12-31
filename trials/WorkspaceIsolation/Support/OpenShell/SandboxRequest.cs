@@ -17,9 +17,6 @@ internal sealed record SandboxRequest
 
     public string Policy { get; init; } = GatewayFiles.Policy;
 
-    /// <summary>Further options of the create command.</summary>
-    public IReadOnlyList<string> Extra { get; init; } = [];
-
     /// <summary>The mounts in the format of the Docker driver. A build must run programs in the workspace, so it allows that.</summary>
     public string? Mounts() => DiskMegabytes is { } size
         ? JsonSerializer.Serialize(new
