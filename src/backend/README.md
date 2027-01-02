@@ -75,7 +75,9 @@ tests/
     Support/{Builders,Fakes}/
   EndToEnd/                   planned
 trials/
-  WorkflowRuntime/            throwaway proof for ADR 0002. Nothing under src/ may use it.
+  AgentRuntime/               throwaway proof for ADR 0004
+  WorkflowRuntime/            throwaway proof for ADR 0002
+  WorkspaceIsolation/         throwaway proof for ADR 0006. Nothing under src/ may use a trial.
 ```
 
 References point one way:

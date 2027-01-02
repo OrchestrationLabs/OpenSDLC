@@ -6,7 +6,9 @@
 
 ## Decisions
 
-- Export a snapshot of the verified base into a disposable [OpenShell sandbox](../../../docs/adr/0006-workspace-isolation.md). No host checkout or shared Git metadata. Run edits and tests as non-root with network denied by default. Enforce CPU, memory and process limits. Run OpenCode and its tools inside. Allow model requests only via the [gateway](../../../docs/INTEGRATIONS.md#provider-access). Run checks without provider access. Apply the same restrictions to the fallback container.
+- Export a snapshot of the verified base into a disposable [OpenShell sandbox](../../../docs/adr/0006-workspace-isolation.md). No host checkout or shared Git metadata. Run edits and tests as non-root with network denied by default. Enforce CPU, memory, process and disk limits. Name each one in every request, because OpenShell sets no limit for processors, memory or disk by default. Run OpenCode and its tools inside. Allow model requests only via the [gateway](../../../docs/INTEGRATIONS.md#provider-access). Run checks without provider access. Apply the same restrictions to the fallback container.
+- End the work when its time is up or OpenSDLC stops. OpenShell's own time limit ends only the waiting.
+- Save the patch and the report before a stop. When a sandbox ends first, its work is lost: say so on the card, and wait for a person.
 - Keep credentials outside worker access. Collect a screened patch and report before cleanup. Quarantine uncertain workspaces.
 
 ## Access and cleanup

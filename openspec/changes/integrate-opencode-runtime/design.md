@@ -13,7 +13,7 @@
 
 The [offline trial](../../../trials/AgentRuntime/README.md) showed what OpenCode does not protect against. OpenSDLC does it outside OpenCode.
 
-- **Cost** — The gateway counts model requests and time per assignment and refuses the next request at the limit. The adapter aborts too, but its abort is not the limit: it stops when the host stops.
+- **Cost** — Count model requests per assignment outside OpenCode and refuse the next one at the limit. The OpenShell gateway [cannot count them](../../../trials/WorkspaceIsolation/README.md#result). Try its [middleware](https://docs.nvidia.com/openshell/latest/extensibility/supervisor-middleware) first: it can refuse a request before the credential is added, and OpenShell blocks the traffic when it is down. If its interface changes too often, put a small broker in front of the provider. The [sandbox](../isolate-agent-workspaces/design.md) ends when the time is up. The adapter aborts too, but its abort is not the limit: it stops when the host stops.
 - **Permissions** — One OpenCode server per assignment, in its own sandbox and with its own password. Answer a request with `once`, never with `always`. Assume that the agent can read the password and approve its own requests. So the sandbox and the gateway decide what is possible, and an approval inside OpenCode only informs.
 - **Stopping** — Cancelled means that the sandbox and every process in it are verified gone. Until then show **Stopping** and start no replacement.
 - **Repeats** — Create the session under the [lock of its operation](../recover-interrupted-execution/design.md#dispatch). After a crash, inspect the session before sending anything. Pause interrupted work for a person, because the same message would run it again.
