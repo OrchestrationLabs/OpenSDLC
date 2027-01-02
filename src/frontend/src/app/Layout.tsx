@@ -1,12 +1,18 @@
 import { NavLink, Outlet } from 'react-router';
 import type { SessionClient } from '../features/session/api';
+import type { ApiFailure } from '../shared/api';
 import { SignOutButton } from '../features/session/components/SignOutButton';
 import { useSession } from '../features/session/hooks/useSession';
 import { CONNECTIVITY_PATH, START_PATH } from '../shared/routes';
 import { AppFrame } from './AppFrame';
 
-export function Layout({ client }: { readonly client: SessionClient }) {
-  const session = useSession(client);
+interface LayoutProps {
+  readonly client: SessionClient;
+  readonly linkFailure: ApiFailure | undefined;
+}
+
+export function Layout({ client, linkFailure }: LayoutProps) {
+  const session = useSession(client, linkFailure);
   return (
     <AppFrame
       navigation={

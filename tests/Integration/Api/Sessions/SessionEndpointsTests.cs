@@ -17,8 +17,10 @@ public sealed class SessionEndpointsTests(ApiFixture api)
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public void ThePathAndTheHeaderAreTheOnesTheUiUses() =>
-        Assert.Equal(("/session", OperatorClients.CsrfHeader), (SessionEndpoints.Path, SessionEndpoints.CsrfHeader));
+    public void ThePathsAndTheHeaderAreTheOnesTheUiAndTheCommandUse() =>
+        Assert.Equal(
+            ("/session", "/session/link", OperatorClients.CsrfHeader),
+            (SessionEndpoints.Path, SessionEndpoints.LinkPath, SessionEndpoints.CsrfHeader));
 
     [Fact]
     public async Task TheSessionCookieIsForThisSiteOnlyAndHiddenFromScripts()

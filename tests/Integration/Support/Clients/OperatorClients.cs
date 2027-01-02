@@ -17,6 +17,8 @@ internal static class OperatorClients
 
     public static readonly Uri Session = new("/session", UriKind.Relative);
 
+    public static readonly Uri SignInLink = new("/session/link", UriKind.Relative);
+
     /// <summary>A page of the UI before the operator signs in.</summary>
     public static HttpClient CreatePageClient(this WebApplicationFactory<Program> host)
     {
@@ -34,7 +36,22 @@ internal static class OperatorClients
     }
 
     public static Task<HttpResponseMessage> SignInAsync(this HttpClient client, string? secret = ApiFixture.Secret) =>
-        client.PostAsJsonAsync(Session, new SignInRequest(secret), TestContext.Current.CancellationToken);
+        client.PostAsJsonAsync(Session, new SignInRequest(secret, Code: null), TestContext.Current.CancellationToken);
+
+    public static Task<HttpResponseMessage> SignInWithCodeAsync(this HttpClient client, string code) =>
+        client.PostAsJsonAsync(Session, new SignInRequest(Secret: null, code), TestContext.Current.CancellationToken);
+
+    public static Task<HttpResponseMessage> AskForLinkAsync(this HttpClient client, string? secret = ApiFixture.Secret) =>
+        client.PostAsJsonAsync(SignInLink, new SignInLinkRequest(secret), TestContext.Current.CancellationToken);
+
+    /// <summary>Returns the code of a fresh one-time link.</summary>
+    public static async Task<string> CreateCodeAsync(this HttpClient client)
+    {
+        using var response = await client.AskForLinkAsync();
+        var link = await response.EnsureSuccessStatusCode().Content
+            .ReadFromJsonAsync<SignInLinkResponse>(TestContext.Current.CancellationToken);
+        return link!.Code;
+    }
 
     /// <summary>Sends the CSRF token of this sign-in with every later request, and returns it.</summary>
     public static async Task<string> UseTokenOfAsync(this HttpClient client, HttpResponseMessage signedIn)

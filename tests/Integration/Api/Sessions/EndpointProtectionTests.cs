@@ -14,12 +14,12 @@ namespace OpenSDLC.IntegrationTests.Api.Sessions;
 /// <summary>Reads every mapped endpoint from the host, so a new one is checked without a new test.</summary>
 public sealed partial class EndpointProtectionTests(ApiFixture api)
 {
-    private static readonly string[] OpenEndpoints = ["GET /health", "POST /session"];
+    private static readonly string[] OpenEndpoints = ["GET /health", "POST /session", "POST /session/link"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task OnlyHealthAndSignInAreOpen()
+    public async Task OnlyHealthSignInAndItsLinkAreOpen()
     {
         await using var host = api.StartApi();
         using var anonymous = host.CreatePageClient();

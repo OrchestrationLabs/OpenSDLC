@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router';
+import type { ApiFailure } from '../shared/api';
 import { CONNECTIVITY_PATH, RUN_PATTERN, START_PATH } from '../shared/routes';
 import type { ApiClients } from './ApiClients';
 import { Layout } from './Layout';
@@ -7,11 +8,14 @@ import { PageError } from './PageError';
 import { PageNotFound } from './PageNotFound';
 import { SignedInPages } from './SignedInPages';
 
-/** Maps each URL to its page. The browser loads a page's code when it is first opened. */
-export function createAppRoutes(clients: ApiClients): RouteObject[] {
+/**
+ * Maps each URL to its page. The browser loads a page's code when it is first opened.
+ * `linkFailure` is why the sign-in link that opened the UI did not work.
+ */
+export function createAppRoutes(clients: ApiClients, linkFailure?: ApiFailure): RouteObject[] {
   return [
     {
-      element: <Layout client={clients.session} />,
+      element: <Layout client={clients.session} linkFailure={linkFailure} />,
       errorElement: <PageError />,
       hydrateFallbackElement: <Loading />,
       children: [

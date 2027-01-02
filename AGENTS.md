@@ -44,6 +44,7 @@ Apply these from the first production code. [ADR 0014](docs/adr/0014-module-stru
 - Keep XML and JSDoc comments to one or two lines that say what the member does or guarantees. Never justify the design, tell its history or address a reviewer there. Put reasons in the ADR or the PR. Delete a comment that only repeats the name.
 - Log through source-generated messages with one class per area. Never log a secret, token, foreign response body or text a person wrote. Log an agent's or provider's failure by its type, not its message.
 - Name anything the outside world fixes, such as URLs, paths, ports and vendor codes, as a constant or an option. Tests reference the constant.
+- Read settings only in startup code. Everything else takes a typed `<Subject>Options` class, never `IConfiguration` or an environment variable.
 - Put a constant with the code that owns the fact. A rule's value belongs in `Domain`. A connection name or an HTTP path belongs in the host.
 - Treat warnings as errors. Pin package versions centrally. Use the latest LTS release of a runtime or SDK. Where a tool has no LTS line, use the latest stable release that the rest of the toolchain supports.
 - Before adding a dependency or upgrading a major version, confirm its license allows commercial use and its maintainer is trustworthy. Ask the owner before adding code under GPL, AGPL or a source-available license.

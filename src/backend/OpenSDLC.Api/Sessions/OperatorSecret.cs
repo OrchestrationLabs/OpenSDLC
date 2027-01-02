@@ -21,7 +21,7 @@ internal sealed class OperatorSecret
 
     private OperatorSecret(string value) => _value = Encoding.UTF8.GetBytes(value);
 
-    /// <summary>Reads the secret, and generates it first when the file does not exist. Throws when other users may open the file.</summary>
+    /// <summary>Reads the secret, and generates it first when the file does not exist.</summary>
     public static OperatorSecret ReadOrCreate(string path)
     {
         if (!File.Exists(path))
@@ -29,11 +29,17 @@ internal sealed class OperatorSecret
             Create(path);
         }
 
+        return new OperatorSecret(Read(path));
+    }
+
+    /// <summary>Returns the text of the secret. Throws when it is incomplete or other users may open the file.</summary>
+    public static string Read(string path)
+    {
         RefuseOtherUsers(path);
         var value = File.ReadAllText(path).Trim();
 
         return value.Length >= Length
-            ? new OperatorSecret(value)
+            ? value
             : throw new InvalidOperationException($"{path} holds no complete secret. Delete it and start again.");
     }
 

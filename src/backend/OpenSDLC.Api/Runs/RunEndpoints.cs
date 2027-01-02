@@ -13,6 +13,14 @@ public static class RunEndpoints
 {
     public const string Path = "/runs";
 
+    internal const string RunIdParameter = "id";
+
+    internal const string RunPath = $"{Path}/{{{RunIdParameter}:guid}}";
+
+    internal const string StagePath = $"{RunPath}/stages/{{stageRunId:guid}}";
+
+    private const string MessagesPath = $"{StagePath}/messages";
+
     private const string ObjectiveField = "objective";
 
     private const string TextField = "text";
@@ -22,10 +30,10 @@ public static class RunEndpoints
         endpoints.MapPost(Path, StartAsync)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        endpoints.MapGet($"{Path}/{{id:guid}}", FindAsync);
-        endpoints.MapPost($"{Path}/{{id:guid}}/stages/{{stageRunId:guid}}/messages", SendAsync)
+        endpoints.MapGet(RunPath, FindAsync);
+        endpoints.MapPost(MessagesPath, SendAsync)
             .ProducesProblem(StatusCodes.Status409Conflict);
-        endpoints.MapDelete($"{Path}/{{id:guid}}", RemoveAsync).ProducesProblem(StatusCodes.Status409Conflict);
+        endpoints.MapDelete(RunPath, RemoveAsync).ProducesProblem(StatusCodes.Status409Conflict);
         return endpoints;
     }
 

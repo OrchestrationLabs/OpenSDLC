@@ -11,7 +11,7 @@ namespace OpenSDLC.Api.Runs;
 /// <summary>Takes a person's approval of a plan. No message does this.</summary>
 public static class PlanApprovalEndpoint
 {
-    public const string Path = $"{RunEndpoints.Path}/{{id:guid}}/stages/{{stageRunId:guid}}/approval";
+    public const string Path = $"{RunEndpoints.StagePath}/approval";
 
     internal static IEndpointRouteBuilder MapPlanApproval(this IEndpointRouteBuilder endpoints)
     {

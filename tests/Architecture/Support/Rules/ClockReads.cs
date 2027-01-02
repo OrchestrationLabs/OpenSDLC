@@ -1,5 +1,4 @@
 using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace OpenSDLC.ArchitectureTests.Support.Rules;
@@ -11,26 +10,6 @@ namespace OpenSDLC.ArchitectureTests.Support.Rules;
 internal static class ClockReads
 {
     private const string SystemProvider = "System.TimeProvider.System";
-
-    /// <summary>The implicit usings of the web SDK. An argument of an unknown type would hide a delay.</summary>
-    private const string ImplicitUsings = """
-        global using Microsoft.AspNetCore.Builder;
-        global using Microsoft.AspNetCore.Hosting;
-        global using Microsoft.AspNetCore.Http;
-        global using Microsoft.AspNetCore.Routing;
-        global using Microsoft.Extensions.Configuration;
-        global using Microsoft.Extensions.DependencyInjection;
-        global using Microsoft.Extensions.Hosting;
-        global using Microsoft.Extensions.Logging;
-        global using System;
-        global using System.Collections.Generic;
-        global using System.IO;
-        global using System.Linq;
-        global using System.Net.Http;
-        global using System.Net.Http.Json;
-        global using System.Threading;
-        global using System.Threading.Tasks;
-        """;
 
     /// <summary>The only file that may name the system provider.</summary>
     private static readonly string CompositionRoot = Path.Combine("src", "backend", "OpenSDLC.Api", "Program.cs");
@@ -64,22 +43,9 @@ internal static class ClockReads
         "System.Threading.Tasks.Task.WaitAsync",
     };
 
-    private static readonly IReadOnlyList<MetadataReference> References =
-    [
-        .. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-            .Split(Path.PathSeparator)
-            .Select(path => MetadataReference.CreateFromFile(path)),
-    ];
-
     /// <summary>Returns each read as "path: member". The files are the source text by path.</summary>
-    public static IReadOnlyList<string> In(IReadOnlyDictionary<string, string> files)
-    {
-        var trees = files.Select(file => CSharpSyntaxTree.ParseText(file.Value, path: file.Key)).ToList();
-        var compilation = CSharpCompilation.Create(
-            nameof(ClockReads), [.. trees, CSharpSyntaxTree.ParseText(ImplicitUsings)], References);
-
-        return [.. trees.SelectMany(tree => In(tree, compilation.GetSemanticModel(tree)))];
-    }
+    public static IReadOnlyList<string> In(IReadOnlyDictionary<string, string> files) =>
+        [.. CompiledSources.Of(files).SelectMany(model => In(model.SyntaxTree, model))];
 
     private static IEnumerable<string> In(SyntaxTree tree, SemanticModel model) =>
         tree.GetRoot().DescendantNodes()

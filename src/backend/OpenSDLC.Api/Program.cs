@@ -3,12 +3,20 @@ using OpenSDLC.Api.Health;
 using OpenSDLC.Api.Projects;
 using OpenSDLC.Api.Runs;
 using OpenSDLC.Api.Sessions;
+using OpenSDLC.Api.Sessions.SignInLinks;
 using OpenSDLC.Integrations.OfflineAgent;
 using OpenSDLC.Modules.Execution;
 using OpenSDLC.Modules.Projects;
 using OpenSDLC.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (args.FirstOrDefault() == SignInLinkCommand.Name)
+{
+    return await SignInLinkCommand.RunAsync(
+        builder.Configuration.Get<SignInLinkOptions>() ?? new(),
+        builder.Configuration.Get<OperatorSecretOptions>() ?? new());
+}
 
 builder.AddServiceDefaults();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -37,3 +45,4 @@ app.MapRunEvents();
 app.MapPlanApproval();
 
 await app.RunAsync();
+return 0;

@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -49,10 +50,37 @@ public sealed class PrivateTextTests(ApiFixture api)
         Assert.Contains(logs.Lines, line => line.Contains("INSERT INTO projects", StringComparison.Ordinal));
         Assert.Contains(logs.Lines, line => line.Contains($"RequestPath={RunEndpoints.Path}/{run}", StringComparison.Ordinal));
         Assert.Contains(spans.Lines, line => line.Contains("INSERT INTO projects", StringComparison.Ordinal));
-        Assert.DoesNotContain(
-            logs.Lines.Concat(spans.Lines),
-            line => privateTexts.Any(text => line.Contains(text, StringComparison.Ordinal)));
+        AssertHoldsNone(logs.Lines.Concat(spans.Lines), privateTexts);
     }
+
+    /// <summary>A test of its own, because the API takes five attempts a minute.</summary>
+    [Fact]
+    public async Task NoCodeOfASignInLinkReachesALogATraceOrARefusal()
+    {
+        using var logs = new LogRecorder();
+        using var spans = new SpanRecorder();
+        await using var host = Start(logs, spans);
+        using var client = host.CreatePageClient();
+        var code = await client.CreateCodeAsync();
+        using var signedIn = await client.SignInWithCodeAsync(code);
+        string[] privateTexts = [Marker, ApiFixture.Secret, code];
+
+        using var used = await client.SignInWithCodeAsync(code);
+        using var wrong = await client.SignInWithCodeAsync(Marker);
+        using var noLink = await client.AskForLinkAsync(Marker);
+        host.Services.GetRequiredService<TracerProvider>().ForceFlush();
+
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+        HttpResponseMessage[] refusals = [used, wrong, noLink];
+        Assert.All(refusals, refusal => Assert.Equal(HttpStatusCode.Forbidden, refusal.StatusCode));
+        var bodies = await Task.WhenAll(refusals.Select(refusal => refusal.Content.ReadAsStringAsync(Token)));
+        Assert.Contains(logs.Lines, line => line.Contains(SessionEndpoints.LinkPath, StringComparison.Ordinal));
+        Assert.Contains(spans.Lines, line => line.Contains(SessionEndpoints.LinkPath, StringComparison.Ordinal));
+        AssertHoldsNone(logs.Lines.Concat(spans.Lines).Concat(bodies), privateTexts);
+    }
+
+    private static void AssertHoldsNone(IEnumerable<string> lines, string[] privateTexts) =>
+        Assert.DoesNotContain(lines, line => privateTexts.Any(text => line.Contains(text, StringComparison.Ordinal)));
 
     /// <summary>The values of the session cookie and the CSRF cookie.</summary>
     private static IEnumerable<string> CookiesOf(HttpResponseMessage signedIn) =>
