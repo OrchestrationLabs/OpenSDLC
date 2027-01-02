@@ -8,7 +8,7 @@ namespace OpenSDLC.Api.Runs;
 /// <summary>Turns a run's conversation into server-sent events, with a heartbeat each time it stays quiet.</summary>
 internal sealed class RunEventStream(EventStreamLifetime lifetime, TimeProvider clock)
 {
-    /// <summary>How long the stream stays quiet before a heartbeat. The UI waits for more than two of them.</summary>
+    /// <summary>How long the stream stays quiet before a heartbeat. The UI repeats it as `HEARTBEAT_INTERVAL_MS`.</summary>
     public static readonly TimeSpan HeartbeatInterval = TimeSpan.FromSeconds(15);
 
     /// <summary>The event type of a heartbeat. The event has no data and no id.</summary>

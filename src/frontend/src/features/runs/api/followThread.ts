@@ -2,10 +2,16 @@ import { reconnectDelay } from '../../../shared/api';
 import { isThreadEntry } from './runShapes';
 import type { ThreadEntry, ThreadFollower, ThreadSubscription } from './runTypes';
 
-/** The event that the API sends every 15 seconds on a quiet stream. It holds no data. */
+/** The event that the API sends each time a stream stays quiet for the interval. It holds no data. */
 export const HEARTBEAT_EVENT = 'heartbeat';
-/** A stream that is silent for longer counts as lost. It leaves room for two missed heartbeats. */
-export const SILENCE_LIMIT_MS = 40_000;
+/** The same as `HeartbeatInterval` in the API. */
+const HEARTBEAT_INTERVAL_MS = 15_000;
+const HEARTBEATS_THAT_MAY_BE_MISSED = 2;
+/** Time for a heartbeat that is only late. */
+const SILENCE_MARGIN_MS = 10_000;
+/** A stream that is silent for longer counts as lost. */
+export const SILENCE_LIMIT_MS =
+  HEARTBEATS_THAT_MAY_BE_MISSED * HEARTBEAT_INTERVAL_MS + SILENCE_MARGIN_MS;
 
 export interface ThreadSource {
   /** Opens the stream after the given sequence. */
