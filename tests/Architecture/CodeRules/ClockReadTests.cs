@@ -10,13 +10,7 @@ public sealed class ClockReadTests
     [Fact]
     public async Task NoProductionFileReadsTheSystemClock()
     {
-        var files = new Dictionary<string, string>(StringComparer.Ordinal);
-
-        foreach (var file in SourceFiles.ProductionCSharp())
-        {
-            var path = Path.Combine(SourceFiles.RepositoryRoot, file);
-            files[file] = await File.ReadAllTextAsync(path, TestContext.Current.CancellationToken);
-        }
+        var files = await SourceFiles.ReadProductionCSharpAsync(TestContext.Current.CancellationToken);
 
         Assert.NotEmpty(files);
         Violations.AssertNone(ClockReads.In(files));

@@ -1,53 +1,30 @@
 namespace OpenSDLC.Api.Sessions.SignInLinks;
 
-/// <summary>
-/// Prints a one-time sign-in link instead of starting the API. It reads the same settings as the API,
-/// so it finds the same secret file and address.
-/// </summary>
+/// <summary>Prints a one-time sign-in link instead of starting the API.</summary>
 internal static class SignInLinkCommand
 {
     /// <summary>The first argument that selects this command. The sign-in page shows it.</summary>
     public const string Name = "sign-in-link";
 
-    /// <summary>The setting with the address of the API when <c>--urls</c> names none.</summary>
-    private const string ApiAddressSetting = "ApiAddress";
-
-    private const string PageAddressSetting = "PageAddress";
-
     /// <summary>What the UI looks for after the address. A browser sends nothing after the # to a server.</summary>
     private const string CodeFragment = "/#sign-in-code=";
 
     /// <summary>Returns the exit code.</summary>
-    public static async Task<int> RunAsync(IConfiguration settings)
+    public static async Task<int> RunAsync(SignInLinkOptions options, OperatorSecretOptions secret)
     {
-        var secretFile = SessionSetup.SecretFileIn(settings);
-        if (!File.Exists(secretFile))
+        var addresses = new SignInLinkOptionsValidator().Validate(name: null, options);
+        if (addresses.Failed)
         {
-            return Fail(SignInLinkProblems.NoSecretFile(secretFile));
+            return Fail(addresses.FailureMessage);
         }
 
-        var apiAddress = settings[WebHostDefaults.ServerUrlsKey]?.Split(';')[0] ?? settings[ApiAddressSetting];
-        if (LocalAddress(apiAddress) is not { } api)
+        if (!File.Exists(secret.OperatorSecretFile))
         {
-            return Fail(SignInLinkProblems.NoLocalAddress("API", apiAddress, WebHostDefaults.ServerUrlsKey));
+            return Fail(SignInLinkProblems.NoSecretFile(secret.OperatorSecretFile));
         }
 
-        var pageAddress = settings[PageAddressSetting];
-        if (LocalAddress(pageAddress) is not { } page)
-        {
-            return Fail(SignInLinkProblems.NoLocalAddress("UI", pageAddress, PageAddressSetting));
-        }
-
-        return await PrintLinkAsync(api, page, secretFile);
+        return await PrintLinkAsync(new Uri(options.CalledAddress!), new Uri(options.PageAddress!), secret.OperatorSecretFile);
     }
-
-    /// <summary>Returns null for anything but a web address on this computer.</summary>
-    private static Uri? LocalAddress(string? address) =>
-        Uri.TryCreate(address, UriKind.Absolute, out var parsed)
-        && (parsed.Scheme == Uri.UriSchemeHttp || parsed.Scheme == Uri.UriSchemeHttps)
-        && parsed.IsLoopback
-            ? parsed
-            : null;
 
     private static async Task<int> PrintLinkAsync(Uri api, Uri page, string secretFile)
     {

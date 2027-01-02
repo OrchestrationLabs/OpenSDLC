@@ -27,9 +27,18 @@ internal static class SourceFiles
             .Order(StringComparer.Ordinal),
     ];
 
-    /// <summary>The same files without the tests.</summary>
-    public static IReadOnlyList<string> ProductionCSharp() =>
-        [.. CSharp().Where(file => file.StartsWith(ProductionFolder, StringComparison.Ordinal))];
+    /// <summary>Returns the source text of the same files by path, without the tests.</summary>
+    public static async Task<IReadOnlyDictionary<string, string>> ReadProductionCSharpAsync(CancellationToken cancellation)
+    {
+        var files = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        foreach (var file in CSharp().Where(file => file.StartsWith(ProductionFolder, StringComparison.Ordinal)))
+        {
+            files[file] = await File.ReadAllTextAsync(Path.Combine(RepositoryRoot, file), cancellation);
+        }
+
+        return files;
+    }
 
     /// <summary>The name of every project under the modules folder, whether the host references it or not.</summary>
     public static IReadOnlyList<string> ModuleProjectNames() => ProjectNames(ModulesFolder);

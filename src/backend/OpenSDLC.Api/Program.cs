@@ -13,7 +13,9 @@ var builder = WebApplication.CreateBuilder(args);
 
 if (args.FirstOrDefault() == SignInLinkCommand.Name)
 {
-    return await SignInLinkCommand.RunAsync(builder.Configuration);
+    return await SignInLinkCommand.RunAsync(
+        builder.Configuration.Get<SignInLinkOptions>() ?? new(),
+        builder.Configuration.Get<OperatorSecretOptions>() ?? new());
 }
 
 builder.AddServiceDefaults();

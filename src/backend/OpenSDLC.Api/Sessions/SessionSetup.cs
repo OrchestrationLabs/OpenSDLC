@@ -1,22 +1,18 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.Extensions.Options;
 
 namespace OpenSDLC.Api.Sessions;
 
 /// <summary>Adds the operator session to the host and requires it on every endpoint that does not opt out.</summary>
 internal static class SessionSetup
 {
-    /// <summary>The setting that names another file for the secret.</summary>
-    private const string SecretFileSetting = "OperatorSecretFile";
-
     private const string CookieName = "opensdlc.session";
-
-    private static readonly string DefaultSecretFile = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".opensdlc", "operator-secret");
 
     public static IServiceCollection AddOperatorSession(this IServiceCollection services)
     {
+        services.AddOptions<OperatorSecretOptions>().BindConfiguration(string.Empty);
         services.AddSingleton(ReadSecret);
         services.AddSingleton<SessionStore>();
         services.AddSingleton<SignInCodeStore>();
@@ -45,11 +41,9 @@ internal static class SessionSetup
         return app;
     }
 
-    public static string SecretFileIn(IConfiguration settings) => settings[SecretFileSetting] ?? DefaultSecretFile;
-
     private static OperatorSecret ReadSecret(IServiceProvider services)
     {
-        var path = SecretFileIn(services.GetRequiredService<IConfiguration>());
+        var path = services.GetRequiredService<IOptions<OperatorSecretOptions>>().Value.OperatorSecretFile;
         var secret = OperatorSecret.ReadOrCreate(path);
         SessionLog.SecretReady(services.GetRequiredService<ILogger<OperatorSecret>>(), path);
         return secret;

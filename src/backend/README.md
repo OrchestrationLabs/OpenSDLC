@@ -176,6 +176,7 @@ They live in `../../tests/Architecture/` and run with `dotnet test`. A broken ru
 | One type per file, named after it | `MA0048` |
 | No nested types | `NestedTypeTests`. No adopted analyzer reports every nested type. |
 | Production code takes time from an injected `TimeProvider` | `ClockReadTests`. It reports clock properties, `Stopwatch`, `Environment.TickCount`, `Thread.Sleep`, and delays, timers and timeouts without a provider. It always reports `CancelAfter`, because the call does not show its clock. Pass the delay and the provider to the `CancellationTokenSource` constructor instead. Aliases and static usings are resolved. It does not see reflection, SQL, other library calls that use a clock inside, such as `Guid.CreateVersion7()`, `HttpClient.Timeout` or `SemaphoreSlim.Wait`, or a delay whose argument type is unknown to the test, such as an Aspire type in the AppHost. |
+| Only startup code reads settings. Everything else takes typed options | `SettingReadTests`. It allows `IConfiguration` and environment variables only in the API's `Program.cs` and in `ServiceTelemetry.cs`. |
 | Log only through source-generated messages with PascalCase names | `CA1848`, `CA2254` and `CA1727`. One class per area is checked in review. |
 | What a person writes reaches no log and no trace | `PrivateTextTests`. It sends marked text through every endpoint that takes some and searches all log lines and spans. Extend it with each new endpoint that takes text. |
 | Warnings are errors and nullable is on | `../../Directory.Build.props` |
