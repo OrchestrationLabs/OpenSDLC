@@ -8,12 +8,14 @@ public static class ProjectEndpoints
 {
     public const string Path = "/projects";
 
+    private const string ProjectPath = $"{Path}/{{id:guid}}";
+
     public const string NameField = "name";
 
     internal static IEndpointRouteBuilder MapProjects(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapPost(Path, AddAsync);
-        endpoints.MapGet($"{Path}/{{id:guid}}", FindAsync);
+        endpoints.MapGet(ProjectPath, FindAsync);
         return endpoints;
     }
 

@@ -24,7 +24,7 @@ internal static class EventStreamLimit
 
     /// <summary>Parses the id, because one id can be written in several ways.</summary>
     private static Guid RunOf(HttpContext http) =>
-        Guid.TryParse(http.GetRouteValue(RunEventsEndpoint.RunIdParameter) as string, out var id) ? id : Guid.Empty;
+        Guid.TryParse(http.GetRouteValue(RunEndpoints.RunIdParameter) as string, out var id) ? id : Guid.Empty;
 
     private static bool IsEventStream(HttpContext http) =>
         http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == Policy;

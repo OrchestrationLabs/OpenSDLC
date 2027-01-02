@@ -12,9 +12,7 @@ namespace OpenSDLC.Api.Runs;
 /// <summary>Streams a run's conversation as server-sent events. Each event id is the entry's sequence.</summary>
 public static class RunEventsEndpoint
 {
-    internal const string RunIdParameter = "id";
-
-    public const string Path = $"{RunEndpoints.Path}/{{{RunIdParameter}:guid}}/events";
+    public const string Path = $"{RunEndpoints.RunPath}/events";
 
     public const string LastEventIdHeader = "Last-Event-ID";
 

@@ -5,19 +5,26 @@ namespace OpenSDLC.IntegrationTests.Support.Clients;
 /// <summary>Runs the sign-in link command as its own process, the way the operator does.</summary>
 internal static class SignInLinkProcess
 {
-    public const string DefaultPageAddress = "http://localhost:5173";
-
     private const string Command = "sign-in-link";
 
-    public static async Task<SignInLinkOutput> RunAsync(
-        string apiAddress, string secretFile, string pageAddress = DefaultPageAddress)
+    private const string ApiFile = "OpenSDLC.Api.dll";
+
+    /// <summary>Runs beside the settings file that the API ships with.</summary>
+    public static Task<SignInLinkOutput> RunAsync(string secretFile, params string[] options) =>
+        RunInAsync(AppContext.BaseDirectory, secretFile, options);
+
+    public static async Task<SignInLinkOutput> RunInAsync(string folder, string secretFile, params string[] options)
     {
         var cancellation = TestContext.Current.CancellationToken;
-        var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true };
+        var start = new ProcessStartInfo("dotnet")
+        {
+            WorkingDirectory = folder,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+        };
         string[] arguments =
         [
-            Path.Combine(AppContext.BaseDirectory, "OpenSDLC.Api.dll"),
-            Command, "--urls", apiAddress, "--OperatorSecretFile", secretFile, "--PageAddress", pageAddress,
+            Path.Combine(AppContext.BaseDirectory, ApiFile), Command, "--OperatorSecretFile", secretFile, .. options,
         ];
         Array.ForEach(arguments, start.ArgumentList.Add);
 

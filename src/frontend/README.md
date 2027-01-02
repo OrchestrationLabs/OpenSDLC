@@ -28,7 +28,7 @@ dotnet run --no-build --project src/backend/OpenSDLC.Api -- sign-in-link
 ```
 
 - The link works once and for two minutes. A newer link replaces it, and a restart of the API ends it. It holds a random code, never the secret, and the page removes the code from the address.
-- The command reads the secret file and the same settings as the API. If the API uses another address, add `--urls` with it. If the UI does, add `--PageAddress`. Both must be addresses of this computer.
+- The command reads the secret file and the same settings as the API. The addresses are `ApiAddress` and `PageAddress` in the API's `appsettings.json`. For one run, add `--urls` or `--PageAddress`. Both must be addresses of this computer.
 - For a [published API](../backend/README.md#build-artifact), run `dotnet OpenSDLC.Api.dll sign-in-link` from its folder.
 
 You can also paste the secret itself. The API creates it on its first start in `~/.opensdlc/operator-secret`.

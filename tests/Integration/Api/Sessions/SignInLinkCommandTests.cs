@@ -13,6 +13,10 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
     /// <summary>Nothing listens on this reserved port.</summary>
     private const string NoApi = "http://localhost:1";
 
+    private const string ApiOption = "--urls";
+
+    private const string PageOption = "--PageAddress";
+
     private const string LinkReply = """{"code":"abc"}""";
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("opensdlc-link-");
@@ -28,7 +32,7 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
         host.StartServer();
         var address = host.ClientOptions.BaseAddress.GetLeftPart(UriPartial.Authority);
 
-        var result = await SignInLinkProcess.RunAsync(address, SecretFile);
+        var result = await SignInLinkProcess.RunAsync(SecretFile, ApiOption, address);
 
         Assert.Equal((0, string.Empty), (result.ExitCode, result.Errors));
         var link = LinkPattern().Match(result.Output);
@@ -52,7 +56,7 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
             await OwnerFile.WriteAsync(SecretFile, secret);
         }
 
-        var result = await SignInLinkProcess.RunAsync(address, SecretFile);
+        var result = await SignInLinkProcess.RunAsync(SecretFile, ApiOption, address);
 
         Assert.Equal((1, string.Empty), (result.ExitCode, result.Output));
         Assert.Contains(expected, result.Errors, StringComparison.Ordinal);
@@ -70,7 +74,7 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
         await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
         await using var program = await FakeLinkApi.StartAsync(LinkReply);
 
-        var result = await SignInLinkProcess.RunAsync(program.Address, SecretFile, pageAddress);
+        var result = await SignInLinkProcess.RunAsync(SecretFile, ApiOption, program.Address, PageOption, pageAddress);
 
         Assert.Equal((1, string.Empty), (result.ExitCode, result.Output));
         Assert.StartsWith($"{pageAddress} is no address on this computer.", result.Errors, StringComparison.Ordinal);
@@ -84,7 +88,7 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
         await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
         await using var program = await FakeLinkApi.StartAsync(LinkReply);
 
-        var result = await SignInLinkProcess.RunAsync(program.Address, SecretFile, pageAddress);
+        var result = await SignInLinkProcess.RunAsync(SecretFile, ApiOption, program.Address, PageOption, pageAddress);
 
         Assert.Equal((0, $"{pageAddress.TrimEnd('/')}/#sign-in-code=abc"), (result.ExitCode, result.Output));
     }
@@ -93,15 +97,29 @@ public sealed partial class SignInLinkCommandTests(ApiFixture api) : IDisposable
     [InlineData("null")]
     [InlineData("{}")]
     [InlineData("""{"code":""}""")]
+    [InlineData("<html></html>")]
     public async Task AReplyWithoutACodeIsExplained(string reply)
     {
         await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
         await using var program = await FakeLinkApi.StartAsync(reply);
 
-        var result = await SignInLinkProcess.RunAsync(program.Address, SecretFile);
+        var result = await SignInLinkProcess.RunAsync(SecretFile, ApiOption, program.Address);
 
         Assert.Equal((1, string.Empty), (result.ExitCode, result.Output));
-        Assert.Contains("sent no code", result.Errors, StringComparison.Ordinal);
+        Assert.Contains("does not answer like the API of OpenSDLC", result.Errors, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("No setting holds the address of the API.")]
+    [InlineData("No setting holds the address of the UI.", ApiOption, NoApi)]
+    public async Task WithoutASettingsFileItNamesTheMissingAddress(string expected, params string[] options)
+    {
+        await OwnerFile.WriteAsync(SecretFile, ApiFixture.Secret);
+
+        var result = await SignInLinkProcess.RunInAsync(_folder.FullName, SecretFile, options);
+
+        Assert.Equal((1, string.Empty), (result.ExitCode, result.Output));
+        Assert.StartsWith(expected, result.Errors, StringComparison.Ordinal);
     }
 
     public void Dispose() => _folder.Delete(recursive: true);

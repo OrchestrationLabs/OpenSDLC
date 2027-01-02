@@ -3,6 +3,7 @@ using OpenSDLC.Api.Health;
 using OpenSDLC.Api.Projects;
 using OpenSDLC.Api.Runs;
 using OpenSDLC.Api.Sessions;
+using OpenSDLC.Api.Sessions.SignInLinks;
 using OpenSDLC.Integrations.OfflineAgent;
 using OpenSDLC.Modules.Execution;
 using OpenSDLC.Modules.Projects;
