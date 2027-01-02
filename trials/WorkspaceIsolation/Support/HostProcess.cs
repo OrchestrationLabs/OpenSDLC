@@ -9,6 +9,10 @@ internal sealed record HostProcess(int Id, string Command)
     private const char Zombie = 'Z';
     private const char Stopped = 'T';
 
+    /// <summary>Where /proc lists the processor time, counted from the field after the program name.</summary>
+    private const int UserTime = 11;
+    private const int SystemTime = 12;
+
     /// <summary>True while the process exists. A dead process that nobody collected does not count.</summary>
     public bool IsAlive => State() is not (null or Zombie);
 
@@ -17,7 +21,7 @@ internal sealed record HostProcess(int Id, string Command)
 
     /// <summary>The processor time used so far, in clock ticks.</summary>
     public long ProcessorTicks => Fields() is { } fields
-        ? long.Parse(fields[11], CultureInfo.InvariantCulture) + long.Parse(fields[12], CultureInfo.InvariantCulture)
+        ? long.Parse(fields[UserTime], CultureInfo.InvariantCulture) + long.Parse(fields[SystemTime], CultureInfo.InvariantCulture)
         : 0;
 
     /// <summary>Ends the process at once, as a crash would. Its children stay.</summary>

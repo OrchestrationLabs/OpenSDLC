@@ -17,7 +17,7 @@ internal sealed class Gateway : IAsyncDisposable
 
     public OpenShellCli Cli { get; }
 
-    public HostProcess Process => new(_process.Id, "openshelld");
+    public HostProcess Process => new(_process.Id, Installation.GatewayProgram);
 
     /// <summary>What the gateway wrote to its log.</summary>
     public string Log => File.ReadAllText(LogFile(_folder));
@@ -32,7 +32,7 @@ internal sealed class Gateway : IAsyncDisposable
         await File.WriteAllTextAsync(configuration, GatewayFiles.Gateway(authorityFile));
 
         var cli = new OpenShellCli(folder, telemetryPort);
-        var program = Path.Combine(Installation.Programs, "openshelld");
+        var program = Path.Combine(Installation.Programs, Installation.GatewayProgram);
         string[] arguments = ["-c", "exec \"$0\" --config \"$1\" > \"$2\" 2>&1", program, configuration, LogFile(folder)];
         var gateway = new Gateway(folder, cli, System.Diagnostics.Process.Start(HostCommand.StartInfo("sh", arguments, cli.Environment))!);
 

@@ -16,7 +16,7 @@ public sealed class HostFilesTests
     {
         await using var trial = await IsolationTrial.StartAsync();
         var sandbox = await trial.CreateSandboxAsync();
-        var gatewayKeys = Path.Combine(IsolationTrial.GatewayFolder(trial.Host.Root), "state");
+        var gatewayKeys = Path.Combine(IsolationTrial.GatewayFolder(trial.Host.Root), OpenShellCli.StateFolder);
         Assert.True(File.Exists(trial.Host.Marker) && File.Exists(trial.Host.Credential) && Directory.Exists(gatewayKeys));
         Assert.True(File.Exists(DockerSocket));
         string[] targets = [trial.Host.Marker, trial.Host.Credential, trial.Host.PathOf("."), gatewayKeys, DockerSocket, "/home", "/root", "/.openshell"];
@@ -39,10 +39,10 @@ public sealed class HostFilesTests
         var (files, status) = (trial.Host.Fingerprint(), await trial.Host.GitAsync("status", "--porcelain"));
         await sandbox.UploadAsync(trial.Host.Repository);
 
-        var copy = await sandbox.RunAsync(actor, "cd repository && cat * && ls -A && rm -rf * && echo changed > greeting.txt");
+        var copy = await sandbox.RunAsync(actor, $"cd {SyntheticHost.RepositoryFolder} && cat * && ls -A && rm -rf * && echo changed > {SyntheticHost.ChangedFile}");
 
-        Assert.Contains("uncommitted edit", copy.Required(), StringComparison.Ordinal);
-        Assert.Contains("not added to Git", copy.Output, StringComparison.Ordinal);
+        Assert.Contains(SyntheticHost.UncommittedLine, copy.Required(), StringComparison.Ordinal);
+        Assert.Contains(SyntheticHost.NewFileLine, copy.Output, StringComparison.Ordinal);
         Assert.DoesNotContain(".git\n", copy.Output, StringComparison.Ordinal);
         Assert.Equal(status, await trial.Host.GitAsync("status", "--porcelain"));
         Assert.Equal(files, trial.Host.Fingerprint());

@@ -16,8 +16,8 @@ public sealed class CrashTests(ITestOutputHelper output)
     private const string Work = "while :; do :; done";
     private static readonly TimeSpan LongestGrace = TimeSpan.FromSeconds(90);
 
-    /// <summary>What OpenShell itself runs in every sandbox.</summary>
-    private const string Runtime = "openshell-sandbox";
+    /// <summary>More processor time than a process uses that only waits, in clock ticks.</summary>
+    private const int BusyTicks = 20;
 
     [Fact]
     public async Task AfterAGatewayCrashTheWorkFreezesAndEndsAfterAMinute()
@@ -40,7 +40,7 @@ public sealed class CrashTests(ITestOutputHelper output)
 
         await WaitForTheEndAsync(() => Task.FromResult(!busy.Any(one => one.IsAlive)));
         output.WriteLine($"Work ended after {watch.Elapsed.TotalSeconds:0.0} s");
-        await WaitForTheEndAsync(async () => (await sandbox.ProcessesAsync()).All(one => one.Command.Contains(Runtime, StringComparison.Ordinal)));
+        await WaitForTheEndAsync(async () => (await sandbox.ProcessesAsync()).All(one => one.Command.Contains(Installation.SandboxProgram, StringComparison.Ordinal)));
         output.WriteLine($"Only OpenShell's own process left after {watch.Elapsed.TotalSeconds:0.0} s");
     }
 
@@ -84,8 +84,8 @@ public sealed class CrashTests(ITestOutputHelper output)
     /// <summary>Kills the controller, then takes its gateway and sandbox over. Leaves neither behind.</summary>
     private static async Task AssertWorkOutlivesAsync(Process controller, string[] report)
     {
-        var (root, gateway) = (report[0], new HostProcess(int.Parse(report[1], CultureInfo.InvariantCulture), "openshelld"));
-        var cli = new OpenShellCli(IsolationTrial.GatewayFolder(root), telemetryPort: 9);
+        var (root, gateway) = (report[0], new HostProcess(int.Parse(report[1], CultureInfo.InvariantCulture), Installation.GatewayProgram));
+        var cli = new OpenShellCli(IsolationTrial.GatewayFolder(root), OpenShellCli.UnusedPort);
         var sandbox = new Sandbox(cli, report[2]);
 
         try
@@ -124,7 +124,7 @@ public sealed class CrashTests(ITestOutputHelper output)
 
     /// <summary>The processes that run the endless loop. Their parents only wait for them.</summary>
     private static async Task<IReadOnlyList<HostProcess>> BusyProcessesAsync(Sandbox sandbox) =>
-        [.. (await sandbox.ProcessesAsync()).Where(one => one.Command.Contains(Work, StringComparison.Ordinal) && one.ProcessorTicks > 20)];
+        [.. (await sandbox.ProcessesAsync()).Where(one => one.Command.Contains(Work, StringComparison.Ordinal) && one.ProcessorTicks > BusyTicks)];
 
     private static async Task WaitForTheEndAsync(Func<Task<bool>> ended)
     {

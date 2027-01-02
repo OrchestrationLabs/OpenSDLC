@@ -12,7 +12,7 @@ public sealed class ExportTests
     /// <summary>Commits the uploaded files as the base, changes one and writes the patch and a report.</summary>
     private const string WorkInRepository = $"""
         set -e
-        cd repository
+        cd {SyntheticHost.RepositoryFolder}
         git init --quiet
         git add --all
         git -c user.name=Worker -c user.email=worker@example.invalid commit --quiet --message=Base

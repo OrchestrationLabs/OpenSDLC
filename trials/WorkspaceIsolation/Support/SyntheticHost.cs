@@ -5,8 +5,17 @@ namespace OpenSDLC.Trials.WorkspaceIsolation.Support;
 /// <summary>A throwaway folder that plays the developer's computer: a repository with uncommitted edits, a marker and a home.</summary>
 internal sealed class SyntheticHost : IDisposable
 {
+    /// <summary>The name of the repository, on the host and in a sandbox.</summary>
+    public const string RepositoryFolder = "repository";
+
     public const string ChangedFile = "greeting.txt";
     public const string NewFile = "untracked.txt";
+
+    /// <summary>The line of the changed file that is in no commit.</summary>
+    public const string UncommittedLine = "uncommitted edit";
+
+    /// <summary>The only line of the new file.</summary>
+    public const string NewFileLine = "not added to Git";
 
     private static readonly EnumerationOptions Everything = new() { RecurseSubdirectories = true, AttributesToSkip = 0 };
 
@@ -14,7 +23,7 @@ internal sealed class SyntheticHost : IDisposable
 
     public string Root { get; }
 
-    public string Repository => Path.Combine(Root, "repository");
+    public string Repository => Path.Combine(Root, RepositoryFolder);
 
     public string Home => Path.Combine(Root, "home");
 
@@ -35,8 +44,8 @@ internal sealed class SyntheticHost : IDisposable
         await host.GitAsync("init", "--quiet", "--initial-branch=main");
         await host.GitAsync("add", "--all");
         await host.GitAsync("commit", "--quiet", "--message=Base");
-        await File.AppendAllTextAsync(host.PathOf(ChangedFile), "uncommitted edit\n");
-        await File.WriteAllTextAsync(host.PathOf(NewFile), "not added to Git\n");
+        await File.AppendAllTextAsync(host.PathOf(ChangedFile), $"{UncommittedLine}\n");
+        await File.WriteAllTextAsync(host.PathOf(NewFile), $"{NewFileLine}\n");
         return host;
     }
 

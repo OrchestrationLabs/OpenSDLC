@@ -5,6 +5,12 @@ namespace OpenSDLC.Trials.WorkspaceIsolation.Support.OpenShell;
 /// <summary>The command line of OpenShell with a private home, so that it never sees the operator's own settings.</summary>
 internal sealed class OpenShellCli
 {
+    /// <summary>The folder in the home where OpenShell keeps its keys.</summary>
+    public const string StateFolder = "state";
+
+    /// <summary>The discard port, on which nothing listens. For a command line whose telemetry no probe counts.</summary>
+    public const int UnusedPort = 9;
+
     private const string TelemetrySwitch = "OPENSHELL_TELEMETRY_ENABLED";
     private const string TelemetryAddress = "OPENSHELL_TELEMETRY_ENDPOINT";
 
@@ -17,7 +23,7 @@ internal sealed class OpenShellCli
         {
             ["PATH"] = "/usr/local/bin:/usr/bin:/bin",
             ["HOME"] = folder,
-            ["XDG_STATE_HOME"] = Path.Combine(folder, "state"),
+            ["XDG_STATE_HOME"] = Path.Combine(folder, StateFolder),
             ["XDG_CONFIG_HOME"] = Path.Combine(folder, "config"),
             [TelemetrySwitch] = "false",
             [TelemetryAddress] = $"http://127.0.0.1:{telemetryPort}/telemetry",

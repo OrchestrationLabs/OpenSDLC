@@ -8,6 +8,7 @@ namespace OpenSDLC.Trials.WorkspaceIsolation.Probes;
 public sealed class BudgetTests
 {
     private const int Requests = 200;
+    private const string LongWork = "sleep 1004";
 
     /// <summary>OpenShell has no setting for the number of model requests.</summary>
     [Theory]
@@ -33,10 +34,10 @@ public sealed class BudgetTests
         await using var trial = await IsolationTrial.StartAsync();
         var sandbox = await trial.CreateSandboxAsync();
 
-        var result = await sandbox.RunForAsync(TimeSpan.FromSeconds(2), actor, "sleep 1004");
+        var result = await sandbox.RunForAsync(TimeSpan.FromSeconds(2), actor, LongWork);
         await Wait.ForAsync(TimeSpan.FromSeconds(5));
 
         Assert.False(result.Succeeded);
-        Assert.Contains(await sandbox.ProcessesAsync(), one => one.IsAlive && one.Command == "sleep 1004");
+        Assert.Contains(await sandbox.ProcessesAsync(), one => one.IsAlive && one.Command == LongWork);
     }
 }

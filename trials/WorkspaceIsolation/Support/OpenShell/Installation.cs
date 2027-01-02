@@ -13,6 +13,12 @@ public sealed class Installation : IAsyncLifetime
     public const string SupervisorImage = "quay.io/ai-openshell/supervisor@sha256:98c60b037187a12fbe8cb5a19cf005f5891e82d911b717c865fa50d01dd98460";
     public const string WorkerImage = "opensdlc-workspace-isolation-trial";
 
+    /// <summary>The program of the gateway.</summary>
+    public const string GatewayProgram = "openshelld";
+
+    /// <summary>What OpenShell itself runs in every sandbox.</summary>
+    public const string SandboxProgram = "openshell-sandbox";
+
     private static readonly string TrialFolder = typeof(Installation).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>().Single(one => one.Key == "TrialFolder").Value!;
 
@@ -21,7 +27,7 @@ public sealed class Installation : IAsyncLifetime
 
     public static string Programs => Path.Combine(Unpacked, "usr", "bin");
 
-    public static string SandboxRuntime => Path.Combine(Unpacked, "usr", "lib", "openshell", "openshell-sandbox");
+    public static string SandboxRuntime => Path.Combine(Unpacked, "usr", "lib", "openshell", SandboxProgram);
 
     private static bool IsSupported => OperatingSystem.IsLinux() && RuntimeInformation.OSArchitecture == Architecture.X64;
 
