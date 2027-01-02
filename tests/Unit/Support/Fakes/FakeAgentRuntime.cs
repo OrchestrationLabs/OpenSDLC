@@ -5,13 +5,17 @@ using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 
 namespace OpenSDLC.UnitTests.Support.Fakes;
 
-/// <summary>Shows the answers it received. It completes a plan at once, or fails when it is told to.</summary>
+/// <summary>Shows the answers and cancellations it received. It completes a plan at once, or fails when it is told to.</summary>
 internal sealed class FakeAgentRuntime : IAgentRuntime
 {
     /// <summary>The text of every failure. It stands for what a provider sent back.</summary>
     public const string FailureText = "The provider replied with private text.";
 
     public List<AgentAnswer> Answers { get; } = [];
+
+    public List<OperationId> Cancelled { get; } = [];
+
+    public string Plan { get; set; } = "plan";
 
     public bool FailsToStart { get; set; }
 
@@ -40,10 +44,13 @@ internal sealed class FakeAgentRuntime : IAgentRuntime
             ? AsyncEnumerable.Empty<AgentEvent>()
             : new AgentEvent[]
             {
-                new PlanProposed(operation, Sequence: 1, IsSimulated: true, Revision: 1, "plan"),
+                new PlanProposed(operation, Sequence: 1, IsSimulated: true, Revision: 1, Plan),
                 new WorkCompleted(operation, Sequence: 2, IsSimulated: true),
             }.ToAsyncEnumerable();
 
-    public Task<CancelOutcome> CancelAsync(OperationId operation, CancellationToken cancellation) =>
-        Task.FromResult(CancelOutcome.UnknownOperation);
+    public Task<CancelOutcome> CancelAsync(OperationId operation, CancellationToken cancellation)
+    {
+        Cancelled.Add(operation);
+        return Task.FromResult(CancelOutcome.Stopped);
+    }
 }

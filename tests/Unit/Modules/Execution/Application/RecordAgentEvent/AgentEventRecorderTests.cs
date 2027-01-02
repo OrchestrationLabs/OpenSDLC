@@ -5,6 +5,7 @@ using OpenSDLC.Modules.Execution.Contracts.Approvals;
 using OpenSDLC.Modules.Execution.Contracts.Runs;
 using OpenSDLC.Modules.Execution.Contracts.Threads;
 using OpenSDLC.Modules.Execution.Domain.Entities;
+using OpenSDLC.Modules.Execution.Domain.Rules;
 using OpenSDLC.Modules.Execution.Domain.ValueObjects;
 using OpenSDLC.Modules.Execution.Infrastructure.Memory;
 using OpenSDLC.UnitTests.Support.Builders;
@@ -115,6 +116,16 @@ public sealed class AgentEventRecorderTests
         await Assert.ThrowsAsync<UnreachableException>(() => RecordAsync(patch));
 
         Assert.Empty(_run.Thread);
+    }
+
+    [Fact]
+    public async Task ARefusedQuestionIsReportedToTheCaller()
+    {
+        await _runs.AddAsync(_run, Token);
+        var prompt = new string('a', AgentOutputLimits.MaxQuestionLength + 1);
+        var asked = new QuestionAsked(Current, Sequence: 1, IsSimulated: true, new QuestionId(Guid.NewGuid()), prompt);
+
+        Assert.Equal(AgentOutputRefusal.QuestionTooLong, await Recorder().RecordAsync(_run.Id, asked, Token));
     }
 
     private static PlanProposed Plan(OperationId operation, int sequence) =>

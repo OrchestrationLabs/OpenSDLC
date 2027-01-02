@@ -48,13 +48,23 @@ export interface SendMessage {
   readonly text: string;
 }
 
-/** `gone` means that the API no longer knows the run. */
-export type ThreadConnection = 'live' | 'reconnecting' | 'gone';
+/**
+ * `gone` means that the API no longer knows the run. `unreadable` means that it sent something
+ * that is no entry. Then the conversation stands still until the operator tries again.
+ */
+export type ThreadConnection = 'connecting' | 'live' | 'reconnecting' | 'unreadable' | 'gone';
 
 /** Receives every entry once and in order. */
 export interface ThreadFollower {
   readonly onEntry: (entry: ThreadEntry) => void;
   readonly onConnection: (connection: ThreadConnection) => void;
+}
+
+/** A conversation that is being followed. */
+export interface ThreadSubscription {
+  /** Connects again at once and continues after the last entry. */
+  readonly reconnect: () => void;
+  readonly stop: () => void;
 }
 
 export interface RunClient {
@@ -65,6 +75,6 @@ export interface RunClient {
   readonly approve: (run: Run, revision: number) => Promise<ApiResult<Run>>;
   /** Removes a finished run and its conversation. */
   readonly remove: (runId: string) => Promise<ApiResult<unknown>>;
-  /** Follows the conversation from its start. Call the returned function to stop. */
-  readonly follow: (runId: string, follower: ThreadFollower) => () => void;
+  /** Follows the conversation from its start until it is stopped. */
+  readonly follow: (runId: string, follower: ThreadFollower) => ThreadSubscription;
 }

@@ -1,4 +1,11 @@
-import type { Run, SendMessage, ThreadEntry, ThreadEntryKind, ThreadFollower } from './runTypes';
+import type {
+  Run,
+  SendMessage,
+  ThreadEntry,
+  ThreadEntryKind,
+  ThreadFollower,
+  ThreadSubscription,
+} from './runTypes';
 
 type EntryContent = Partial<Pick<ThreadEntry, 'text' | 'questionId' | 'revision'>>;
 
@@ -16,12 +23,15 @@ export class StubRun {
     this.add('question', { questionId: crypto.randomUUID(), text: 'Stub question. Which way?' });
   }
 
-  follow(follower: ThreadFollower): () => void {
+  follow(follower: ThreadFollower): ThreadSubscription {
     this.followers.add(follower);
     follower.onConnection('live');
     this.entries.forEach(follower.onEntry);
-    return () => {
-      this.followers.delete(follower);
+    return {
+      reconnect: () => undefined,
+      stop: () => {
+        this.followers.delete(follower);
+      },
     };
   }
 

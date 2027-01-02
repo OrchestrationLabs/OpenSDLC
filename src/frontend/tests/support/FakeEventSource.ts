@@ -7,6 +7,11 @@ export class FakeEventSource {
   onopen: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onmessage: ((event: { data: string }) => void) | null = null;
+  private readonly listeners = new Map<string, () => void>();
+
+  addEventListener(type: string, listener: () => void) {
+    this.listeners.set(type, listener);
+  }
 
   close() {
     this.readyState = this.CLOSED;
@@ -14,6 +19,16 @@ export class FakeEventSource {
 
   deliver(...entries: ThreadEntry[]) {
     entries.forEach((entry) => this.onmessage?.({ data: JSON.stringify(entry) }));
+  }
+
+  /** Delivers a message whatever it holds. */
+  deliverText(data: string) {
+    this.onmessage?.({ data });
+  }
+
+  /** Sends an event of another type than a message. */
+  signal(type: string) {
+    this.listeners.get(type)?.();
   }
 
   /** The connection drops and the browser tries again by itself. */

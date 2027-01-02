@@ -8,6 +8,7 @@ export type {
   ThreadEntry,
   ThreadEntryKind,
   ThreadFollower,
+  ThreadSubscription,
 } from './runTypes';
 export { createHttpRunClient } from './createHttpRunClient';
 export { createStubRunClient } from './createStubRunClient';

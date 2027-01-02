@@ -41,6 +41,19 @@ public sealed class PlanApproverTests
     }
 
     [Fact]
+    public async Task HiddenCharactersOfAnApprovedPlanReachTheNextAgentUnchanged()
+    {
+        const string plan = " Pay \u202Eeno\u202C\u200B now\r\n\U000E0041 ";
+        var run = RunBuilder.BuildWithWaitingPlan(plan);
+        await _runs.AddAsync(run, Token);
+
+        await _approver.ApproveAsync(_approval with { Run = run.Id, Stage = run.Stage.Id }, Token);
+
+        var assignment = Assert.IsType<PatchAssignment>(Assert.Single(_dispatcher.Assignments));
+        Assert.Equal(plan, assignment.Plan.Text);
+    }
+
+    [Fact]
     public async Task ARefusedApprovalStartsNothing()
     {
         await _runs.AddAsync(_run, Token);

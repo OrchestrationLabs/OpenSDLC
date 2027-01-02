@@ -1,5 +1,6 @@
 import { memo } from 'react';
 import type { ThreadEntry } from '../../api';
+import { revealHiddenCharacters } from '../revealHiddenCharacters';
 import { describeEntry } from './describeEntry';
 import { Patch } from './Patch';
 
@@ -26,10 +27,11 @@ function EntryText({ entry }: { readonly entry: ThreadEntry }) {
   if (entry.text === null) {
     return null;
   }
+  const text = revealHiddenCharacters(entry.text);
   return entry.kind === 'patch' ? (
-    <Patch text={entry.text} />
+    <Patch text={text} />
   ) : (
-    <p className="thread-entry__text">{entry.text}</p>
+    <p className="thread-entry__text">{text}</p>
   );
 }
 

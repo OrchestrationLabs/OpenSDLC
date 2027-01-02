@@ -39,6 +39,27 @@ public sealed class RunApprovalTests
     public void AnotherRevisionIsRefused(int revision) =>
         AssertRefused(ApprovePlanRefusal.OtherRevision, _run, Approve(_run, revision));
 
+    [Theory]
+    [InlineData(null, 0)]
+    [InlineData(null, -1)]
+    [InlineData(2, 2)]
+    [InlineData(2, 1)]
+    public void ARevisionThatIsNotHigherChangesNothing(int? last, int revision)
+    {
+        var run = RunBuilder.Build();
+        if (last is { } earlier)
+        {
+            run.ProposePlan(earlier, "plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+        }
+
+        var before = run.Thread.Count;
+
+        Assert.Throws<InvalidOperationException>(
+            () => run.ProposePlan(revision, "other plan", DateTimeOffset.UnixEpoch, isSimulated: true));
+
+        Assert.Equal(before, run.Thread.Count);
+    }
+
     [Fact]
     public void AnUnfinishedPlanIsRefused()
     {

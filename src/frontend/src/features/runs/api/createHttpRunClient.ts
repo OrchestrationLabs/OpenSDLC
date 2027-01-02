@@ -1,5 +1,5 @@
-import type { ApiClient, ApiResult } from '../../../shared/api';
-import type { Run, RunClient, ThreadEntry } from './runTypes';
+import { type ApiClient, checkReply } from '../../../shared/api';
+import type { RunClient } from './runTypes';
 import { followThread } from './followThread';
 import {
   approvalEndpoint,
@@ -8,11 +8,11 @@ import {
   runEndpoint,
   RUNS_PATH,
 } from './runEndpoints';
+import { isRun, isThreadEntry } from './runShapes';
 
-/** The contract snapshot of the API guards the shapes that this client assumes. */
 export function createHttpRunClient(api: ApiClient): RunClient {
   const find = async (runId: string, signal?: AbortSignal) =>
-    (await api.get(runEndpoint(runId), signal)) as ApiResult<Run>;
+    checkReply(await api.get(runEndpoint(runId), signal), isRun);
 
   const exists = async (runId: string) => {
     const result = await find(runId);
@@ -21,11 +21,11 @@ export function createHttpRunClient(api: ApiClient): RunClient {
 
   return {
     find,
-    start: async (run) => (await api.post(RUNS_PATH, run)) as ApiResult<Run>,
+    start: async (run) => checkReply(await api.post(RUNS_PATH, run), isRun),
     send: async (run, message) =>
-      (await api.post(messagesEndpoint(run), message)) as ApiResult<ThreadEntry>,
+      checkReply(await api.post(messagesEndpoint(run), message), isThreadEntry),
     approve: async (run, revision) =>
-      (await api.post(approvalEndpoint(run), { revision })) as ApiResult<Run>,
+      checkReply(await api.post(approvalEndpoint(run), { revision }), isRun),
     remove: (runId) => api.delete(runEndpoint(runId)),
     follow: (runId, follower) =>
       followThread(

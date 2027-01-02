@@ -12,8 +12,11 @@ export const PLANNING_NOTE_FIELD = 'Note on Run run-1 · Planning';
 export const IMPLEMENTATION_NOTE_FIELD = 'Note on Run run-1 · Implementation';
 
 /** Starts a run and opens its page. */
-export async function openRun(runs: RunClient = createStubRunClient()) {
-  await runs.start({ id: RUN_ID, objective: 'Send one notification' });
+export async function openRun(
+  runs: RunClient = createStubRunClient(),
+  objective = 'Send one notification',
+) {
+  await runs.start({ id: RUN_ID, objective });
   renderApp(runPath(RUN_ID), stubClients({ runs }));
   await screen.findByRole('log');
   return runs;

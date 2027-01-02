@@ -18,11 +18,11 @@ internal static class RunBuilder
         new OperationId(Guid.NewGuid()));
 
     /// <summary>A run whose finished plan has two revisions and waits for approval.</summary>
-    public static Run BuildWithWaitingPlan()
+    public static Run BuildWithWaitingPlan(string plan = "second plan")
     {
         var run = Build();
         run.ProposePlan(revision: 1, "first plan", DateTimeOffset.UnixEpoch, isSimulated: true);
-        run.ProposePlan(revision: 2, "second plan", DateTimeOffset.UnixEpoch, isSimulated: true);
+        run.ProposePlan(revision: 2, plan, DateTimeOffset.UnixEpoch, isSimulated: true);
         run.FinishStage(DateTimeOffset.UnixEpoch, isSimulated: true);
         return run;
     }

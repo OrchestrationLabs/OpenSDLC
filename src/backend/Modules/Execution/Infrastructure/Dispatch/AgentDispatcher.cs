@@ -56,7 +56,12 @@ internal sealed class AgentDispatcher(
 
         await foreach (var reported in runtime.ReadEventsAsync(work.Assignment.Operation, stopping))
         {
-            await recorder.RecordAsync(work.Run, reported, stopping);
+            if (await recorder.RecordAsync(work.Run, reported, stopping) is not null)
+            {
+                await runtime.CancelAsync(work.Assignment.Operation, stopping);
+                throw new RefusedOutputException();
+            }
+
             last = reported;
         }
 

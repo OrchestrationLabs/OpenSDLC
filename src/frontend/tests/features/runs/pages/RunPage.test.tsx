@@ -24,7 +24,7 @@ const ANSWER = 'Use PostgreSQL';
 async function answerElsewhere(runs: RunClient) {
   const run = await runs.start({ id: RUN_ID, objective: '' });
   const asked: (string | null)[] = [];
-  const stop = runs.follow(RUN_ID, {
+  const { stop } = runs.follow(RUN_ID, {
     onEntry: (entry) => asked.push(entry.questionId),
     onConnection: () => undefined,
   });
@@ -162,7 +162,7 @@ test('says that the run is gone and takes no more messages', async () => {
   const followers: ThreadFollower[] = [];
   vi.spyOn(runs, 'follow').mockImplementation((_id, follower) => {
     followers.push(follower);
-    return () => undefined;
+    return { reconnect: () => undefined, stop: () => undefined };
   });
   await openRun(runs);
 

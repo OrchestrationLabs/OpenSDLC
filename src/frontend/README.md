@@ -47,7 +47,7 @@ The [API contracts](../backend/README.md#runs) have a [snapshot](../../tests/Int
 | `API_PROXY_TARGET` | `http://localhost:5000` | Where `npm run dev` and `npm run preview` forward `/api`. The prefix is removed, so the API receives `/health`. The AppHost sets it to the API it started. |
 
 - Set a variable on the command line or in an untracked `.env.development.local`. `VITE_API_CLIENT` is fixed at build time, and a build for the API holds no stub code.
-- The proxy keeps requests on one origin, so the API needs no CORS change. It passes the `Host` header on, because the API accepts a write only when `Origin` names the same host. It also closes an event stream when the API goes away. Without that the page would not notice.
+- The proxy keeps requests on one origin, so the API needs no CORS change. It passes the `Host` header on, because the API accepts a write only when `Origin` names the same host. It also closes an event stream when the API goes away. Without that the page would notice only after 40 silent seconds.
 - The defaults live in [`configSettings.ts`](src/shared/config/configSettings.ts) and [`vite.config.ts`](vite.config.ts).
 
 ### API address
@@ -65,6 +65,18 @@ The UI reads the API address from `/config.json` each time the page loads, so on
 - `/api` needs a server that routes it to the API without the prefix. A server in between must keep the `Host` header. A URL on another origin does not work: the API allows no CORS and refuses a write from another origin.
 - Every visitor can read this file. Never put a secret in it.
 - For local development keep `/api` and set `API_PROXY_TARGET`.
+
+### Content Security Policy
+
+The build writes a policy into `dist/index.html`. The page may load and call only its own origin, and it may hold no inline script or style. [`contentSecurityPolicy.ts`](vite/contentSecurityPolicy.ts) holds the policy.
+
+- A server that hosts `dist/` must also send this header with the page. It keeps another site from showing the page in a frame and tricking the operator into a click. Browsers ignore this rule inside a page.
+
+```text
+Content-Security-Policy: frame-ancestors 'none'
+```
+
+- `npm run dev` and `npm run preview` send that header. The policy itself is only in the build, because the development server needs an inline script.
 
 ## Build artifact
 
@@ -85,18 +97,24 @@ After the checks pass on `main`, [CI](../../CONTRIBUTING.md#ci) keeps `dist/` fo
 - The question or plan that waits stays above the text field. A link beside the status of the run leads to it.
 - The label of the text field says who receives the text: **To: Planning agent** for an answer, **Note on Run …** for a note, which no agent receives.
 - The conversation arrives over one event stream. An entry that arrives twice shows once, and a gap is fetched again.
-- When the connection drops, the page says so and reconnects. When the API no longer knows the run, it says that the run is gone.
+- When the connection drops, the page says so and reconnects. It waits up to 2 seconds before the first try and longer after each failure, up to 30 seconds. **Connect now** tries at once. When the API no longer knows the run, it says that the run is gone.
+- The API sends a heartbeat on a quiet stream. After 40 seconds without any event the page treats the connection as lost.
+- When the API sends a message that the page cannot read, the conversation stops there with an error and keeps what it has. **Connect now** asks for that message again.
 - The sign-in form takes the place of a page that needs a session, at the same address. When a session expires, the page stays loaded behind the form and keeps its unsent text.
 - **Remove run** appears on a finished run and asks again before it deletes the conversation. That makes room in the API for another run. No page lists the runs, so open a finished one by its address.
 - A text stays in its field until the API takes it. Sending the same text again repeats its id, so nothing is stored twice.
 - A text keeps what it was written for. When its question closes or the card leaves its stage, the page says so, and the operator chooses whether to send it as a note to the current stage.
 - The card stands in the current stage and shows one status. **Read Planning** goes to that stage in the conversation and does not move the card.
 - **Approve revision 2** is the only control that approves a plan. It appears when the agent has finished the plan. A refusal shows its reason and the card stays. If the connection is down, the page says that the plan is approved and that the card will follow.
+- The card, the conversation, the open question and the plan to approve show a hidden character as a code, such as `[U+202E]`. That covers control characters, invisible ones, those that change the direction of text, and every space but the plain one. Line breaks and tabs stay. Some emoji and scripts such as Persian use such characters rightly, and they show codes too. Only the display changes: the approval names a revision, and the agent gets the stored text. Letters that merely look alike are not marked.
+- A question, plan or patch over the [limit of the API](../backend/README.md#runs) never appears. The conversation says why it was refused.
 - The filters **All**, **Plan**, **Changes** and **Activity** and the choice of a stage only hide entries. No message approves a plan.
 
 ## Calling the API
 
-[`createApiClient.ts`](src/shared/api/createApiClient.ts) owns the base address, JSON, the five-second timeout, the words of a refusal and the CSRF token of every write. It tells the [session feature](src/features/session) when the API answers that no session is open. It returns a result and never rejects. A feature adds a small typed client on top. The event stream uses the browser's `EventSource`.
+[`createApiClient.ts`](src/shared/api/createApiClient.ts) owns the base address, JSON, the five-second timeout, the words of a refusal and the CSRF token of every write. It tells the [session feature](src/features/session) when the API answers that no session is open. It returns a result and never rejects. A feature adds a small typed client on top.
+
+The health and run clients check the shape of every reply, and the run client checks every event of the stream. A reply of another shape is a failure like any other, so the page shows it and offers another try. The checks of a run are in [`runShapes.ts`](src/features/runs/api/runShapes.ts). Change them with its types. The session client does not check its replies yet. The event stream uses the browser's `EventSource`, and [`followThread.ts`](src/features/runs/api/followThread.ts) decides when to reconnect.
 
 ## See each connectivity state
 
@@ -125,6 +143,7 @@ src/
   shared/               code with no feature knowledge: API client, configuration, addresses, theme
 tests/                  mirrors src, plus support/ and lint/
 eslint/                 the project's own lint rule
+vite/                   the project's own build step: the Content Security Policy
 ```
 
 `rules/` holds pure functions that read a conversation, such as which plan waits for approval or where a stage starts. They use no React.

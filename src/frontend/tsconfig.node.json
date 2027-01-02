@@ -6,5 +6,5 @@
     "checkJs": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "eslint.config.js", "eslint"]
+  "include": ["vite.config.ts", "eslint.config.js", "eslint", "vite"]
 }

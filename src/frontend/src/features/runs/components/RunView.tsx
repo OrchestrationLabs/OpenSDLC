@@ -12,7 +12,7 @@ interface RunViewProps {
 
 /** Loads one run and shows it, or says why it could not be opened. */
 export function RunView({ client, runId }: RunViewProps) {
-  const { thread, retry } = useRunThread(client, runId);
+  const { thread, retry, reconnect } = useRunThread(client, runId);
 
   if (thread.kind === 'loading') {
     return <p role="status">Loading the run…</p>;
@@ -29,5 +29,5 @@ export function RunView({ client, runId }: RunViewProps) {
       </section>
     );
   }
-  return <LoadedRun client={client} thread={thread} />;
+  return <LoadedRun client={client} thread={thread} onReconnect={reconnect} />;
 }

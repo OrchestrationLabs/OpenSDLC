@@ -38,7 +38,7 @@ export function createStubRunClient(): RunClient {
         return found.follow(follower);
       }
       follower.onConnection('gone');
-      return () => undefined;
+      return { reconnect: () => undefined, stop: () => undefined };
     },
   };
 }

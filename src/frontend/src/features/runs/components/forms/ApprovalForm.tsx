@@ -2,6 +2,7 @@ import type { Run, RunClient } from '../../api';
 import { useApproval } from '../../hooks/useApproval';
 import type { WaitingPlan } from '../../rules/findWaitingPlan';
 import { describeFailure } from '../describeFailure';
+import { revealHiddenCharacters } from '../revealHiddenCharacters';
 import './WaitingBox.css';
 import { WAITING_SECTION_ID } from './waitingSection';
 
@@ -23,7 +24,7 @@ export function ApprovalForm({ client, run, plan, onApproved }: ApprovalFormProp
         {run.stage.name} · Approve plan revision {plan.revision}
       </h3>
       <p className="waiting-box__text" role="region" aria-label="Plan to approve" tabIndex={0}>
-        {plan.text}
+        {revealHiddenCharacters(plan.text)}
       </p>
       {failure && <p role="alert">{describeFailure(failure)}</p>}
       {isApproved ? (
